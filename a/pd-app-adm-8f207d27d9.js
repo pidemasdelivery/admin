@@ -2153,8 +2153,8 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
   const agClave=n=>String(n||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
   async function agUbis(){try{const c=D();const u=c.storage.from('restaurantes').getPublicUrl('config/agencias.json').data.publicUrl+'?t='+Date.now();const r=await fetch(u,{cache:'no-store'});if(r.ok){const j=await r.json();return (j&&j.agencias)||j||{}}}catch(_){}return {}}
   SEC['agencias']={g:'Servicios',t:'Agencias',rf:1,
-    load:async()=>{const [a,d,u]=await Promise.all([D().from('agencias').select('id,nombre,activo').order('nombre'),D().from('agencia_destinos').select('id,agencia_id,destino_final,activo').order('destino_final'),agUbis()]);if(a.error)throw a.error;
-      return {A:(a.data||[]).filter(x=>x.activo!==false),Ds:(d.data||[]).filter(x=>x.activo!==false),U:u}},
+    load:async()=>{const [a,d,u,S0]=await Promise.all([D().from('agencias').select('id,nombre,activo').order('nombre'),D().from('agencia_destinos').select('id,agencia_id,destino_final,activo').order('destino_final'),agUbis(),D().from('agencia_sedes').select('*').eq('activo',true).order('provincia').order('nombre')]);if(a.error)throw a.error;
+      return {A:(a.data||[]).filter(x=>x.activo!==false),Ds:(d.data||[]).filter(x=>x.activo!==false),U:u,S:(S0&&S0.data)||[]}},
     v(){const k='agencias',c=datos(k,this.load),f=SF[k];f.p=f.p||'lista';f.nd=f.nd||{};if(!f.nuevo)f.nuevo={nombre:'',ds:['']};
       let h=`<div class="seg" style="grid-template-columns:1fr 1fr">${[['lista','Tus agencias'],['nueva','Nueva agencia']].map(x=>`<button type="button" class="${f.p===x[0]?'on':''}" data-sa="p:${x[0]}">${x[1]}</button>`).join('')}</div>`;
       if(f.p==='nueva'){const n=f.nuevo,P=['Nombre de la agencia','Destinos que atiende','Ubicación en el mapa'],i=n.paso=Math.min(n.paso||0,2);
@@ -2165,13 +2165,21 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
         if(f.msg)h+=`<div class="err">${E(f.msg)}</div>`;
         const pie=i===0?`<button type="button" class="b o" style="height:54px;font-size:16px" data-sa="nsig">Siguiente</button>`:`<div class="row"><button type="button" class="b" style="flex:1;height:54px" data-sa="natr">Atrás</button><button type="button" class="b o" style="flex:1.7;height:54px;font-size:16px" data-sa="${i===2?'crear':'nsig'}">${i===2?'Guardar agencia':'Siguiente'}</button></div>`;
         return {body:h,foot:pie}}
-      if(!c.data)return {body:h+cargando(c)};const {A,Ds,U}=c.data;
+      if(!c.data)return {body:h+cargando(c)};const {A,Ds,U}=c.data,S=c.data.S||[];f.vs=f.vs||{};
       h+=A.length?A.map(a=>{const ds=Ds.filter(d=>String(d.agencia_id)===String(a.id)),u=U[agClave(a.nombre)];
         return `<div class="cd"><div class="row" style="justify-content:space-between;align-items:flex-start"><b style="font-size:17px;overflow-wrap:anywhere">${E(a.nombre)}</b><span style="display:flex;gap:6px;flex:0 0 auto"><button type="button" class="b" style="height:38px;padding:0 12px" data-sa="ed:${E(a.id)}">Editar</button><button type="button" class="b" style="height:38px;padding:0 12px;color:#B42318;border-color:#F4C7C3" data-sa="del:${E(a.id)}">Eliminar</button></span></div>
           <div class="lbl" style="margin:2px 0 0">Destinos</div><div style="display:flex;flex-wrap:wrap;gap:8px">${ds.length?ds.map(d=>`<span style="display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 6px 0 12px;border-radius:999px;background:#FFF4EC;border:1px solid #F1E4DA;font-size:14px;font-weight:600">${E(d.destino_final)}<button type="button" aria-label="Quitar ${E(d.destino_final)}" data-sa="dd:${E(d.id)}" style="width:26px;height:26px;border-radius:50%;border:0;background:#FFFFFF;color:#B42318;font-size:16px;line-height:1;cursor:pointer">×</button></span>`).join(''):'<span style="font-size:14px;color:#6B5E55">Sin destinos.</span>'}</div>
           <div class="row"><input style="flex:1 1 0%;min-width:0;height:48px;border-radius:14px;border:1.5px solid #F1E4DA;padding:0 14px;font:inherit;font-size:16px" placeholder="Nuevo destino" data-in="ag:nd:${E(a.id)}" value="${E(f.nd[a.id]||'')}"><button type="button" class="b" style="flex:0 0 auto;height:48px;padding:0 14px" data-sa="da:${E(a.id)}">Agregar</button></div>
-          <div class="row" style="align-items:center"><span style="flex:1 1 0%;font-size:14px;color:${u?'#0F5E2E':'#6B5E55'}">${u?'✓ '+E(u.direccion||'Ubicación marcada'):'Sin ubicación: el motorizado no la verá en el mapa.'}</span><button type="button" class="b" style="height:40px;padding:0 12px" data-sa="ub:${E(a.id)}">${u?'Cambiar ubicación':'Marcar en el mapa'}</button></div></div>`}).join(''):vacio('Todavía no hay agencias. Registra la primera en «Nueva agencia».');
+          <div class="row" style="align-items:center"><span style="flex:1 1 0%;font-size:14px;color:${u?'#0F5E2E':'#6B5E55'}">${u?'✓ '+E(u.direccion||'Ubicación marcada'):'Sin ubicación: el motorizado no la verá en el mapa.'}</span><button type="button" class="b" style="height:40px;padding:0 12px" data-sa="ub:${E(a.id)}">${u?'Cambiar ubicación':'Marcar en el mapa'}</button></div>${this.sedes(a,S.filter(x=>String(x.agencia_id)===String(a.id)),f)}</div>`}).join(''):vacio('Todavía no hay agencias. Registra la primera en «Nueva agencia».');
       return {body:h}},
+    sedes(a,L,f){const ab=!!f.vs[a.id];
+      let h=`<div class="row" style="align-items:center;border-top:1px solid #F1E4DA;padding-top:10px"><span style="flex:1 1 0%"><b style="font-size:15px">Sedes en la región Piura</b><br><span style="font-size:14px;color:#6B5E55">${L.length?L.length+' sede'+(L.length===1?'':'s')+' · '+[...new Set(L.map(x=>x.provincia).filter(Boolean))].join(', '):'Sin sedes registradas'}</span></span><button type="button" class="b" style="height:40px;padding:0 12px" data-sa="vs:${E(a.id)}">${ab?'Ocultar':'Ver sedes'}</button></div>`;
+      if(!ab)return h;
+      const P=[...new Set(L.map(x=>x.provincia||'Otras'))];
+      h+=P.map(p=>`<div class="lbl" style="margin:4px 0 0">${E(p)}</div>`+L.filter(x=>(x.provincia||'Otras')===p).map(x=>{const ub=x.latitud!=null&&x.longitud!=null;
+        return `<div style="display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:#FFF9F5;border:1px solid #F1E4DA"><span style="flex:1 1 0%;min-width:0"><b style="font-size:15px;overflow-wrap:anywhere">${E(x.nombre)}</b><br><span style="font-size:14px;color:#6B5E55">${E([x.distrito,x.direccion].filter(Boolean).join(' · ')||'Sin dirección')}${x.referencia?' · '+E(x.referencia):''}</span>${ub?'<br><span style="font-size:13px;color:#0F5E2E">✓ Ubicación marcada</span>':''}</span>
+          <button type="button" class="ib" style="width:38px;height:38px;flex:0 0 38px" data-sa="sub:${E(x.id)}" aria-label="${ub?'Cambiar ubicación':'Marcar en el mapa'}">${IC.pin}</button><button type="button" class="ib" style="width:38px;height:38px;flex:0 0 38px;color:#B42318" data-sa="sdel:${E(x.id)}" aria-label="Quitar sede">${IC.trash}</button></div>`}).join('')).join('');
+      return h+`<button type="button" class="b" style="height:46px" data-sa="sadd:${E(a.id)}">${IC.plus}Agregar sede</button>`},
     async a(x){const k='agencias',f=SF[k],c=C2['s:'+k],[op,arg]=[x.split(':')[0],x.split(':').slice(1).join(':')];f.msg='';
       if(op==='p'){f.p=arg;return}
       if(op==='n+'){f.nuevo.ds.push('');return}
@@ -2180,6 +2188,19 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
         if(n.paso===1&&!n.ds.some(d=>d.trim())){f.msg='Agrega al menos un destino.';return}n.paso=(n.paso||0)+1;return}
       if(op==='nub'){const el2=window.pdMapa&&pdMapa.elegir;if(!el2)return;const n=f.nuevo;const r=await el2({titulo:'Ubicación de '+(n.nombre||'la agencia'),centro:n.ubi?{lat:n.ubi.lat,lng:n.ubi.lng}:null});if(!r)return;n.ubi={lat:r.lat,lng:r.lng,direccion:[r.linea,r.sub].filter(Boolean).join(', '),linea:r.linea,sub:r.sub};return}
       if(op==='nx'){f.nuevo.ds.splice(+arg,1);return}
+      if(op==='vs'){f.vs=f.vs||{};f.vs[arg]=!f.vs[arg];return}
+      if(op==='sub'||op==='sdel'){const S=(c&&c.data&&c.data.S)||[],s2=S.find(y=>String(y.id)===String(arg));if(!s2)return;
+        if(op==='sdel'){if(!(await conf(`¿Quitar la sede «${s2.nombre}»?`)))return;const q=await D().from('agencia_sedes').update({activo:false}).eq('id',s2.id).select('id').maybeSingle();if(q.error||!q.data){mal('No se pudo quitar'+(q.error?': '+q.error.message:'.'));return}c.data.S=S.filter(y=>y!==s2);return}
+        const el2=window.pdMapa&&pdMapa.elegir;if(!el2){mal('El mapa no está disponible.');return}
+        const r=await el2({titulo:'Ubicación de la sede '+s2.nombre,centro:s2.latitud!=null?{lat:s2.latitud,lng:s2.longitud}:null});if(!r)return;
+        const dir=r.direccion||[r.linea,r.sub].filter(Boolean).join(', ');
+        const q=await D().from('agencia_sedes').update({latitud:r.lat,longitud:r.lng,direccion:s2.direccion||dir||null}).eq('id',s2.id);if(q.error){mal(q.error.message);return}
+        s2.latitud=r.lat;s2.longitud=r.lng;if(!s2.direccion)s2.direccion=dir;ok('Ubicación guardada');return}
+      if(op==='sadd'){const n=await pedirL('Nombre de la sede (ej. Sullana, Av. Grau):','');if(n==null||!String(n).trim())return;
+        const pr=await pedirL('Provincia (ej. Piura, Sullana, Talara):','');const di=await pedirL('Distrito y dirección (ej. Castilla · Av. Tacna 509):','');
+        const p2=String(di||'').split('·').map(t=>t.trim());const fila={agencia_id:arg,nombre:String(n).trim(),provincia:String(pr||'').trim()||null,distrito:p2.length>1?p2[0]||null:null,direccion:(p2.length>1?p2.slice(1).join(' · '):p2[0])||null};
+        const q=await D().from('agencia_sedes').insert(fila).select('*').single();if(q.error){mal(/duplicate|unique/i.test(q.error.message)?'Esa sede ya está registrada.':'No se pudo agregar: '+q.error.message);return}
+        c.data.S=[...(c.data.S||[]),q.data];f.vs=f.vs||{};f.vs[arg]=true;ok('Sede agregada');return}
       const A=(c&&c.data&&c.data.A)||[],ag=A.find(a=>String(a.id)===String(arg));
       if(op==='crear'){const nombre=f.nuevo.nombre.trim(),ds=[...new Set(f.nuevo.ds.map(d=>d.trim()).filter(Boolean))];
         if(!nombre){f.msg='Escribe el nombre de la agencia.';return}if(!ds.length){f.msg='Agrega al menos un destino.';return}
