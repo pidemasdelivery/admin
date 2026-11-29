@@ -1985,8 +1985,10 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
       if(op==='ub'){const el2=window.pdMapa&&pdMapa.elegir;if(!el2){mal('El mapa no está disponible.');return}
         const r=await el2({titulo:'Ubicación de '+l.nombre,centro:l.latitud!=null?{lat:l.latitud,lng:l.longitud}:null});if(!r)return;
         const dir=r.direccion||[r.linea,r.sub].filter(Boolean).join(', ');
-        const q=await D().from('lugares_compra').update({latitud:r.lat,longitud:r.lng,direccion:l.direccion||dir||null}).eq('id',l.id);if(q.error){mal(q.error.message);return}
-        l.latitud=r.lat;l.longitud=r.lng;if(!l.direccion)l.direccion=dir;ok('Ubicación guardada')}}};
+        const q=await D().from('lugares_compra').update({latitud:r.lat,longitud:r.lng,direccion:l.direccion||dir||null}).eq('id',l.id).select('id').maybeSingle();if(q.error||!q.data){mal('No se guardó la ubicación'+(q.error?': '+q.error.message:'. Revisa tu conexión o tus permisos.'));return}
+        l.latitud=r.lat;l.longitud=r.lng;if(!l.direccion)l.direccion=dir;
+        /* al cerrar el mapa la lista pudo recargarse con datos viejos: se vuelve a leer ya con la ubicación guardada */
+        const cx=C2['s:'+k];((cx&&cx.data)||[]).forEach(y=>{if(String(y.id)===String(l.id)){y.latitud=r.lat;y.longitud=r.lng;if(!y.direccion)y.direccion=dir}});recargar(k);ok('Ubicación guardada')}}};
 
   /* --- Suspender / reactivar cuentas --- */
   SEC['suspender / reactivar cuentas']={g:'Motorizados',t:'Suspender o reactivar',rf:1,
@@ -2239,8 +2241,9 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
         const el2=window.pdMapa&&pdMapa.elegir;if(!el2){mal('El mapa no está disponible.');return}
         const r=await el2({titulo:'Ubicación de la sede '+s2.nombre,centro:s2.latitud!=null?{lat:s2.latitud,lng:s2.longitud}:null});if(!r)return;
         const dir=r.direccion||[r.linea,r.sub].filter(Boolean).join(', ');
-        const q=await D().from('agencia_sedes').update({latitud:r.lat,longitud:r.lng,direccion:s2.direccion||dir||null}).eq('id',s2.id);if(q.error){mal(q.error.message);return}
-        s2.latitud=r.lat;s2.longitud=r.lng;if(!s2.direccion)s2.direccion=dir;ok('Ubicación guardada');return}
+        const q=await D().from('agencia_sedes').update({latitud:r.lat,longitud:r.lng,direccion:s2.direccion||dir||null}).eq('id',s2.id).select('id').maybeSingle();if(q.error||!q.data){mal('No se guardó la ubicación'+(q.error?': '+q.error.message:'. Revisa tu conexión o tus permisos.'));return}
+        s2.latitud=r.lat;s2.longitud=r.lng;if(!s2.direccion)s2.direccion=dir;
+        {const cx=C2['s:'+k];((cx&&cx.data&&cx.data.S)||[]).forEach(y=>{if(String(y.id)===String(s2.id)){y.latitud=r.lat;y.longitud=r.lng}})}recargar(k);ok('Ubicación guardada');return}
       if(op==='sadd'){const n=await pedirL('Nombre de la sede (ej. Sullana, Av. Grau):','');if(n==null||!String(n).trim())return;
         const pr=await pedirL('Provincia (ej. Piura, Sullana, Talara):','');const di=await pedirL('Distrito y dirección (ej. Castilla · Av. Tacna 509):','');
         const p2=String(di||'').split('·').map(t=>t.trim());const fila={agencia_id:arg,nombre:String(n).trim(),provincia:String(pr||'').trim()||null,distrito:p2.length>1?p2[0]||null:null,direccion:(p2.length>1?p2.slice(1).join(' · '):p2[0])||null};
@@ -2273,7 +2276,7 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
         c.data.Ds.push(q.data);f.nd[ag.id]='';return}
       if(op==='ub'&&ag){const el2=window.pdMapa&&pdMapa.elegir;if(!el2)return;const u=c.data.U[agClave(ag.nombre)];
         const r=await el2({titulo:'Ubicación de '+ag.nombre,centro:u?{lat:u.lat,lng:u.lng}:null});if(!r)return;
-        try{c.data.U=await agGuardarUbi(ag.nombre,ag.id,r);ok('Ubicación guardada')}catch(e){mal('No se pudo guardar la ubicación: '+(e.message||e))}}}};
+        try{const U2=await agGuardarUbi(ag.nombre,ag.id,r);c.data.U=U2;const cx=C2['s:'+k];if(cx&&cx.data)cx.data.U=U2;recargar(k);ok('Ubicación guardada')}catch(e){mal('No se pudo guardar la ubicación: '+(e.message||e))}}}};
   /* la ubicación de cada agencia vive en config/agencias.json (la leen el motorizado y la tienda) */
   async function agGuardarUbi(nombre,id,r,claveVieja){
     const c=D();let act=await agUbis();if(claveVieja)delete act[claveVieja];
