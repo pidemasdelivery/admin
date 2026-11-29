@@ -211,6 +211,19 @@
     const steps=titulos.map((tt,i)=>({title:tt,state:e===-1?'locked':e===4||i<e?'done':i===e?'active':'locked'}));
     const cobra=o.pago_confirmado===true&&!(Number(o.monto_recibido)>0)?0:Number(o.total||0);
     const notas=limpiar(o.observaciones).filter(x=>!/^(Compra solicitada|Comprobante|DNI\/RUC|Nombre comprobante|Razón social|Dirección fiscal|Lugar de compra|¿De dónde|¿Qué desea|Monto entregado|Cambio para|Pago por Yape|Pago en efectivo|Paga quien|Servicio marcado como PAGADO|Pedido a nombre de|Pide el servicio|El cliente paga al final)/i.test(x));
+    /* Pedido armado por la IA de WhatsApp: lo que pide, lo que falta y las advertencias (⚠️) arriba, antes de asignar */
+    const iaBox=(()=>{const ob=String(o.observaciones||'');if(o.origen!=='whatsapp'&&!/⚠️/.test(ob))return '';
+      const ls=ob.split('\n').map(x=>x.trim()).filter(Boolean);const pide=(ls.find(x=>/^Pide:/.test(x))||'').replace(/^Pide:\s*/,'').replace(/^⚠️\s*/,'');
+      const av=ls.filter(x=>/^⚠️/.test(x)),fa=ls.filter(x=>/^Falta:/.test(x)).map(x=>x.replace(/^Falta:\s*/,'')).join(' · ').split(' · ').map(x=>x.trim()).filter(Boolean);
+      ls.filter(x=>/^✏️ Actualizado/.test(x)).forEach(x=>{const m=x.match(/Falta:\s*(.*)$/);if(m)m[1].split(' · ').forEach(y=>{y=y.trim();if(y&&!fa.includes(y)&&!av.includes(y))(/^⚠️/.test(y)?av:fa).push(y)})});
+      const neg=(ls.find(x=>/^🍽️/.test(x))||'');
+      return `<div style="border-radius:16px;padding:14px;border:1.5px solid ${av.length?'#F4C7C3':'#F1E4DA'};background:${av.length?'#FEF3F2':'#FFF9F5'};display:flex;flex-direction:column;gap:8px">
+        <b style="font-size:15px;color:${av.length?'#B42318':'#1F1A17'}">${av.length?'⚠️ Revisa antes de asignar':'🤖 Pedido armado por la IA de WhatsApp'}</b>
+        ${pide?`<div style="font-size:14.5px;color:#1F1A17;line-height:1.45">${E(pide)}</div>`:''}
+        ${av.map(x=>`<div style="font-size:14.5px;font-weight:700;color:#B42318;line-height:1.4">${E(x)}</div>`).join('')}
+        ${fa.length?`<div style="font-size:14px;color:#6B5E55;line-height:1.45"><b style="color:#1F1A17">Falta:</b> ${E(fa.join(' · '))}</div>`:''}
+        ${neg?`<div style="font-size:14px;color:#1F1A17">${E(neg)}</div>`:''}
+        <div style="font-size:13px;color:#6B5E55">Pon el precio y revisa los datos antes de asignar.</div></div>`})();
     const aNom=t!=='compra'?(o.recojo_a_nombre||campo(o,'Pedido a nombre de')):'';
     const subQ=(base)=>E(base)+(aNom?`<div style="margin-top:2px">A nombre de <b style="color:#1F1A17">${E(aNom)}</b></div>`:'');
     /* Cada paso muestra solo lo de su etapa (mismo diseño que el motorizado): nada se repite */
@@ -245,12 +258,12 @@
           PRr.forEach(x=>{r+=li('Recoge · punto '+E(x.n),q2(x.nombre,x.direccion))});
           r+=li('Entrega a',q2(recN,o.direccion_entrega))}
         h+=sumBox('Resumen',r+(o.creado_en?li('Pedido a las',E(U.hora(o.creado_en))):''))}
-      s.body=h;}
+      s.body=iaBox+h;}
     /* 1 · Asignar */
     {const s=steps[1];s.sum='Asignado a '+mn;
       if(e===1){const la=o.latitud_recojo,lo=o.longitud_recojo;
         const libres=MOTOS().filter(m=>m.activo!==false&&!m.en_descanso).map(m=>({m,d:km(la,lo,m.latitud,m.longitud)})).sort((a,b)=>(b.m.disponible===true)-(a.m.disponible===true)||((a.d??1e9)-(b.d??1e9))).slice(0,8);
-        s.body=`<div><div class="lbl">Motorizados sugeridos (más cerca y libres)</div><div class="opts" data-act="moto">${libres.map(x=>`<button type="button" class="opt${elegido[id]===String(x.m.id)?' on':''}" data-m="${E(x.m.id)}" style="flex-direction:row;align-items:center;gap:12px"><span class="av r" style="flex:0 0 40px;width:40px;height:40px;font-size:16px">${E(U.ini(x.m.nombre_completo))}</span><span style="flex:1;min-width:0;display:flex;flex-direction:column"><b>${E(x.m.nombre_completo||'Motorizado')}</b><span>${x.m.disponible===true?'Libre':'Ocupado'}${x.m.placa?' · '+E(x.m.placa):''}</span></span><b style="font-size:14px;white-space:nowrap">${x.d!=null?x.d.toFixed(1)+' km':''}</b></button>`).join('')||'<div class="note">No hay motorizados activos.</div>'}</div></div>`;
+        s.body=iaBox+`<div><div class="lbl">Motorizados sugeridos (más cerca y libres)</div><div class="opts" data-act="moto">${libres.map(x=>`<button type="button" class="opt${elegido[id]===String(x.m.id)?' on':''}" data-m="${E(x.m.id)}" style="flex-direction:row;align-items:center;gap:12px"><span class="av r" style="flex:0 0 40px;width:40px;height:40px;font-size:16px">${E(U.ini(x.m.nombre_completo))}</span><span style="flex:1;min-width:0;display:flex;flex-direction:column"><b>${E(x.m.nombre_completo||'Motorizado')}</b><span>${x.m.disponible===true?'Libre':'Ocupado'}${x.m.placa?' · '+E(x.m.placa):''}</span></span><b style="font-size:14px;white-space:nowrap">${x.d!=null?x.d.toFixed(1)+' km':''}</b></button>`).join('')||'<div class="note">No hay motorizados activos.</div>'}</div></div>`;
       }else s.body=U.who(mn,'Motorizado asignado'+(o.asignado_en?' · '+U.hora(o.asignado_en):''),mo.foto_url||'',true)+U.contact(null,mo.telefono,'');}
     /* 2 · Hacer la compra / recoger: dónde, qué y cuánto se gastó */
     {const s=steps[2];s.locked='Se muestra al asignar el motorizado';
