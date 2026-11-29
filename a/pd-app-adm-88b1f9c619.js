@@ -319,7 +319,7 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
       sel:selModo?`<span class="sel${marc?' on':''}">${marc?IC.check:''}</span>`:'',attr:`data-o="${E(o.id)}"`,
       cuando:o.entregado_en?fecha(o.entregado_en):hTxt};
     if(f.k==='ok'||f.k==='no')return cFila(d);
-    if(nv){d.nuevo=1;d.arriba=`<div class="cAv"><i></i>Pedido nuevo · sin motorizado<em>${E(hTxt)}</em></div>`;d.abajo=`<button type="button" class="b o" style="height:48px" data-o="${E(o.id)}">Asignar motorizado</button>`}
+    if(nv){d.nuevo=1;const wa=o.origen==='whatsapp',av=/⚠️/.test(String(o.observaciones||''));d.arriba=`<div class="cAv"><i></i>Pedido nuevo · sin motorizado<em>${E(hTxt)}</em></div>`+(av?`<div style="margin:6px 0 0;padding:8px 12px;border-radius:12px;background:#FEF3F2;border:1px solid #F4C7C3;color:#B42318;font-weight:700;font-size:14px">⚠️ Revisar antes de asignar${wa?' · pedido de WhatsApp':''}</div>`:wa?`<div style="margin:6px 0 0;padding:8px 12px;border-radius:12px;background:#FFF4EC;border:1px solid #F1E4DA;font-weight:600;font-size:14px">🤖 Pedido de WhatsApp · poner precio</div>`:'');d.abajo=`<button type="button" class="b o" style="height:48px" data-o="${E(o.id)}">Asignar motorizado</button>`}
     return cGrande(d);
   }
   let nuevoAb=false,frecAb=false;
