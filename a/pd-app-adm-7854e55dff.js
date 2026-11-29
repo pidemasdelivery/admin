@@ -2127,11 +2127,48 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
         ${rg('nocturno','Recargo nocturno','En el horario indicado (hora de Lima).',`<div class="g2"><div class="fld"><label>Desde</label><input type="time" data-in="tf:r.nocturno.desde" value="${E((R.nocturno||{}).desde||'21:00')}"></div><div class="fld"><label>Hasta</label><input type="time" data-in="tf:r.nocturno.hasta" value="${E((R.nocturno||{}).hasta||'06:00')}"></div></div>${fi('Monto (S/)','r.nocturno.monto',(R.nocturno||{}).monto??2)}`)}
         ${rg('lluvia','Recargo por lluvia','Actívalo solo mientras llueve y apágalo después.',fi('Monto (S/)','r.lluvia.monto',(R.lluvia||{}).monto??2))}
         ${rg('pedido_grande','Recargo por pedido grande','Cuando los productos superan un monto.',`<div class="g2">${fi('Desde (S/)','r.pedido_grande.desde_subtotal',(R.pedido_grande||{}).desde_subtotal??150)}${fi('Monto (S/)','r.pedido_grande.monto',(R.pedido_grande||{}).monto??2)}</div>`)}</div>`;
-      h+=`<div class="cd"><div class="lbl">Probar la tarifa</div><span style="font-size:14px;color:#6B5E55">Calcula con lo que estás editando, aunque todavía no lo guardes.</span>
-        <div class="fld"><label>Distancia (km)</label><input inputmode="decimal" data-in="sf:km" value="${E(f.km)}"></div><div class="fld"><label>Ubicación de entrega (opcional)</label><input data-in="sf:dest" value="${E(f.dest)}" placeholder="Enlace de Maps o lat, lng"></div>
-        <button type="button" class="b" style="height:48px" data-sa="sim">Calcular</button>${f.sim?`<div class="sum"><div class="li t"><span>Delivery</span><b>${M(f.sim.total)}</b></div>${f.sim.detalle.map(d=>`<div class="li"><span>${E(d.concepto)}</span><b>${d.monto<0?'− ':''}${M(Math.abs(d.monto))}</b></div>`).join('')}</div>`:''}</div>`;
+      h+=`<div class="cd"><div class="lbl">Probar la tarifa en el mapa</div><span style="font-size:14px;color:#6B5E55">Toca el mapa para marcar <b style="color:#C4410C">A · recojo</b> y luego <b style="color:#15803D">B · entrega</b>. Puedes arrastrar los puntos. Calcula con lo que estás editando, aunque no lo guardes.</span>
+        <div id="tMap" style="height:320px;border-radius:18px;overflow:hidden;border:1px solid #F1E4DA;background:#F6EFE9"></div>
+        <div id="tPts">${this.pts()}</div>
+        <div class="row"><button type="button" class="b" style="flex:1;height:44px" data-sa="tbus:A">Buscar A</button><button type="button" class="b" style="flex:1;height:44px" data-sa="tbus:B">Buscar B</button><button type="button" class="b" style="height:44px;padding:0 14px" data-sa="tlimp">Limpiar</button></div>
+        <div id="tRes">${this.res()}</div>
+        <details style="margin-top:2px"><summary style="cursor:pointer;font-size:14px;font-weight:700;color:#6B5E55;padding:6px 0">Probar escribiendo los km</summary>
+          <div class="fld"><label>Distancia (km)</label><input inputmode="decimal" data-in="sf:km" value="${E(f.km)}"></div>
+          <button type="button" class="b" style="height:46px;width:100%" data-sa="sim">Calcular con estos km</button>${f.sim&&!f.simMapa?this.caja(f.sim,null):''}</details></div>`;
+      setTimeout(()=>this.mapa(),30);
       if(f.msg)h+=`<div class="err">${E(f.msg)}</div>`;
       return {body:h,foot:`<button type="button" class="b o" style="height:54px;font-size:16px" data-sa="guardar">Guardar tarifas</button>`}},
+    pts(){const f=SF['tarifas'],q=(p,l,c)=>`<div style="display:flex;align-items:center;gap:10px;font-size:14px"><span style="flex:0 0 28px;width:28px;height:28px;border-radius:50%;background:${c};color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center">${l}</span><span style="flex:1 1 0%;min-width:0;color:${p?'#1F1A17':'#6B5E55'};overflow-wrap:anywhere">${p?E(p.dir||p.lat.toFixed(5)+', '+p.lng.toFixed(5)):(l==='A'?'Toca el mapa para marcar el recojo':'Luego marca la entrega')}</span></div>`;
+      return `<div style="display:flex;flex-direction:column;gap:8px">${q(f.A,'A','#C4410C')}${q(f.B,'B','#15803D')}</div>`},
+    caja(r,ruta){return `<div class="sum"><div class="li t"><span>Delivery</span><b>${M(r.total)}</b></div>${ruta?`<div class="li"><span>Distancia por calles</span><b>${Number(ruta.km).toFixed(2)} km${ruta.aproximado?' (aprox.)':''}</b></div>`:''}${r.zona?`<div class="li"><span>Zona de precio fijo</span><b>${E(r.zona)}</b></div>`:''}${r.detalle.map(d=>`<div class="li"><span>${E(d.concepto)}</span><b>${d.monto<0?'− ':''}${M(Math.abs(d.monto))}</b></div>`).join('')}</div>${ruta&&ruta.aproximado?'<span style="font-size:13px;color:#6B5E55">No se pudo consultar la ruta por calles; se usó la distancia en línea recta × 1.3.</span>':''}`},
+    res(){const f=SF['tarifas'];if(f.tCalc)return '<div class="sum"><span style="font-size:14px;color:#6B5E55">Calculando la ruta…</span></div>';if(f.tErr)return `<div class="err">${E(f.tErr)}</div>`;return f.tRes?this.caja(f.tRes,f.tRuta):''},
+    pintar(){if(!root)return;const a=root.getElementById('tPts'),b=root.getElementById('tRes');if(a)a.innerHTML=this.pts();if(b)b.innerHTML=this.res();this.marcas()},
+    async calcular(){const f=SF['tarifas'];f.tRes=null;f.tErr='';f.tRuta=null;f.tGeo=null;if(!f.A||!f.B){this.pintar();return}
+      f.tCalc=1;this.pintar();const yo=(f.tN=(f.tN||0)+1);
+      let ruta;try{ruta=await window.pdTarifa.distanciaRuta(f.A,f.B)}catch(e){ruta=null}
+      let geo=null;try{const r=await fetch('https://router.project-osrm.org/route/v1/driving/'+f.A.lng+','+f.A.lat+';'+f.B.lng+','+f.B.lat+'?overview=full&geometries=geojson');const j=await r.json();const g=j&&j.routes&&j.routes[0]&&j.routes[0].geometry;if(g&&g.coordinates)geo=g.coordinates.map(c=>[c[1],c[0]])}catch(_){}
+      if(yo!==f.tN)return;f.tCalc=0;
+      if(!ruta||!(Number(ruta.km)>=0)){f.tErr='No se pudo calcular la distancia.';this.pintar();return}
+      this.leer();f.tRuta=ruta;f.tGeo=geo;f.tRes=window.pdTarifa.calcularCon(JSON.parse(JSON.stringify(f.C)),{km:Number(ruta.km),subtotal:0,destino:{lat:f.B.lat,lng:f.B.lng},aproximado:!!ruta.aproximado});this.pintar()},
+    async poner(cual,lat,lng,dir){const f=SF['tarifas'];f[cual]={lat,lng,dir:dir||''};this.pintar();
+      if(!dir)try{const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&lat='+lat+'&lon='+lng,{headers:{'Accept-Language':'es'}});const j=await r.json();const a=j&&j.address||{};const t=[[a.road,a.house_number].filter(Boolean).join(' '),a.suburb||a.neighbourhood||a.city_district||a.city||a.town].filter(Boolean).join(', ');if(t&&f[cual]&&f[cual].lat===lat){f[cual].dir=t;this.pintar()}}catch(_){}
+      this.calcular()},
+    marcas(){const f=SF['tarifas'],LF=window.L,m=this._m;if(!m||!LF)return;this._mk=this._mk||{};
+      ['A','B'].forEach(k=>{const p=f[k],mk=this._mk[k];if(!p){if(mk){m.removeLayer(mk);delete this._mk[k]}return}
+        if(mk){mk.setLatLng([p.lat,p.lng]);return}
+        const ic=LF.divIcon({className:'',html:`<div class="tpin" style="background:${k==='A'?'#C4410C':'#15803D'}">${k}</div>`,iconSize:[34,34],iconAnchor:[17,17]});
+        const n=LF.marker([p.lat,p.lng],{icon:ic,draggable:true}).addTo(m);n.on('dragend',()=>{const ll=n.getLatLng();this.poner(k,ll.lat,ll.lng)});this._mk[k]=n});
+      if(this._ln){m.removeLayer(this._ln);this._ln=null}
+      if(f.A&&f.B){const pts=f.tGeo&&f.tGeo.length?f.tGeo:[[f.A.lat,f.A.lng],[f.B.lat,f.B.lng]];this._ln=LF.polyline(pts,{color:'#C4410C',weight:5,opacity:.85,dashArray:f.tGeo?null:'8 8'}).addTo(m);
+        if(!this._fit){this._fit=1;try{m.fitBounds(this._ln.getBounds(),{padding:[30,30],maxZoom:16})}catch(_){}}}},
+    mapa(){const el=root&&root.getElementById('tMap'),LF=window.L;if(!el||!LF)return;
+      if(!root.getElementById('lfcss')){const l=document.createElement('link');l.id='lfcss';l.rel='stylesheet';l.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';root.appendChild(l)}
+      if(!root.getElementById('tpincss')){const s2=document.createElement('style');s2.id='tpincss';s2.textContent='.tpin{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:800 15px PdInter,Inter,sans-serif;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}';root.appendChild(s2)}
+      if(this._el!==el){try{this._m&&this._m.remove()}catch(_){}this._mk={};this._ln=null;this._fit=0;
+        const f=SF['tarifas'],c=f.A||f.B;this._m=LF.map(el,{zoomControl:true}).setView(c?[c.lat,c.lng]:[-5.1945,-80.6328],c?15:13);
+        LF.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(this._m);this._el=el;
+        this._m.on('click',ev=>{const f2=SF['tarifas'];this.poner(!f2.A?'A':'B',ev.latlng.lat,ev.latlng.lng)})}
+      this.marcas();setTimeout(()=>{try{this._m.invalidateSize()}catch(_){}},150)},
     leer(){const f=SF['tarifas'],C=f.C;C.zonas.forEach((z,i)=>{const c=window.pdTarifa.coords(f.zc[i]);if(c){z.lat=c.lat;z.lng=c.lng}else{z.lat=null;z.lng=null}})},
     async a(x){const k='tarifas',f=SF[k],C=f.C,[op,arg]=x.split(':');f.msg='';
       if(op==='rd'){C.redondeo=Number(arg);return}
@@ -2140,7 +2177,11 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
       if(op==='zact'){const z=C.zonas[+arg];z.activo=z.activo===false;return}
       if(op==='zmap'){const el2=window.pdMapa&&pdMapa.elegir;if(!el2)return;const r=await el2({titulo:'Centro de la zona',centro:window.pdTarifa.coords(f.zc[+arg])});if(r)f.zc[+arg]=Number(r.lat).toFixed(6)+', '+Number(r.lng).toFixed(6);return}
       if(op==='rg'){C.recargos[arg]=C.recargos[arg]||{};C.recargos[arg].activo=!C.recargos[arg].activo;return}
-      if(op==='sim'){this.leer();f.sim=window.pdTarifa.calcularCon(JSON.parse(JSON.stringify(C)),{km:tNum(f.km),subtotal:0,destino:window.pdTarifa.coords(f.dest)});return}
+      if(op==='tlimp'){f.A=null;f.B=null;f.tRes=null;f.tRuta=null;f.tGeo=null;f.tErr='';this._fit=0;this.pintar();return}
+      if(op==='tbus'){const el2=window.pdMapa&&pdMapa.elegir;if(!el2){mal('El mapa no está disponible.');return}const p=f[arg];
+        const r=await el2({titulo:arg==='A'?'Punto A · recojo':'Punto B · entrega',centro:p?{lat:p.lat,lng:p.lng}:null});if(!r)return;
+        this._fit=0;await this.poner(arg,r.lat,r.lng,r.direccion||[r.linea,r.sub].filter(Boolean).join(', '));return}
+      if(op==='sim'){f.simMapa=0;this.leer();f.sim=window.pdTarifa.calcularCon(JSON.parse(JSON.stringify(C)),{km:tNum(f.km),subtotal:0,destino:window.pdTarifa.coords(f.dest)});return}
       if(op==='guardar'){this.leer();
         const malas=C.zonas.filter(z=>z.activo!==false&&(!String(z.nombre||'').trim()||!(Number(z.radio_km)>0)||z.lat==null));
         if(malas.length){f.msg='Completa nombre, radio y centro de cada zona activa (o desactívala).';return}
