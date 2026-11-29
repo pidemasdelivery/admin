@@ -1934,32 +1934,55 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
   const LC_T={centro_comercial:'Centros comerciales',supermercado:'Supermercados',mercado:'Mercados',farmacia:'Farmacias',ferreteria:'Ferreterías',otro:'Otros'};
   const LC_T1={centro_comercial:'Centro comercial',supermercado:'Supermercado',mercado:'Mercado',farmacia:'Farmacia',ferreteria:'Ferretería',otro:'Otro'};
   SEC['lugares de compra']={g:'Servicios',t:'Lugares de compra',rf:1,
-    load:async()=>{const r=await D().from('lugares_compra').select('*').order('nombre');if(r.error)throw r.error;return r.data||[]},
-    v(){const k='lugares de compra',c=datos(k,this.load),f=SF[k];f.q=f.q||'';f.n=f.n||'';f.t=f.t||'supermercado';f.di=f.di||'';f.dr=f.dr||'';
-      let h=U.note('Lugares donde el motorizado hace compras. La IA de WhatsApp los reconoce cuando el cliente pide una «Compra». Marca la ubicación para que el motorizado llegue directo.');
-      h+=`<div class="cd"><div class="lbl" style="margin:0">Agregar lugar</div><div class="fld"><label for="lcN">Nombre</label><input id="lcN" maxlength="80" placeholder="Ej. Plaza Vea – Real Plaza" value="${E(f.n)}" data-in="sf:n"></div>
-        <div class="fld"><label for="lcT">Tipo</label><select id="lcT" data-in="sf:t">${Object.keys(LC_T1).map(x=>`<option value="${x}"${f.t===x?' selected':''}>${LC_T1[x]}</option>`).join('')}</select></div>
-        <div class="fld"><label for="lcD">Distrito</label><input id="lcD" maxlength="60" placeholder="Ej. Castilla" value="${E(f.di)}" data-in="sf:di"></div>
-        <div class="fld"><label for="lcR">Dirección o referencia</label><input id="lcR" maxlength="120" placeholder="Opcional" value="${E(f.dr)}" data-in="sf:dr"></div>
-        <button type="button" class="b o" data-sa="add">${IC.plus}Agregar lugar</button></div>`;
+    load:async()=>{const r=await D().from('lugares_compra').select('*').order('nombre');if(r.error)throw r.error;return (r.data||[]).filter(x=>x.activo!==false)},
+    v(){const k='lugares de compra',c=datos(k,this.load),f=SF[k];f.p=f.p||'lista';f.q=f.q||'';if(f.nn==null){f.nn='';f.nt='supermercado';f.nd='';f.nr='';f.paso=0;f.nubi=null}
+      let h=`<div class="seg" style="grid-template-columns:1fr 1fr">${[['lista','Tus lugares'],['nueva','Nuevo lugar']].map(x=>`<button type="button" class="${f.p===x[0]?'on':''}" data-sa="p:${x[0]}">${x[1]}</button>`).join('')}</div>`;
+      if(f.p==='nueva'){const P=['Nombre del lugar','Distrito y dirección','Ubicación en el mapa'],i=f.paso=Math.min(f.paso||0,2);
+        h+=`<div class="cd" style="gap:8px"><div class="lbl" style="margin:0">Paso ${i+1} de 3</div><b style="font-size:18px">${P[i]}</b><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">${P.map((_,k2)=>`<span style="height:5px;border-radius:9px;background:${k2<=i?'#C4410C':'#EADFD6'}"></span>`).join('')}</div></div>`;
+        if(i===0)h+=`<div class="cd"><span style="font-size:14px;color:#6B5E55">Por ejemplo Plaza Vea – Real Plaza o Mercado Modelo.</span><div class="fld"><label for="lcN">Nombre del lugar</label><input id="lcN" maxlength="80" data-in="sf:nn" value="${E(f.nn)}" placeholder="Ej. Plaza Vea – Real Plaza"></div>
+          <div class="fld"><label for="lcT">Tipo</label><select id="lcT" data-in="sf:nt">${Object.keys(LC_T1).map(x=>`<option value="${x}"${f.nt===x?' selected':''}>${LC_T1[x]}</option>`).join('')}</select></div></div>`;
+        if(i===1)h+=`<div class="cd"><span style="font-size:14px;color:#6B5E55">Ayuda al motorizado a encontrarlo.</span><div class="fld"><label for="lcD">Distrito</label><input id="lcD" maxlength="60" data-in="sf:nd" value="${E(f.nd)}" placeholder="Ej. Castilla"></div>
+          <div class="fld"><label for="lcR">Dirección o referencia</label><input id="lcR" maxlength="120" data-in="sf:nr" value="${E(f.nr)}" placeholder="Opcional"></div></div>`;
+        if(i===2)h+=`<div class="cd"><span style="font-size:14px;color:#6B5E55">Opcional: marca la puerta del lugar para que el motorizado llegue directo.</span><span style="font-size:14px;color:${f.nubi?'#0F5E2E':'#6B5E55'}">${f.nubi?'✓ '+E(f.nubi.direccion||'Ubicación marcada'):'Sin ubicación marcada.'}</span><button type="button" class="b" style="height:48px" data-sa="nub">${f.nubi?'Cambiar en el mapa':'Marcar en el mapa'}</button></div>`;
+        if(f.msg)h+=`<div class="err">${E(f.msg)}</div>`;
+        const pie=i===0?`<button type="button" class="b o" style="height:54px;font-size:16px" data-sa="nsig">Siguiente</button>`:`<div class="row"><button type="button" class="b" style="flex:1;height:54px" data-sa="natr">Atrás</button><button type="button" class="b o" style="flex:1.7;height:54px;font-size:16px" data-sa="${i===2?'crear':'nsig'}">${i===2?'Guardar lugar':'Siguiente'}</button></div>`;
+        return {body:h,foot:pie}}
       if(!c.data)return {body:h+cargando(c)};
       h+=`<div class="fld"><input type="search" placeholder="Buscar lugar" value="${E(f.q)}" data-in="sf:q" data-vivo="lcL" aria-label="Buscar lugar"></div>`;
       return {body:h+`<div id="lcL">${this.lista()}</div>`}},
     lista(){const k='lugares de compra',f=SF[k],R=(C2['s:'+k]||{}).data||[],q=(f.q||'').trim().toLowerCase();
+      if(!R.length)return vacio('Todavía no hay lugares. Registra el primero en «Nuevo lugar».');
       const L2=R.filter(x=>!q||String(x.nombre||'').toLowerCase().includes(q)||String(x.distrito||'').toLowerCase().includes(q));
       if(!L2.length)return vacio('No hay lugares con ese nombre.');
-      return Object.keys(LC_T).map(t=>{const G=L2.filter(x=>(x.tipo||'otro')===t).sort((a,b)=>((a.activo===false)-(b.activo===false))||String(a.nombre).localeCompare(String(b.nombre),'es'));if(!G.length)return '';
-        return `<div class="lbl">${LC_T[t]} · ${G.length}</div><div class="cd">${G.map(x=>{const ac=x.activo!==false,ub=x.latitud!=null&&x.longitud!=null;
-          return `<div class="mv"><span class="tx"><b style="${ac?'':'color:#9A8B80'}">${E(x.nombre)}</b><span>${E([x.distrito,x.direccion].filter(Boolean).join(' · ')||'Sin dirección')}${ub?' · 📍':''}${ac?'':' · Oculto'}</span></span>
-            <button type="button" class="b" style="height:38px;padding:0 10px" data-sa="ub:${E(x.id)}" aria-label="Ubicación">${IC.pin}</button>
-            <button type="button" class="b" style="height:38px;padding:0 10px;${ac?'color:#B42318;border-color:#F4C7C3':'color:#0F5E2E;border-color:#CFEBDA'}" data-sa="t:${E(x.id)}">${ac?'Ocultar':'Mostrar'}</button></div>`}).join('')}</div>`}).join('')},
-    async a(x){const k='lugares de compra',c=C2['s:'+k],f=SF[k],p=x.split(':');
-      if(x==='add'){const n=f.n.trim();if(n.length<2){mal('Escribe el nombre del lugar.');return}
-        const q=await D().from('lugares_compra').insert({nombre:n,tipo:f.t||'supermercado',distrito:f.di.trim()||null,direccion:f.dr.trim()||null}).select('*').single();
-        if(q.error){mal(/duplicate|unique/i.test(q.error.message)?'Ese lugar ya está en la lista.':q.error.message);return}ok('Lugar agregado');f.n='';f.di='';f.dr='';recargar(k);return}
-      const L=(c&&c.data)||[],l=L.find(y=>String(y.id)===p[1]);if(!l)return;
-      if(p[0]==='t'){const q=await D().from('lugares_compra').update({activo:l.activo===false}).eq('id',l.id);if(q.error){mal(q.error.message);return}l.activo=l.activo===false;return}
-      if(p[0]==='ub'){const el2=window.pdMapa&&pdMapa.elegir;if(!el2){mal('El mapa no está disponible.');return}
+      return Object.keys(LC_T).map(t=>{const G=L2.filter(x=>(x.tipo||'otro')===t).sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre),'es'));if(!G.length)return '';
+        return `<div class="lbl">${LC_T[t]} · ${G.length}</div>`+G.map(x=>{const ub=x.latitud!=null&&x.longitud!=null,dd=[x.distrito,x.direccion].filter(Boolean).join(' · ');
+          return `<div class="cd"><div class="row" style="justify-content:space-between;align-items:flex-start"><b style="font-size:17px;overflow-wrap:anywhere">${E(x.nombre)}</b><span style="display:flex;gap:6px;flex:0 0 auto"><button type="button" class="b" style="height:38px;padding:0 12px" data-sa="ed:${E(x.id)}">Editar</button><button type="button" class="b" style="height:38px;padding:0 12px;color:#B42318;border-color:#F4C7C3" data-sa="del:${E(x.id)}">Eliminar</button></span></div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px"><span style="display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:999px;background:#FFF4EC;border:1px solid #F1E4DA;font-size:14px;font-weight:600">${E(LC_T1[x.tipo]||'Otro')}</span></div>
+            ${dd?`<span style="font-size:14px;color:#6B5E55">${E(dd)}</span>`:''}
+            <div class="row" style="align-items:center"><span style="flex:1 1 0%;font-size:14px;color:${ub?'#0F5E2E':'#6B5E55'}">${ub?'✓ Ubicación marcada':'Sin ubicación: el motorizado no la verá en el mapa.'}</span><button type="button" class="b" style="height:40px;padding:0 12px" data-sa="ub:${E(x.id)}">${ub?'Cambiar ubicación':'Marcar en el mapa'}</button></div></div>`}).join('')}).join('')},
+    async a(x){const k='lugares de compra',c=C2['s:'+k],f=SF[k],op=x.split(':')[0],arg=x.split(':').slice(1).join(':');f.msg='';
+      const L=(c&&c.data)||[],cl=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+      if(op==='p'){f.p=arg;return}
+      if(op==='natr'){f.paso=Math.max(0,(f.paso||0)-1);return}
+      if(op==='nsig'){if((f.paso||0)===0){if(f.nn.trim().length<2){f.msg='Escribe el nombre del lugar.';return}if(L.some(l=>cl(l.nombre)===cl(f.nn))){f.msg='Ese lugar ya está registrado.';return}}f.paso=(f.paso||0)+1;return}
+      if(op==='nub'){const el2=window.pdMapa&&pdMapa.elegir;if(!el2){mal('El mapa no está disponible.');return}const r=await el2({titulo:'Ubicación de '+(f.nn||'el lugar'),centro:f.nubi?{lat:f.nubi.lat,lng:f.nubi.lng}:null});if(!r)return;f.nubi={lat:r.lat,lng:r.lng,direccion:r.direccion||[r.linea,r.sub].filter(Boolean).join(', ')};return}
+      if(op==='crear'){const n=f.nn.trim();if(n.length<2){f.msg='Escribe el nombre del lugar.';f.paso=0;return}
+        const fila={nombre:n,tipo:f.nt||'supermercado',distrito:f.nd.trim()||null,direccion:f.nr.trim()||(f.nubi&&f.nubi.direccion)||null,activo:true};if(f.nubi){fila.latitud=f.nubi.lat;fila.longitud=f.nubi.lng}
+        const t=await D().from('lugares_compra').select('id,nombre');const vieja=((t&&t.data)||[]).find(y=>cl(y.nombre)===cl(n));
+        /* si estaba eliminado, se vuelve a activar en vez de crear otro con el mismo nombre */
+        const q=vieja?await D().from('lugares_compra').update(fila).eq('id',vieja.id):await D().from('lugares_compra').insert(fila);
+        if(q.error){f.msg='No se pudo registrar: '+q.error.message;return}
+        ok('Lugar registrado');f.nn=null;f.p='lista';recargar(k);return}
+      const l=L.find(y=>String(y.id)===arg);if(!l)return;
+      if(op==='ed'){const n=await pedirL('Nombre del lugar:',l.nombre||'');if(n==null)return;const nn=String(n).trim();if(!nn){mal('El nombre no puede quedar vacío.');return}
+        if(L.some(y=>y!==l&&cl(y.nombre)===cl(nn))){mal('Ya hay un lugar llamado «'+nn+'».');return}
+        const d=await pedirL('Distrito y dirección o referencia (opcional):',[l.distrito,l.direccion].filter(Boolean).join(' · '));
+        const u={nombre:nn};if(d!=null){const p2=String(d).split('·').map(s=>s.trim());if(p2.length>1){u.distrito=p2[0]||null;u.direccion=p2.slice(1).join(' · ')||null}else u.direccion=p2[0]||null}
+        const q=await D().from('lugares_compra').update(u).eq('id',l.id);if(q.error){mal('No se pudo editar: '+q.error.message);return}Object.assign(l,u);ok('Lugar actualizado');return}
+      if(op==='del'){if(!(await conf(`¿Eliminar «${l.nombre}» de los lugares de compra?`)))return;
+        const q=await D().from('lugares_compra').update({activo:false}).eq('id',l.id).select('id').maybeSingle();if(q.error||!q.data){mal('No se pudo eliminar'+(q.error?': '+q.error.message:'. Revisa los permisos.'));return}
+        c.data=L.filter(y=>y!==l);ok('Lugar eliminado');return}
+      if(op==='ub'){const el2=window.pdMapa&&pdMapa.elegir;if(!el2){mal('El mapa no está disponible.');return}
         const r=await el2({titulo:'Ubicación de '+l.nombre,centro:l.latitud!=null?{lat:l.latitud,lng:l.longitud}:null});if(!r)return;
         const dir=r.direccion||[r.linea,r.sub].filter(Boolean).join(', ');
         const q=await D().from('lugares_compra').update({latitud:r.lat,longitud:r.lng,direccion:l.direccion||dir||null}).eq('id',l.id);if(q.error){mal(q.error.message);return}
