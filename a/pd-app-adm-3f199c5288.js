@@ -1896,17 +1896,23 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
   const waRes=m=>{const r=m.ia_resultado||{};if(!m.procesado)return 'Esperando que termine de escribir…';if(r.omitido)return 'No leído: '+r.omitido;
     if(m.pedido_id)return (r.accion==='actualizar'?'✏️ Actualizó el pedido ':'🤖 Creó el pedido ')+'#'+String(m.pedido_id).replace(/-/g,'').slice(0,8).toUpperCase();return 'Sin pedido (conversación)'};
   SEC['whatsapp con ia']={g:'Configuración',t:'WhatsApp con IA',rf:1,
-    load:async()=>{const [a,e,m]=await Promise.all([
+    load:async()=>{const [a,e,m,n]=await Promise.all([
         D().from('ajustes_pidemas').select('valor').eq('clave','whatsapp_ia').maybeSingle(),
         D().from('whatsapp_ia_excluidos').select('*').order('creado_en',{ascending:false}),
-        D().from('whatsapp_mensajes').select('telefono,nombre_perfil,texto,enviado_en,procesado,ia_resultado,pedido_id').eq('direccion','entrante').order('enviado_en',{ascending:false}).limit(15)]);
+        D().from('whatsapp_mensajes').select('telefono,nombre_perfil,texto,enviado_en,procesado,ia_resultado,pedido_id').eq('direccion','entrante').order('enviado_en',{ascending:false}).limit(15),
+        D().rpc('wa_enviados_mes')]);
       if(a.error)throw a.error;if(e.error)throw e.error;
-      return {cfg:Object.assign({activo:true,respetar_horario:true},(a.data&&a.data.valor)||{}),exc:e.data||[],msj:m.data||[]}},
+      return {cfg:Object.assign({activo:true,respetar_horario:true,preguntar_faltantes:true,aviso_en_camino:true,limite_mensual:950},(a.data&&a.data.valor)||{}),exc:e.data||[],msj:m.data||[],mes:Number(n&&n.data)||0}},
     v(){const k='whatsapp con ia',c=datos(k,this.load),f=SF[k];f.tel=f.tel||'';f.nom=f.nom||'';if(!c.data)return {body:cargando(c)};const {cfg,exc,msj}=c.data;
       let hoy='';try{const h=window.pdHorarioDia&&window.pdHorarioDia();hoy=h&&window.pdHoraTxt?'Hoy lee de '+window.pdHoraTxt(h.abre)+' a '+window.pdHoraTxt(h.ultimo+30):'Hoy Pidemás no atiende: no lee mensajes'}catch(_){}
-      let h=U.note('La IA lee en silencio los mensajes que llegan al WhatsApp de Pidemás y arma el pedido para que tú lo revises, pongas el precio y asignes. Nunca le escribe al cliente.');
+      let h=U.note('La IA lee en silencio los mensajes que llegan al WhatsApp de Pidemás y arma el pedido para que tú lo revises, pongas el precio y asignes. Solo le escribe al cliente si activas los mensajes automáticos de abajo.');
       h+=waFila(cfg.activo?'IA activada':'IA apagada',cfg.activo?'Arma pedidos con los mensajes nuevos':'Los mensajes llegan a tu WhatsApp, pero no se arman pedidos',waSw(cfg.activo,'on','IA activada'));
       h+=waFila('Solo en el horario de Pidemás',cfg.respetar_horario?(hoy||'Usa el horario de Más → Horario de Pidemás'):'Lee mensajes a cualquier hora',waSw(cfg.respetar_horario,'hor','Solo en el horario de Pidemás'));
+      const lim=Number(cfg.limite_mensual)||950,pct=Math.min(100,Math.round(c.data.mes*100/1000));
+      h+=`<div class="lbl">Mensajes automáticos al cliente</div>`+U.note('Meta regala 1,000 mensajes al mes. Solo se envían si el cliente escribió en las últimas 24 h, máximo 1 pregunta y 1 aviso por pedido. Al llegar a '+lim+' se dejan de enviar solos, para que nunca te cobren.');
+      h+=`<div class="cd"><div class="row"><div style="flex:1 1 0%"><b style="display:block;font-size:16px">${c.data.mes} de 1,000 gratis este mes</b><span style="font-size:13px;color:#6B5E55">${c.data.mes>=lim?'Tope alcanzado: ya no se envían mensajes automáticos este mes':'Se reinicia el día 1 de cada mes'}</span></div></div><div style="height:8px;border-radius:999px;background:#F1E4DA;margin-top:10px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${c.data.mes>=lim?'#B42318':'#C4410C'}"></div></div></div>`;
+      h+=waFila('Pedir lo que falta','La IA manda 1 mensaje con los datos que faltan',waSw(cfg.preguntar_faltantes,'preg','Pedir lo que falta'));
+      h+=waFila('Aviso «va en camino» 🛵','Se envía solo cuando el motorizado sale',waSw(cfg.aviso_en_camino,'cam','Aviso va en camino'));
       h+=`<div class="lbl">Números que la IA no lee</div>`+U.note('Por ejemplo familia, proveedores, motorizados o negocios afiliados. Sus mensajes llegan normal a tu WhatsApp.');
       h+=`<div class="cd"><div class="fld"><label for="iaT">Número</label><input id="iaT" type="tel" inputmode="numeric" maxlength="12" placeholder="9 dígitos" value="${E(f.tel)}" data-in="sf:tel"></div><div class="fld"><label for="iaN">Nombre</label><input id="iaN" maxlength="80" placeholder="De quién es" value="${E(f.nom)}" data-in="sf:nom"></div><button type="button" class="b o" data-sa="add">${IC.x}No leer este número</button><button type="button" class="b" style="margin-top:8px" data-sa="addall">${IC.group}Excluir motorizados y negocios</button></div>`;
       h+=exc.length?`<div class="cd">${exc.map(x=>fila(E(x.telefono)+(x.nombre?' · '+E(x.nombre):''),E(x.motivo||'')+(x.motivo?' · ':'')+E(fecha(x.creado_en)),`<button type="button" class="b" style="height:38px;padding:0 12px" data-sa="del:${E(x.telefono)}">Quitar</button>`)).join('')}</div>`:vacio('La IA lee todos los números.');
@@ -1914,7 +1920,7 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
       h+=msj.length?`<div class="cd">${msj.map(m=>fila(E(d9(m.telefono))+(m.nombre_perfil?' · '+E(m.nombre_perfil):'')+' · '+E(fecha(m.enviado_en)),E(String(m.texto||'').slice(0,90))+'<br><b style="font-size:12px;color:#C4410C">'+E(waRes(m))+'</b>')).join('')}</div>`:vacio('Aún no llegan mensajes. Se verán aquí cuando el número esté conectado.');
       return {body:h}},
     async a(x){const k='whatsapp con ia',c=C2['s:'+k],f=SF[k];
-      if(x==='on'||x==='hor'){const v=Object.assign({},c.data.cfg);if(x==='on')v.activo=!v.activo;else v.respetar_horario=!v.respetar_horario;
+      if(x==='on'||x==='hor'||x==='preg'||x==='cam'){const v=Object.assign({},c.data.cfg),cl={on:'activo',hor:'respetar_horario',preg:'preguntar_faltantes',cam:'aviso_en_camino'}[x];v[cl]=!v[cl];
         const q=await D().from('ajustes_pidemas').upsert({clave:'whatsapp_ia',valor:v,actualizado_en:new Date().toISOString()});if(q.error){mal('No se pudo guardar: '+q.error.message);return}c.data.cfg=v;return}
       if(x==='add'){const t=d9(f.tel);if(t.length!==9){mal('Escribe un número de 9 dígitos.');return}
         const q=await D().from('whatsapp_ia_excluidos').upsert({telefono:t,nombre:f.nom.trim()||null,motivo:'Agregado a mano'});if(q.error){mal(q.error.message);return}ok('La IA ya no leerá ese número');f.tel='';f.nom='';recargar(k);return}
