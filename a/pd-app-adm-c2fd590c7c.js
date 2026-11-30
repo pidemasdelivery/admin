@@ -2075,7 +2075,7 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
     v(){const k='boletas de pago',c=datos(k,this.load),f=SF[k];if(!c.data)return {body:cargando(c)};
       const {m,b}=c.data,P=dmPeriodos();f.per=f.per||P[0];f.mot=f.mot||'';
       const nom=id=>(m.find(x=>x.id===id)||{}).nombre_completo||'Motorizado';
-      let h=U.note('Sube la boleta de pago de cada quincena (PDF o foto). El motorizado la ve en su app, en Inicio › Mis boletas y pagos.');
+      let h=U.note('Sube la boleta de pago de cada quincena (PDF o foto). El motorizado la ve en su app, en Billetera › Mis boletas.');
       h+=`<div class="cd"><div class="lbl">Subir boleta</div>
         <div class="fld"><label for="dmM">Motorizado</label><select id="dmM" data-in="dm:mot"><option value="">Elige un motorizado</option>${m.map(x=>`<option value="${x.id}"${f.mot===x.id?' selected':''}>${E(x.nombre_completo||'Motorizado')}</option>`).join('')}</select></div>
         <div class="fld"><label for="dmP">Periodo</label><select id="dmP" data-in="dm:per">${P.map(p=>`<option value="${p}"${f.per===p?' selected':''}>${E(dmPer(p))}</option>`).join('')}</select></div>
@@ -2108,13 +2108,13 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
     }};
 
   SEC['contratos']={g:'Motorizados',t:'Contratos',rf:1,
-    load:async()=>{const [m,c,a]=await Promise.all([dmMotos(),D().from('contratos_motorizado').select('*').order('inicio',{ascending:false}),D().from('ajustes_pidemas').select('valor').eq('clave','firma_empresa').maybeSingle()]);
+    load:async()=>{const [m,c,a,pp]=await Promise.all([dmMotos(),D().from('contratos_motorizado').select('*').order('inicio',{ascending:false}),D().from('ajustes_pidemas').select('valor').eq('clave','firma_empresa').maybeSingle(),D().from('contratos_programados').select('*')]);
       if(c.error)throw c.error;const fe=a&&a.data&&a.data.valor||null;let feU='';if(fe&&fe.path)feU=await dmUrl(fe.path);
-      return {m:m.filter(x=>x.activo!==false),c:c.data||[],fe,feU}},
+      return {m:m.filter(x=>x.activo!==false),c:c.data||[],fe,feU,P:(pp&&pp.data)||[]}},
     v(){const k='contratos',c=datos(k,this.load),f=SF[k];if(!c.data)return {body:cargando(c)};
       if(!window.pdContrato)return {body:'<div class="load">Cargando…</div>'};
-      const {m,c:K,fe,feU}=c.data,hoy=dmHoy();
-      let h=U.note('El contrato se llena solo con los datos del perfil de cada motorizado (nombre, DNI, celular, placa, horario y tipo de sueldo). Dura 3 meses; el motorizado lo firma con el dedo en su app.');
+      const {m,c:K,fe,feU}=c.data,P=c.data.P||[],hoy=dmHoy();
+      let h=U.note('El contrato se llena solo con los datos del perfil de cada motorizado (nombre, DNI, celular, placa, horario y tipo de sueldo). Dura 3 meses; el motorizado lo firma con el dedo en su app. Con «Programar» eliges una fecha y desde ese día se emite solo cada 3 meses.');
       h+=`<div class="cd"><div class="lbl">Firma de la empresa</div>
         ${fe&&feU?`<div style="background:#fff;border:1px solid #F1E4DA;border-radius:14px;padding:10px;text-align:center"><img src="${E(feU)}" alt="Firma" style="max-height:80px;max-width:100%"></div><span style="font-size:14px;color:#6B5E55">${E(fe.nombre||'Roberto Gil Facundo')} · representante de GRUPO PIDEMAS E.I.R.L. Se pone en cada contrato que emites.</span>`:`<span style="font-size:14px;color:#6B5E55">Dibuja una vez la firma del representante (Roberto Gil Facundo). Se pone sola en cada contrato que emitas.</span>`}
         <button type="button" class="b ${fe?'':'o'}" data-sa="firma">${fe?'Cambiar firma':'Dibujar firma de la empresa'}</button></div>`;
@@ -2125,17 +2125,27 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
         else if(ult&&ult.estado==='firmado'&&ult.fin<hoy){est=dmCh('Vencido el '+E(window.pdContrato.fLarga(ult.fin)),'#B42318','#FDECEC');col='#B42318'}
         else if(ult&&ult.estado==='firmado'&&ult.inicio>hoy){est=dmCh('Firmado · empieza el '+E(window.pdContrato.fLarga(ult.inicio)),'#15803D','#E6F4EA');col='#15803D'}
         else {est=dmCh('Sin contrato','#6B5E55','#F3ECE6');col='#E3CFC2'}
+        const pr=P.find(z=>z.motorizado_id===x.id&&z.activo);
+        const prog=f.prog===x.id?`<div style="display:flex;flex-direction:column;gap:8px;background:#FBF6F2;border:1px solid #F1E4DA;border-radius:14px;padding:10px">
+            <b style="font-size:14px">Programar contrato automático</b>
+            <span style="font-size:13px;color:#6B5E55">Elige la fecha de inicio. Ese día se emite el contrato con tu firma y, desde ahí, se emite uno nuevo cada 3 meses.</span>
+            <input type="date" data-in="pf:${x.id}" value="${E(f.pf||(pr&&pr.proxima)||'')}" min="${hoy}" style="height:48px;border-radius:12px;border:1.5px solid #F1E4DA;padding:0 12px;font:inherit;font-size:16px;font-weight:700;background:#fff">
+            <div style="display:flex;gap:8px"><button type="button" class="b" style="flex:1;height:40px" data-sa="pcancel">Cancelar</button><button type="button" class="b o" style="flex:1.4;height:40px" data-sa="psave:${x.id}">Guardar</button></div></div>`:'';
+        const prChip=pr?`<span style="font-size:13px;color:#1E40AF;background:#EAF0FE;border-radius:10px;padding:6px 8px">Automático cada 3 meses · próximo contrato el <b>${E(window.pdContrato.fLarga(pr.proxima))}</b>${pr.ultimo_error?`<br><span style="color:#B42318">No se pudo emitir: ${E(pr.ultimo_error)}. Se vuelve a intentar cada día.</span>`:''}</span>`:'';
         const puedeRen=!pend&&ult&&ult.estado==='firmado'&&dmDias(ult.fin)<=15;
         return `<div style="display:flex;flex-direction:column;gap:6px;padding:12px 0 12px 10px;border-left:4px solid ${col};border-bottom:1px solid #F1E4DA">
           <b style="font-size:16px">${E(x.nombre_completo||'Motorizado')}</b>
           <span style="font-size:13px;color:#6B5E55">DNI ${E(x.documento||'—')} · Cel. ${E(String(x.telefono||'—').replace(/\D/g,'').slice(-9)||'—')} · Placa ${E(x.placa||'—')} · ${x.tipo_sueldo==='por_horas'?'Por horas':'Tiempo completo'}</span>
           <div>${est}</div>
-          ${falta.length&&!pend&&!act?`<span style="font-size:13px;color:#B42318;background:#FDECEC;border-radius:10px;padding:6px 8px">Falta en su perfil: ${E(falta.join(', '))}. Complétalo en Motorizados y GPS antes de emitir.</span>`:''}
+          ${falta.length&&!pend&&!act?`<span style="font-size:13px;color:#B42318;background:#FDECEC;border-radius:10px;padding:6px 8px">Falta en su perfil: ${E(falta.join(', '))}. Complétalo en Motorizados › Editar perfil antes de emitir.</span>`:''}
+          ${prChip}${prog}
           <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:2px">
             ${!pend&&!act&&!(ult&&ult.estado==='firmado'&&ult.inicio>hoy)?`<button type="button" class="b o" style="height:38px;padding:0 12px;font-size:14px" data-sa="emitir:${x.id}"${falta.length?' disabled':''}>Emitir contrato</button>`:''}
             ${puedeRen?`<button type="button" class="b o" style="height:38px;padding:0 12px;font-size:14px" data-sa="renovar:${x.id}">Renovar 3 meses</button>`:''}
             ${L.length?`<button type="button" class="b" style="height:38px;padding:0 12px;font-size:14px" data-sa="ver:${(pend||act||ult).id}">Ver contrato</button>`:''}
             ${pend?`<button type="button" class="b" style="height:38px;padding:0 12px;font-size:14px;color:#B42318" data-sa="anular:${pend.id}">Anular</button>`:''}
+            ${f.prog!==x.id?`<button type="button" class="b" style="height:38px;padding:0 12px;font-size:14px" data-sa="prog:${x.id}">${pr?'Cambiar fecha':'Programar'}</button>`:''}
+            ${pr&&f.prog!==x.id?`<button type="button" class="b" style="height:38px;padding:0 12px;font-size:14px;color:#B42318" data-sa="pquitar:${x.id}">Quitar automático</button>`:''}
           </div>
           ${L.length>1?`<span style="font-size:12.5px;color:#8A7B70">${L.length} contratos en total · ${L.map(z=>`<a href="#" data-sa="ver:${z.id}" style="color:#9A330A;font-weight:700">N.° ${String(z.numero).padStart(4,'0')}</a>`).join(' · ')}</span>`:''}
         </div>`};
@@ -2143,6 +2153,17 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
       h+=`<span style="display:block;margin:4px 6px 10px;font-size:12.5px;color:#8A7B70;line-height:1.4">Recuerda: cada contrato y renovación se registra en el Ministerio de Trabajo dentro de los 15 días (lo hace tu contador con el PDF). Si un contrato vence y el motorizado sigue trabajando sin renovar, pasa a ser indefinido.</span>`;
       return {body:h}},
     async a(x){const k='contratos',f=SF[k],p=x.split(':'),c=C2['s:'+k],DT=c&&c.data||{},PC=window.pdContrato;
+      if(p[0]==='prog'){f.prog=p[1];f.pf='';return}
+      if(p[0]==='pcancel'){f.prog=null;f.pf='';return}
+      if(p[0]==='psave'){const fe2=f.pf||((DT.P||[]).find(z=>z.motorizado_id===p[1])||{}).proxima;if(!fe2){mal('Elige la fecha de inicio.');return}if(fe2<dmHoy()){mal('La fecha no puede ser pasada.');return}
+        if(!DT.fe||!DT.fe.path){mal('Primero dibuja la firma de la empresa (arriba).');return}
+        const mo=(DT.m||[]).find(z=>z.id===p[1])||{};
+        if(!(await pregunta('¿Programar los contratos de '+(mo.nombre_completo||'este motorizado')+'?\nEl primero se emite el '+PC.fLarga(fe2)+' y después uno nuevo cada 3 meses, solo.')))return;
+        const r=await D().from('contratos_programados').upsert({motorizado_id:p[1],proxima:fe2,activo:true,ultimo_error:null,actualizado_en:new Date().toISOString()},{onConflict:'motorizado_id'});if(r.error)throw r.error;
+        let em=0;if(fe2<=dmHoy()){const q=await D().rpc('admin_emitir_programados');em=(q&&q.data)||0}
+        f.prog=null;f.pf='';ok(em?'Programado. El contrato de hoy ya se envió a su app.':'Programado. El '+PC.fLarga(fe2)+' se emite solo.');recargar(k);return}
+      if(p[0]==='pquitar'){if(!(await pregunta('¿Quitar la emisión automática?\nYa no se emitirán contratos solos para este motorizado. Los contratos ya emitidos no cambian.')))return;
+        const r=await D().from('contratos_programados').delete().eq('motorizado_id',p[1]);if(r.error)throw r.error;ok('Se quitó el automático.');recargar(k);return}
       if(p[0]==='firma'){const b=await window.pdFirmar({titulo:'Firma de la empresa',texto:'Firma como representante de GRUPO PIDEMAS E.I.R.L. (Roberto Gil Facundo).'});if(!b)return;
         const path='contratos/empresa/firma-'+Date.now().toString(36)+'.png';const up=await D().storage.from(DM_B).upload(path,b,{contentType:'image/png'});if(up.error)throw up.error;
         const r=await D().from('ajustes_pidemas').upsert({clave:'firma_empresa',valor:{path,nombre:'Roberto Gil Facundo'}},{onConflict:'clave'});if(r.error)throw r.error;ok('Firma guardada.');recargar(k);return}
@@ -3453,7 +3474,7 @@ nav.ab .nw .c svg{transform:rotate(45deg)}
       if(p[0]==='z'){const z=C.zonas[+p[1]];if(z)z[p[2]]=p[2]==='nombre'?v:tNum(v);return}
       if(p[0]==='r'){C.recargos[p[1]]=C.recargos[p[1]]||{};C.recargos[p[1]][p[2]]=el.type==='time'?v:tNum(v);return}
       C[p[0]]=tNum(v);return}
-    if(k.startsWith('pm:')&&SF[secK]){const f=SF[secK],c=k.slice(3);if(c==='mid'){f.mid=el.value;f.e=null;key='';pintar();return}if(f.e)f.e[c]=el.value;return}if(k.startsWith('dm:')){const f=SF[secK]||(SF[secK]={});if(el.type==='file'){const fl=el.files&&el.files[0];el.value='';if(!fl)return;if(!/^(application\/pdf|image\/(jpeg|png|webp))$/.test(fl.type)||fl.size>10*1024*1024){mal('Elige un PDF o una foto (JPG o PNG) de menos de 10 MB.');return}if(k.startsWith('dm:up:')&&SEC[secK].subir){const sk=secK;SEC[sk].subir(k.slice(6),fl).then(()=>{key='';pintar()});return}f.file=fl;key='';pintar();return}f[k.slice(3)]=el.value;key='';pintar();return}if(k.startsWith('cq:')){const C=(SF['pasarela culqi']||{}).C;if(C)C[k.slice(3)]=el.value;return}if(k.startsWith('sf:')){SF[secK][k.slice(3)]=el.value;const vv=el.dataset.vivo;if(vv&&SEC[secK].lista){clearTimeout(entrada.t);entrada.t=setTimeout(()=>{const b=root.getElementById(vv);if(b)b.innerHTML=SEC[secK].lista()},250)}return}
+    if(k.startsWith('pf:')&&SF[secK]){SF[secK].pf=el.value;return}if(k.startsWith('pm:')&&SF[secK]){const f=SF[secK],c=k.slice(3);if(c==='mid'){f.mid=el.value;f.e=null;key='';pintar();return}if(f.e)f.e[c]=el.value;return}if(k.startsWith('dm:')){const f=SF[secK]||(SF[secK]={});if(el.type==='file'){const fl=el.files&&el.files[0];el.value='';if(!fl)return;if(!/^(application\/pdf|image\/(jpeg|png|webp))$/.test(fl.type)||fl.size>10*1024*1024){mal('Elige un PDF o una foto (JPG o PNG) de menos de 10 MB.');return}if(k.startsWith('dm:up:')&&SEC[secK].subir){const sk=secK;SEC[sk].subir(k.slice(6),fl).then(()=>{key='';pintar()});return}f.file=fl;key='';pintar();return}f[k.slice(3)]=el.value;key='';pintar();return}if(k.startsWith('cq:')){const C=(SF['pasarela culqi']||{}).C;if(C)C[k.slice(3)]=el.value;return}if(k.startsWith('sf:')){SF[secK][k.slice(3)]=el.value;const vv=el.dataset.vivo;if(vv&&SEC[secK].lista){clearTimeout(entrada.t);entrada.t=setTimeout(()=>{const b=root.getElementById(vv);if(b)b.innerHTML=SEC[secK].lista()},250)}return}
     if(k==='qrfile'){const fl=el.files&&el.files[0];el.value='';if(!fl)return;if(!/^image\//.test(fl.type)||fl.size>5*1024*1024){mal('Elige una imagen (PNG o JPG) de menos de 5 MB.');return}SF['qr yape'].file=fl;SF['qr yape'].prev=URL.createObjectURL(fl);key='';pintar();return}
     if(k==='pfoto'){const fl=el.files&&el.files[0];el.value='';if(!fl)return;const f=SF['__perfil'],c=C2['s:__perfil'],d=c&&c.data;if(!f||!d||!d.uid)return;
       if(!/^image\/(jpeg|png|webp)$/i.test(fl.type)||fl.size>5*1024*1024){mal('La foto debe ser JPG, PNG o WEBP y pesar máximo 5 MB.');return}
