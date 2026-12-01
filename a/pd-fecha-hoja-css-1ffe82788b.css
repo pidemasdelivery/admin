@@ -1,0 +1,39 @@
+#pdFhHoja{position:fixed!important;inset:0!important;z-index:2147483647!important;margin:0!important;border:0!important;padding:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;overflow:hidden!important;color:#1F1A17;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(31,26,23,.45);font-family:Inter,system-ui,-apple-system,sans-serif;animation:pdFhFade .18s ease-out}
+#pdFhHoja[hidden]{display:none!important}
+#pdFhHoja .pdFhCard{background:#FFF9F5;border-radius:24px 24px 0 0;max-height:90vh;overflow-y:auto;display:flex;flex-direction:column;padding:10px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px rgba(31,26,23,.18);animation:pdFhUp .26s cubic-bezier(.2,.8,.2,1);width:100%;max-width:560px;margin:0 auto;box-sizing:border-box;overscroll-behavior:contain}
+#pdFhHoja .pdFhCard:focus{outline:none}
+#pdFhHoja .pdFhGrab{width:42px;height:5px;border-radius:9px;background:#E9DCD2;margin:0 auto 12px;flex:0 0 auto}
+#pdFhHoja .pdFhHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+#pdFhHoja .pdFhHead b{font:800 20px/1.25 Inter,system-ui,sans-serif;color:#C4410C}
+#pdFhHoja button{font-family:Inter,system-ui,sans-serif;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#pdFhHoja .pdFhX{flex:0 0 40px;width:40px;height:40px;border-radius:12px;border:1px solid #F1E4DA;background:#fff;color:#1F1A17;font:600 20px/1 Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:0}
+#pdFhHoja .pdFhNav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 10px}
+#pdFhHoja .pdFhNav b{font:800 17px/1.2 Inter,system-ui,sans-serif;color:#1F1A17}
+#pdFhHoja .pdFhNav button{width:44px;height:44px;border-radius:14px;border:1px solid #F1E4DA;background:#fff;color:#C4410C;font:700 24px/1 Inter,system-ui,sans-serif;padding:0;display:flex;align-items:center;justify-content:center}
+#pdFhHoja .pdFhNav button:disabled{opacity:.35;cursor:default}
+#pdFhHoja .pdFhSem,#pdFhHoja .pdFhDias{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+#pdFhHoja .pdFhSem span{text-align:center;font:800 12px/1 Inter,system-ui,sans-serif;color:#9A8578;padding:6px 0}
+#pdFhHoja .pdFhD{aspect-ratio:1/1;min-height:40px;border-radius:12px;border:1.5px solid transparent;background:transparent;color:#1F1A17;font:700 15px/1 Inter,system-ui,sans-serif;padding:0}
+#pdFhHoja .pdFhD.hoy{border-color:#F1C9B2;color:#C4410C}
+#pdFhHoja .pdFhD.on{background:#C4410C;border-color:#C4410C;color:#fff}
+#pdFhHoja .pdFhD:disabled{color:#CDBFB5;cursor:default}
+#pdFhHoja .pdFhMeses{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#pdFhHoja .pdFhM{min-height:52px;border-radius:16px;border:1.5px solid #F1E4DA;background:#fff;color:#1F1A17;font:700 15px/1.2 Inter,system-ui,sans-serif;padding:0 6px}
+#pdFhHoja .pdFhM.hoy{border-color:#F1C9B2}
+#pdFhHoja .pdFhM.on{background:#FFF4EC;border-color:#C4410C;color:#C4410C}
+#pdFhHoja .pdFhM:disabled{opacity:.4;cursor:default}
+#pdFhHoja .pdFhLbl{font:800 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#7A6A60;margin:14px 2px 8px}
+#pdFhHoja .pdFhSeg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#F3ECE6;border-radius:14px;padding:4px;margin-bottom:8px}
+#pdFhHoja .pdFhSeg button{height:40px;border:0;border-radius:11px;background:transparent;color:#6B5E55;font:700 15px/1 Inter,system-ui,sans-serif}
+#pdFhHoja .pdFhSeg button.on{background:#fff;color:#1F1A17;box-shadow:0 1px 3px rgba(31,26,23,.12)}
+#pdFhHoja .pdFhHoras,#pdFhHoja .pdFhMins{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+#pdFhHoja .pdFhH{height:44px;border-radius:12px;border:1.5px solid #F1E4DA;background:#fff;color:#1F1A17;font:700 15px/1 Inter,system-ui,sans-serif;padding:0}
+#pdFhHoja .pdFhH.on{background:#C4410C;border-color:#C4410C;color:#fff}
+#pdFhHoja .pdFhRes{margin:14px 2px 0;font:800 16px/1.3 Inter,system-ui,sans-serif;color:#C4410C;text-align:center}
+#pdFhHoja .pdFhBtns{display:flex;gap:8px;margin-top:12px}
+#pdFhHoja .pdFhB{flex:1;height:50px;border-radius:16px;border:1.5px solid #F1E4DA;background:#fff;color:#1F1A17;font:700 16px/1 Inter,system-ui,sans-serif;padding:0 12px}
+#pdFhHoja .pdFhB.o{background:#C4410C;border-color:#C4410C;color:#fff}
+#pdFhHoja .pdFhB:disabled{opacity:.45;cursor:default}
+#pdFhHoja button:focus{outline:none}#pdFhHoja button:focus-visible{box-shadow:0 0 0 3px rgba(196,65,12,.25)}
+@keyframes pdFhFade{from{opacity:0}}@keyframes pdFhUp{from{transform:translateY(40px);opacity:0}}
+@media (prefers-reduced-motion:reduce){#pdFhHoja,#pdFhHoja .pdFhCard{animation:none}}
