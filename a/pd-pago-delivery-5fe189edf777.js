@@ -68,19 +68,18 @@
     return r;
   }
 
-  function html(o,rol){
+  /* modo 'estado': solo el estado y los botones (para pasos donde el detalle ya se mostró antes) */
+  function html(o,rol,modo){
     try{
       if(!o||!window.PdPasos||!PdPasos.util)return '';
       if(/^(cancelado|rechazado)$/.test(low(o.estado)))return '';
       const U=PdPasos.util,E=U.E,M=U.money;
       const d=info(o,rol);
       const li=(a,b)=>'<div class="li"><span>'+E(a)+'</span><b>'+E(b)+'</b></div>';
-      let h='<div class="sum"><div class="lbl">Pago del delivery</div>'+
-        li('Delivery',M(d.monto))+li('Lo paga',d.quien)+li('Forma',d.forma)+li('Lo cobra',d.cobra)+'</div>'+
-        U.st(E(d.estado.t),d.estado.k)+U.note(E(d.accion))+
-        (d.captura?'<button type="button" class="b" data-act="vercap">Ver captura del negocio</button>':'')+
+      const botones=(d.captura?'<button type="button" class="b" data-act="vercap">Ver captura del negocio</button>':'')+
         (d.cobrable?'<button type="button" class="b o" data-act="cobdel">Ya cobré '+E(M(d.monto))+' al negocio</button>':'');
-
+      if(modo==='estado')return U.st(E(d.estado.t),d.estado.k)+botones;
+      let h='',tar='';
       /* Cómo se calculó la tarifa (si el pedido la guardó) */
       const m=tarifa(o);
       if(m){
@@ -97,9 +96,13 @@
         if(num(m.km)>0)rows.push(li('Distancia'+(m.aproximado?' (aprox.)':''),num(m.km).toFixed(2)+' km'));
         if(m.zona)rows.push(li('Zona',m.zona));
         if(m.programado_txt)rows.push(li('Programado',m.programado_txt));
-        if(rows.length)h+='<div class="sum"><div class="lbl">Cómo se calculó</div>'+rows.join('')+
+        if(rows.length)tar='<div class="sum"><div class="lbl">Cómo se calculó</div>'+rows.join('')+
           '<div class="li t"><span>Delivery</span><b>'+E(M(d.monto))+'</b></div></div>';
       }
+      /* el monto del delivery se muestra una sola vez: en la tarifa si existe, si no en la tabla de pago */
+      h='<div class="sum"><div class="lbl">Pago del delivery</div>'+((tar||rol!=='moto')?'':li('Delivery',M(d.monto)))+
+        li('Lo paga',d.quien)+li('Forma',d.forma)+li('Lo cobra',d.cobra)+'</div>'+
+        U.st(E(d.estado.t),d.estado.k)+U.note(E(d.accion))+botones+tar;
       return h;
     }catch(e){return ''}
   }
