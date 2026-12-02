@@ -314,7 +314,7 @@
         h+=U.who(remN,subQ('Quien envía · pedido '+U.ref(id)),'',true)+U.addr(o.direccion_recojo,o.referencia_recojo)+U.contact(U.maps(o.latitud_recojo,o.longitud_recojo,o.direccion_recojo,LK(o.ubicacion_recojo)),remT,'');
         h+=pks.map(p=>sumBox('Paquete '+p.numero+(pks.length>1?' de '+pks.length:''),li('Ruta',E([p.agencia,p.destino].filter(Boolean).join(' → ')||'—'))+li('Pago del envío',pagoTx(p.pago))+
           li('Recibe',E(p.recibe||'—')+([p.dni?'DNI '+E(p.dni):'',p.tel?E(p.tel):''].filter(Boolean).length?sub2([p.dni?'DNI: '+E(p.dni):'',p.tel?'Número: '+E(p.tel):''].filter(Boolean).join('<br>')):'')))).join('');
-        h+=compBox()+cobroRec()+efectivoBox(o,mn,'enc');
+        h+=compBox()+cobroRec()+(e<=2?efectivoBox(o,mn,'enc'):'');
       }else{
         const listos=PRa.filter(x=>x.recogido_en).length;
         s.sum=PRa.length?(e>2?'Recogido en '+(PRa.length+1)+' puntos':listos+' de '+PRa.length+' puntos adicionales'):'Recogido'+hr(o.en_camino_en);
@@ -397,7 +397,7 @@
               `<div style="flex:1;min-width:0;display:flex;flex-direction:column">`+(foto?'':li('Guía','La agencia no dio guía'))+li('Clave',g.sin_clave?'No dio clave':E(clv))+((paLinea||del!=null)?li('Por pagar',pendG>0.004?M(pendG):'Pagado ✓'):'')+`</div></div>`+
               (del==null&&pks.length>1?U.note('Este pedido se creó sin el delivery de cada paquete; el mensaje no lo incluye.'):'')+
               (wa?`<a class="b o" style="display:flex;width:100%;box-sizing:border-box;justify-content:center;margin-top:6px" href="${E(wa)}" target="_blank" rel="noopener">Enviar al cliente por WhatsApp</a>`:U.note('El cliente no tiene teléfono registrado.'))+`</div>`}).join('')+
-          pagosAgHtml()+yapeAdm();}
+          pagosAgHtml()+efectivoBox(o,mn,'enc')+yapeAdm();}
       else{const cob=t==='compra'?(o.pago_confirmado===true&&!(Number(o.monto_recibido)>0)?0:tot0):cobra;
         s.sum=cob>0&&!alRec?'Cobrado '+M(cob)+' · '+metodo:'Entregado';
         let h=e>=4||s0==='entregado'?U.st(E(mn)+' entregó a '+E(recN)+(o.entregado_en?' · '+U.hora(o.entregado_en):'')+(o.en_entrega_en&&o.entregado_en?' · esperó '+Math.max(0,Math.round((new Date(o.entregado_en)-new Date(o.en_entrega_en))/60000))+' min':''),'ok'):['en_entrega','confirmando_pago'].includes(s0)?llego(o.en_entrega_en,recN,mn,false):U.st(E(mn)+' va camino donde '+E(recN));
