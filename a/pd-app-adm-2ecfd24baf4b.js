@@ -3260,7 +3260,10 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
         if(f.paso===3){const lat=f.lat===''?null:Number(f.lat),lng=f.lng===''?null:Number(f.lng);
           const p={nombre:sedeJun(f.nombre,f.sede),categoria_negocio:f.cat||null,telefono:String(f.tel).trim()||null,descripcion:String(f.desc).trim()||null,direccion:String(f.dir).trim()||null,google_maps_url:String(f.maps).trim()||null,
             latitud:Number.isFinite(lat)?lat:null,longitud:Number.isFinite(lng)?lng:null,tiempo_estimado:String(f.tiempo).trim()||null,activo:!!f.activo};
-          let r=await D().from('negocios').insert(p).select('id').single();
+          /* Evita duplicar el negocio si se vuelve a guardar (mala señal, doble toque): se reutiliza el ya creado */
+          let idPrev=f.id||null;
+          if(!idPrev){const dq=await D().from('negocios').select('id').eq('nombre',p.nombre).gte('creado_en',new Date(Date.now()-30*60000).toISOString()).limit(1);if(!dq.error&&dq.data&&dq.data[0])idPrev=dq.data[0].id}
+          let r=idPrev?await D().from('negocios').update(p).eq('id',idPrev).select('id').single():await D().from('negocios').insert(p).select('id').single();
           if(r.error){mal('No se pudo guardar el negocio: '+r.error.message);return}
           f.id=r.data.id;const av=[];
           for(const [cl,col,nom] of [['logo','logo_url','logo'],['portada','imagen_url','portada']]){const fl=f[cl];if(!fl)continue;
