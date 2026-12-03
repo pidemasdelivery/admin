@@ -30,7 +30,9 @@
   function recargar(){if(window.__pdArchivoT&&Date.now()-window.__pdArchivoT<300000)return;var fin=function(){location.reload()};
     try{if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){try{r.update()}catch(_){}})}).catch(function(){})}catch(_){}
     fetch(location.href,{cache:'reload'}).then(fin,fin);setTimeout(fin,3000)}
-  function enPag(){try{return !!(window.pdEnPagina&&window.pdEnPagina())}catch(e){return false}}
+  function enPag(){try{return !!(window.pdEnPagina&&window.pdEnPagina())||!!(window.PdPasos&&PdPasos.isOpen&&PdPasos.isOpen())}catch(e){return false}}
+  /* al abrir el selector de archivos (captura, foto) la app pasa a segundo plano: no se recarga hasta que vuelva */
+  document.addEventListener('click',function(e){try{var t=e.target,i=t&&t.closest?(t.matches&&t.matches('input[type=file]')?t:(t.closest('label')&&t.closest('label').querySelector('input[type=file]'))):null;if(i){window.__pdArchivoT=Date.now();i.addEventListener('change',function(){window.__pdArchivoT=Date.now()-240000},{once:true})}}catch(_){}},true);
   /* nunca recarga si hay una página abierta (detalle, sección, formulario): así no te devuelve a Pedidos */
   function intentar(){if(!pendiente||enPag())return;if(document.hidden||!ocupado())recargar()}
   setInterval(intentar,5000);
