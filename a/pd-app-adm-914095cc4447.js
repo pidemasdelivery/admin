@@ -3493,6 +3493,8 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
         try{await pdHorario.guardar(C);ok('Horario guardado. La tienda ya lo usa.');f.C=null;recargar('horario')}catch(e){f.msg='No se pudo guardar: '+(e.message||e)}}}};
 
   /* --- Avisos y actividad: separados en Pedidos, Motorizado y Negocio (mismo diseño que el panel del negocio y del motorizado) --- */
+  const AVK=e=>[e.k||'',e.id||'',e.t,e.tit].join('|');
+  const AVL=()=>{try{return new Set(JSON.parse(localStorage.getItem('pdaAvisosLeidos')||'[]'))}catch(_){return new Set()}};
   SEC['__avisos']={g:'Avisos',t:'Avisos y actividad',rf:1,
     load:async()=>{try{window.pdaAvisos&&await window.pdaAvisos.cargarCaja()}catch(_){}return {t:Date.now()}},
     evs(){const A=window.pdaAvisos;let ev=[];try{ev=(A&&A.eventos()||[]).slice()}catch(_){}
@@ -3513,12 +3515,15 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
       const Lv=f.c==='todos'?ev:ev.filter(e=>e.cat===f.c);
       /* mismos íconos del menú inferior: Pedidos, Motorizados y Negocios (caja y sueldos son de Motorizados) */
       const icono=e=>e.cat==='negocio'?IC.nvNeg:e.cat==='pedidos'?IC.nvPed:IC.nvMoto;
-      h+=Lv.length?Lv.map((e,i)=>`<button type="button" class="av2" data-sa="ir:${i}"><span class="ic"${e.k==='ocu'&&e.abierta?' style="background:#FDE8E8;color:#B42318"':''}>${icono(e)}</span><span class="tx"><b>${E((window.pdTxt||String)(e.tit))}</b><span>${E((window.pdTxt||String)(e.sub||''))}</span><small>${E(fecha(e.t))}${e.amt?' · '+E(e.amt):''}</small>${e.k==='ocu'&&e.abierta?`<span style="margin-top:8px"><span class="b" style="display:inline-flex;align-items:center;height:36px;padding:0 12px;font-size:14px" data-sa="res:${E(e.id)}">Marcar como resuelto</span></span>`:''}</span>${e.t>vis?'<span class="pt"></span>':''}</button>`).join(''):'<div class="vac">No hay avisos de las últimas 48 horas.</div>';
+      h+=Lv.length?Lv.map((e,i)=>`<button type="button" class="av2" data-sa="ver:${i}"><span class="ic"${e.k==='ocu'&&e.abierta?' style="background:#FDE8E8;color:#B42318"':''}>${icono(e)}</span><span class="tx"><b>${E((window.pdTxt||String)(e.tit))}</b><span>${E((window.pdTxt||String)(e.sub||''))}</span><small>${E(fecha(e.t))}${e.amt?' · '+E(e.amt):''}</small>${e.k==='ocu'&&e.abierta?`<span style="margin-top:8px"><span class="b" style="display:inline-flex;align-items:center;height:36px;padding:0 12px;font-size:14px" data-sa="res:${E(e.id)}">Marcar como resuelto</span></span>`:''}</span>${e.t>vis&&!AVL().has(AVK(e))?'<span class="pt"></span>':''}</button>`).join(''):'<div class="vac">No hay avisos de las últimas 48 horas.</div>';
+      {const d=f.ver!=null&&Lv[f.ver];if(d){const nav=!!(d.sueldo||(d.caja&&!d.id)||d.id);h+=`<div style="position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end"><button type="button" data-sa="cer" aria-label="Cerrar" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:rgba(31,26,23,.45);border-radius:0"></button><div style="position:relative;background:#FFF;width:100%;max-height:85%;overflow:auto;border-radius:22px 22px 0 0;padding:20px 18px 24px;box-sizing:border-box"><div style="font-size:12px;font-weight:700;color:#6B5E55">${E(fecha(d.t))}${d.amt?' · '+E(d.amt):''}</div><div style="font-size:20px;font-weight:800;margin:6px 0 10px">${E((window.pdTxt||String)(d.tit))}</div><div style="font-size:16px;line-height:1.5;white-space:pre-line;color:#1F1A17">${E((window.pdTxt||String)(d.sub||''))}</div>${nav?`<button type="button" class="b o" style="height:52px;margin-top:16px;width:100%" data-sa="ir:${f.ver}">${d.id&&!d.sueldo?'Ver pedido '+E(ref(d.id)):'Abrir'}</button>`:''}<button type="button" class="b" style="height:48px;margin-top:10px;width:100%" data-sa="cer">Cerrar</button></div></div>`}}
       f.L=Lv;return {body:h}},
     async a(x){const f=SF['__avisos'];
-      if(x.startsWith('c:')){f.c=x.slice(2);return}
+      if(x.startsWith('c:')){f.c=x.slice(2);f.ver=null;return}
+      if(x==='cer'){f.ver=null;return}
+      if(x.startsWith('ver:')){const e=(f.L||[])[+x.slice(4)];if(!e)return;f.ver=+x.slice(4);try{const S2=AVL();S2.add(AVK(e));localStorage.setItem('pdaAvisosLeidos',JSON.stringify([...S2].slice(-400)))}catch(_){}return}
       if(x.startsWith('res:')){const id=x.slice(4);const q=await D().from('pedidos').update({incidencia_resuelta:true}).eq('id',id);if(q.error){mal('No se pudo guardar: '+q.error.message);return}const o=L().find(y=>String(y.id)===String(id));if(o)o.incidencia_resuelta=true;ok('Reporte resuelto');return}
-      if(x.startsWith('ir:')){const e=(f.L||[])[+x.slice(3)];if(!e)return;
+      if(x.startsWith('ir:')){const e=(f.L||[])[+x.slice(3)];if(!e)return;f.ver=null;
         if(e.sueldo){try{window.pdAppAdm.ir('sueldo')}catch(_){}return}
         if(e.caja&&!e.id){try{window.pdAppAdm.ir('caja')}catch(_){}return}
         if(e.id&&window.pdAbrirPedidoAdmin)window.pdAbrirPedidoAdmin(e.id)}}};
