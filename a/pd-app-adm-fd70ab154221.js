@@ -3897,6 +3897,15 @@ nav.ab .nw .c svg{transform:rotate(45deg)}
   function vivo(){const v=vista();const t=document.createElement('template');t.innerHTML=v.body;const nh=t.content.getElementById('cjHint'),oh=root.getElementById('cjHint');if(nh&&oh)oh.textContent=nh.textContent;const nb=t.content.getElementById('slPagar'),ob=root.getElementById('slPagar');if(nb&&ob&&ob.innerHTML!==nb.innerHTML)ob.innerHTML=nb.innerHTML;const f=root.querySelector('.foot');if(f&&v.foot!=null&&f.innerHTML!==v.foot)f.innerHTML=v.foot}
   /* Copia el archivo elegido a la memoria en ese momento: en Android el archivo de la galería deja de poder leerse después y la subida falla («Failed to fetch») */
   const pdFijar=async fl=>{const b=await fl.arrayBuffer();return new File([b],fl.name||'archivo',{type:fl.type||'application/octet-stream'})};
+  /* Buscador de lugares de compra: al escribir el nombre sugiere sitios de Piura y rellena nombre, dirección y punto del mapa */
+  let LUG={t:0,r:[],n:0};
+  function lugBuscar(el,k){clearTimeout(LUG.t);const fld=el.closest('.fld')||el.parentElement;
+    const caja=()=>{let b=fld.nextElementSibling;if(!(b&&b.classList&&b.classList.contains('pdLug'))){b=document.createElement('div');b.className='pdLug';b.style.cssText='display:flex;flex-direction:column;border:1.5px solid #F1E4DA;border-radius:14px;background:#FFF;overflow:hidden;margin:-4px 0 8px';fld.insertAdjacentElement('afterend',b)}return b};
+    const v=el.value.trim();if(v.length<3){const b=fld.nextElementSibling;if(b&&b.classList&&b.classList.contains('pdLug'))b.remove();return}
+    const n=++LUG.n;LUG.t=setTimeout(async()=>{
+      try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&addressdetails=0&accept-language=es&countrycodes=pe&viewbox=-80.78,-5.08,-80.52,-5.30&q='+encodeURIComponent(v+(/piura|castilla|veintis|sullana|paita|catacaos/i.test(v)?'':', Piura')));const j=await r.json();if(n!==LUG.n)return;
+        LUG.r=(Array.isArray(j)?j:[]).map(x=>({lat:Number(x.lat),lng:Number(x.lon),nom:String(x.name||String(x.display_name).split(',')[0]).trim(),dir:String(x.display_name).split(',').slice(0,4).join(',').trim()}));
+        const b=caja();b.innerHTML=LUG.r.length?LUG.r.map((x,i)=>`<button type="button" data-a="pe:lugsel:${k.replace(/^pe:/,'')}:${i}" style="text-align:left;padding:10px 14px;border:0;border-bottom:1px solid #F1E4DA;background:#FFF;font:inherit;display:flex;flex-direction:column;gap:2px"><b style="font-size:15px">${E(x.nom)}</b><span style="font-size:13px;color:#6B5E55">${E(x.dir)}</span></button>`).join(''):'<div style="padding:10px 14px;font-size:14px;color:#6B5E55">No encontramos ese lugar. Escribe la dirección o márcalo en el mapa.</div>'}catch(_){}},500)}
   function entrada(e){const el=e.target,k=el.dataset&&el.dataset.in;if(!k)return;
     if(k==='q'){q=el.value;limite=40;const box=root.getElementById('aLista');if(box){const ql=q.trim().toLowerCase();box.innerHTML=lista(L().filter((CH.find(c=>c[0]===chip)||CH[0])[2]).filter(o=>!ql||[o.id,ref(o.id),o.nombre_cliente,o.telefono_cliente,o.nombre_remitente,NEG(o.negocio_id).nombre].join(' ').toLowerCase().includes(ql)))}}
     if(k==='cjq'){CJ.q=el.value;const b=root.getElementById('cjL');if(b)b.innerHTML=cjFilas();return}
@@ -3967,6 +3976,7 @@ nav.ab .nw .c svg{transform:rotate(45deg)}
        const su=ptSuma(PE.f);if(Number.isFinite(su))PE.f.costo=String(su);try{const t=root.getElementById('peCdTot');if(t)t.textContent='Total del servicio: '+(Number.isFinite(su)?M(su):'S/ —')}catch(_){}return}
      if(PE.f&&k.startsWith('pe:pq:')){const [,,i,c]=k.split(':');const q=PE.f.paqs[+i];if(q)q[c]=el.value;return}
     if(PE.f&&k==='pe:moto'){PE.f.moto=el.value;key='';pintar();return}
+    if(PE.f&&PE.f.tipo==='compra'&&(k==='pe:lugar'||/^pe:pt:\d+:nom$/.test(k)))lugBuscar(el,k);
     if(PE.f&&k.startsWith('pe:')){PE.f[k.slice(3)]=el.value;peVivo();return}
     if(PE.f&&(k.startsWith('peq:')||k.startsWith('pep:'))){const x=PE.f.items[+k.slice(4)];if(x)x[k[2]==='q'?'q':'p']=el.value;peVivo();return}
     if(k==='mq'){mq=el.value;const g=root.getElementById('mG');if(g)g.innerHTML=HUBS[tab]&&tab!=='inicio'?hubSecs(tab):grupos()}}
@@ -4009,6 +4019,9 @@ nav.ab .nw .c svg{transform:rotate(45deg)}
     const a=e.target.closest('[data-a]');if(!a)return;
     if(a.dataset.a.startsWith('cj:dia:')){if(a.disabled||window.__pdCjBusy)return;a.disabled=true;window.__pdCjBusy=true;try{await cajaAccion(a.dataset.a,a)}catch(er){CJ.msg='No se pudo registrar: '+String(er&&er.message||er)}finally{window.__pdCjBusy=false;key='';pintar()}return}
     if(PE.f&&a.dataset.a.startsWith('pe:cli:')){nsUsarCli(PE.f,a.dataset.a.slice(7));key='';pintar();return}
+    if(PE.f&&a.dataset.a.startsWith('pe:lugsel:')){const P3=a.dataset.a.split(':'),x=LUG.r[+P3[P3.length-1]];if(!x)return;const f=PE.f,link='https://maps.google.com/?q='+x.lat.toFixed(6)+','+x.lng.toFixed(6);
+      if(P3[2]==='lugar'){f.lugar=x.nom;f.ldir=x.dir;f.lugarUrl=link}else{const q=(f.pts||[])[+P3[3]];if(!q)return;q.nom=x.nom;q.dir=x.dir;q.ubi=link}
+      f.tf=null;LUG.r=[];key='';pintar();return}
     if(PE.f&&a.dataset.a.startsWith('pe:mapa:')){const [,,k,dk,t]=a.dataset.a.split(':');const f=PE.f;const el2=window.pdMapa&&pdMapa.elegir;if(!el2)return;
       const r=await el2({titulo:decodeURIComponent(t||''),centro:coordsDe(f[k])});if(!r)return;const link='https://maps.google.com/?q='+Number(r.lat).toFixed(6)+','+Number(r.lng).toFixed(6);
       const lin=[r.linea,r.sub].filter(Boolean).join(', ');f[k]=link;if(k==='lugarUrl'){if(!String(f.lugar||'').trim()&&lin)f.lugar=lin;if(!String(f.ldir||'').trim()&&lin)f.ldir=lin}else if(dk&&!String(f[dk]||'').trim()&&lin)f[dk]=lin;f.tf=null;key='';pintar();return}
