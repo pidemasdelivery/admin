@@ -3318,7 +3318,7 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
       h+=`<div class="cd"><div class="lbl">Datos del negocio</div>${cxIn('Nombre del negocio','nombre',d.nombre)}${cxIn('Sede (opcional)','sede',d.sede,' placeholder="Ej. Jr. Arequipa" maxlength="40" autocomplete="off"')}${SEDE_NOTA}<div class="fld"><label>Categoría del negocio</label>${cxSel('cat',(d.cat&&!CATS_NEG.includes(d.cat)?[d.cat]:[]).concat(CATS_NEG).map(x=>[x,x]),d.cat,'Selecciona una categoría')}</div>
         <div class="fld"><label>Descripción</label><textarea data-in="cx:desc" style="min-height:90px;padding:14px 16px;border-radius:14px;border:1.5px solid #F1E4DA;font:inherit;font-size:16px;width:100%;box-sizing:border-box">${E(d.desc)}</textarea></div>
         <div class="g2">${cxIn('WhatsApp','tel',d.tel,' type="tel" inputmode="tel"')}${cxIn('RUC','ruc',d.ruc,' inputmode="numeric"')}</div></div>`;
-      h+=`<div class="cd"><div class="lbl">Enlace corto</div>${cxIn('Enlace del negocio','slug',d.slug,' placeholder="norkys" maxlength="30" autocapitalize="off" autocomplete="off" inputmode="url" spellcheck="false"')}<span style="font-size:13px;color:#6B5E55">Los clientes entran con pidemas.pe/${E(String(d.slug||'').trim().toLowerCase()||'nombre')}. Solo letras minúsculas, números y guiones (3 a 30).</span></div>`;
+      h+=`<div class="cd"><div class="lbl">Enlace corto</div>${cxIn('Enlace del negocio','slug',d.slug,' placeholder="norkys" maxlength="30" autocapitalize="off" autocomplete="off" inputmode="url" spellcheck="false"')}<span style="font-size:13px;color:#6B5E55">Los clientes entran con pidemas.pe/${E(String(d.slug||'').trim().toLowerCase()||'nombre')}. Solo letras minúsculas, números y guiones (3 a 30).</span><button type="button" class="b" style="height:46px" data-sa="slugv">Verificar disponibilidad</button>${d.slugT?`<span role="status" style="font-size:14px;color:${d.slugE==='ok'?'#0F5E2E':'#B42318'}">${d.slugE==='ok'?'✓ ':'✗ '}${E(d.slugT)}</span>`:''}</div>`;
       h+=`<div class="cd"><div class="lbl">Ubicación</div>${cxIn('Dirección del local','dir',d.dir)}<button type="button" class="b" style="height:46px" data-sa="mapa">${okc?'Cambiar en el mapa':'Marcar en el mapa'}</button>
         <span style="font-size:14px;color:${okc?'#0F5E2E':'#B42318'}">${okc?'✓ Con este punto se calcula el delivery: '+Number(d.lat).toFixed(5)+', '+Number(d.lng).toFixed(5):'Falta marcar el local. Sin ubicación, el delivery se cobra aproximado.'}</span>
         <div class="row" style="align-items:center"><span style="flex:1 1 0%"><b style="display:block">Mostrar la dirección a los clientes</b><span style="font-size:13px;color:#6B5E55">${d.pub?'Los clientes ven la dirección en la tienda.':'Privada: en la tienda sale «Solo delivery».'}</span></span>${tSw(d.pub,'pub','Mostrar la dirección')}</div></div>`;
@@ -3385,6 +3385,12 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
         const r=await D().rpc('admin_cambiar_clave_negocio',{p_usuario:cu.usuario_id,p_clave:a});if(r.error)throw r.error;f.pw={};ok('Contraseña cambiada');return}
       /* --- perfil --- */
       const d=f.d;
+      if(op==='slugv'){const sg=String(d.slug||'').trim().toLowerCase();
+        if(sg&&sg===String(n.slug||'')){d.slugE='ok';d.slugT='Este es el enlace actual del negocio.';return}
+        const MS={vacio:'Escribe el enlace que quieres.',formato:'Usa solo letras minúsculas, números y guiones (de 3 a 30), por ejemplo: norkys',reservado:'Ese nombre no está permitido. Prueba con otro.',usado:'Ese enlace ya lo usa otro negocio.'};
+        const q=await D().rpc('pd_slug_disponible',{p_slug:sg,p_negocio_id:n.id});if(q.error)throw q.error;const r0=q.data||{};
+        if(r0.ok){d.slugE='ok';d.slugT='¡Disponible! pidemas.pe/'+sg+' está libre.'}else{d.slugE='mal';d.slugT=MS[r0.motivo]||'No disponible.'}
+        return}
       if(op==='mapa'){const el2=window.pdMapa&&pdMapa.elegir;if(!el2)return;const c0=d.lat!==''&&Number.isFinite(Number(d.lat))?{lat:Number(d.lat),lng:Number(d.lng)}:null;const r=await el2({titulo:'Ubicación del local',centro:c0});if(!r)return;d.lat=Number(r.lat).toFixed(6);d.lng=Number(r.lng).toFixed(6);d.maps='https://maps.google.com/?q='+d.lat+','+d.lng;const lin=[r.linea,r.sub].filter(Boolean).join(', ');if(!String(d.dir).trim()&&lin)d.dir=lin;return}
       if(op==='pub'){d.pub=!d.pub;return}
       if(op==='t'){d.tiempo=arg;d.ttoc=true;return}
@@ -3909,6 +3915,7 @@ nav.ab .nw .c svg{transform:rotate(45deg)}
     if(k.startsWith('cn:')&&SF['crear negocio']){const f=SF['crear negocio'],c=k.slice(3);f[c]=el.value;if(c==='nid'||c==='cat')key='';if(c==='nid')pintar();if(c==='pw')pwVivo(el.value);return}
     if(k.startsWith('cnfile:')){const f=SF['crear negocio'],c=k.slice(7),fl=el.files&&el.files[0];el.value='';if(!fl)return;if(fl.size>15*1024*1024){mal('La imagen pesa demasiado (máximo 15 MB).');return}prepImg(fl,c==='portada'?1600:800).then(r=>{f[c]=r.file;f[c+'Prev']=r.prev;key='';pintar()},()=>mal(IMG_MAL));return}
     if(k.startsWith('cx')&&SF['configurar negocios']){const f=SF['configurar negocios'],p=k.split(':');
+      if(p[0]==='cx'&&p[1]==='slug'&&f.d){const w=el.value.toLowerCase().replace(/[^a-z0-9-]/g,'');if(el.value!==w)el.value=w;f.d.slug=w;f.d.slugE='';f.d.slugT='';return}
       if(p[0]==='cx'){if(p[1]==='nid'){f.nid=el.value;f.d=null;f.e=null;f.P=null;f.acc=undefined;f.dsOpen=false;f.cNew=false;key='';pintar();return}if(p[1]==='q'){f.q=el.value;clearTimeout(entrada.cx);entrada.cx=setTimeout(()=>{key='';pintar();const i=root.querySelector('[data-in="cx:q"]');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250);return}if(p[1]==='cn'){f.cn=el.value;return}if(f.d){f.d[p[1]]=el.value;if(p[1]==='cat'){key='';pintar()}}return}
       if(p[0]==='cxh'&&f.d){f.d.H[p[1]][p[2]]=el.value;return}
       if(p[0]==='cxd'&&f.dp){f.dp[p[1]]=el.value;return}
