@@ -40,7 +40,7 @@
       ['Sueldos',[['t:sueldo','Sueldos de motorizados','wallet'],['planilla de sueldos','Planilla de sueldos','list'],['ganancia por motorizado','Ganancia por motorizado','cash']]],
       ['Documentos',[['contratos','Contratos','list'],['boletas de pago','Boletas de pago','wallet'],['pagos de sueldo','Comprobantes de pago','cash']]]]},
     'h:neg':{t:'Negocios',ic:'nvNeg',k:'Negocios',sec:[
-      ['Negocios',[['configurar negocios','Configurar negocios','store'],['crear negocio','Crear negocio','plus'],['solicitudes de afiliación','Solicitudes de afiliación','tag'],['invitación a negocios','Invitación a negocios','send'],['negocios en línea','Negocios en línea','store']]],
+      ['Negocios',[['configurar negocios','Configurar negocios','store'],['crear negocio','Crear negocio','plus'],['solicitudes de afiliación','Solicitudes de afiliación','tag'],['invitación a negocios','Invitación a negocios','send'],['avisos a negocios','Avisos a negocios','send'],['negocios en línea','Negocios en línea','store']]],
       ['Cobros y pagos',[['por cobrar a negocios','Por cobrar a negocios','cash'],['por pagar a negocios','Por pagar a negocios','wallet']]]]},
     'h:mas':{t:'Más',ic:'nvMas',k:'Más',sec:[
       ['Pedidos',[['asignación automática','Asignación automática','swap'],['calificaciones','Calificaciones','star']]],
@@ -2559,6 +2559,44 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
 <p>Será un gusto trabajar con <b>${N}</b> y ayudarle a vender más. Atentamente,</p>
 <div class="firmas"><div class="fi">${firma?`<img class="im" src="${E(firma)}" alt="Firma">`:''}<p><b>Roberto Gil Facundo</b><br>Gerente<br>GRUPO PIDEMAS E.I.R.L.</p></div></div>
 <p class="meta">pidemas.pe · soporte@pidemas.pe · Piura, Perú</p>`}
+  /* ===== Avisos a negocios: mensajes del administrador para mejorar la carta ===== */
+  const AV_TPL={
+    fotos:{n:'Subir fotos a los productos',t:'Sube fotos a tus productos',m:'Hola {negocio}: {sinfoto} de tus {total} productos todavía no tienen foto. Los clientes compran más cuando ven lo que van a recibir. Entra a Productos y agrega una foto clara de cada uno, con buena luz y el plato bien servido.',need:r=>r.sin_foto>0},
+    detalle:{n:'Detallar qué lleva cada producto',t:'Cuéntale al cliente qué lleva cada producto',m:'Hola {negocio}: {sindesc} de tus {total} productos no tienen descripción. Escribe qué incluye cada uno (ingredientes, tamaño, acompañamientos, cremas, presas) para que el cliente sepa exactamente qué va a comprar.',need:r=>r.sin_descripcion>0},
+    carta:{n:'Mejorar la carta completa',t:'Mejora tu carta en Pidemás',m:'Hola {negocio}: una carta completa vende más. Revisa que cada producto tenga foto clara, descripción de lo que lleva, precio correcto y categoría ordenada. Hoy te faltan {sinfoto} fotos y {sindesc} descripciones.',need:r=>r.sin_foto>0||r.sin_descripcion>0},
+    logo:{n:'Subir el logo',t:'Sube el logo de tu negocio',m:'Hola {negocio}: tu negocio aún no tiene logo. Súbelo en Perfil para que los clientes te reconozcan y confíen en tu carta.',need:r=>!r.con_logo},
+    horario:{n:'Revisar el horario',t:'Revisa tu horario de atención',m:'Hola {negocio}: revisa que tu horario esté al día en Perfil. Si cierras antes o abres un día especial, cámbialo para no perder pedidos.',need:()=>true},
+    libre:{n:'Mensaje libre',t:'',m:'',need:()=>true}};
+  const avTxt=(t,r)=>String(t||'').replace(/\{negocio\}/g,sedeSep(r.nombre)[0]).replace(/\{total\}/g,r.productos).replace(/\{sinfoto\}/g,r.sin_foto).replace(/\{sindesc\}/g,r.sin_descripcion);
+  SEC['avisos a negocios']={g:'Negocios',t:'Avisos a negocios',rf:1,
+    load:async()=>{const r=await D().rpc('pd_negocios_resumen_carta');if(r.error)throw r.error;return r.data||[]},
+    v(){const k='avisos a negocios',c=datos(k,this.load),f=SF[k];
+      if(!c.data)return {body:cargando(c)};
+      const L2=c.data,ok2=r=>r.usuarios>0;
+      if(!f.tpl){f.tpl='fotos';f.tit=AV_TPL.fotos.t;f.msg=AV_TPL.fotos.m;f.auto=1}
+      if(!f.sel||f.auto){f.sel={};L2.filter(r=>ok2(r)&&AV_TPL[f.tpl].need(r)).forEach(r=>f.sel[r.negocio_id]=1);f.auto=0}
+      const ids=L2.filter(r=>f.sel[r.negocio_id]&&ok2(r)),prim=ids[0];
+      let h=U.note('Envía un aviso a los negocios que eligas. Les llega como notificación y lo ven en Avisos, pestaña Pidemás. Usa {negocio}, {total}, {sinfoto} y {sindesc} para personalizar con los datos de cada uno.');
+      h+=`<div class="cd"><div class="fld"><label>Tipo de aviso</label><select data-in="av:tpl" style="height:56px;border-radius:14px;border:1.5px solid #F1E4DA;padding:0 14px;font:inherit;font-size:16px;font-weight:700;width:100%;background:#fff">${Object.keys(AV_TPL).map(x=>`<option value="${x}"${f.tpl===x?' selected':''}>${E(AV_TPL[x].n)}</option>`).join('')}</select></div>
+        <div class="fld"><label>Título</label><input data-in="av:tit" value="${E(f.tit||'')}" maxlength="120" autocomplete="off"></div>
+        <div class="fld"><label>Mensaje</label><textarea data-in="av:msg" maxlength="1500" style="min-height:130px;padding:14px 16px;border-radius:14px;border:1.5px solid #F1E4DA;font:inherit;font-size:16px;width:100%;box-sizing:border-box">${E(f.msg||'')}</textarea></div></div>`;
+      h+=`<div class="cd"><div class="lbl">Negocios (${ids.length} elegido${ids.length===1?'':'s'})</div><div class="chips" style="flex-wrap:wrap"><button type="button" data-sa="falta">Solo a los que les falta</button><button type="button" data-sa="todos">Todos</button><button type="button" data-sa="ninguno">Ninguno</button></div>`+
+        L2.map(r=>{const on=!!f.sel[r.negocio_id]&&ok2(r);
+          return `<button type="button" class="b${on?' o':''}" style="height:auto;min-height:56px;padding:10px 14px;justify-content:flex-start;text-align:left;flex-direction:column;align-items:flex-start;gap:2px${ok2(r)?'':';opacity:.5'}" data-sa="sel:${E(r.negocio_id)}"${ok2(r)?'':' disabled'}><b>${on?'✓ ':''}${E(r.nombre)}</b><span style="font-size:13px;font-weight:600">${ok2(r)?r.productos+' productos · sin foto '+r.sin_foto+' · sin descripción '+r.sin_descripcion+(r.ultimo_aviso?' · último aviso '+new Date(r.ultimo_aviso).toLocaleDateString('es-PE',{day:'2-digit',month:'short',timeZone:'America/Lima'}):''):'Sin acceso a la app: no puede recibir avisos'}</span></button>`}).join('')+`</div>`;
+      if(prim)h+=`<div class="lbl" style="margin:6px 4px 0">Así lo verá ${E(sedeSep(prim.nombre)[0])}</div><div class="cd" style="gap:6px"><b>${E(avTxt(f.tit,prim))}</b><span style="white-space:pre-line;font-size:15px;line-height:1.45">${E(avTxt(f.msg,prim))}</span></div>`;
+      const listo=ids.length&&String(f.tit||'').trim()&&String(f.msg||'').trim();
+      h+=`<button type="button" class="b o" data-sa="enviar"${listo?'':' disabled'}>Enviar a ${ids.length||'…'} negocio${ids.length===1?'':'s'}</button>`;
+      return {body:h}},
+    async a(x){const k='avisos a negocios',f=SF[k],c=C2['s:'+k],L2=(c&&c.data)||[];if(!f.sel)f.sel={};
+      if(x==='falta'){f.sel={};L2.filter(r=>r.usuarios>0&&AV_TPL[f.tpl].need(r)).forEach(r=>f.sel[r.negocio_id]=1);return}
+      if(x==='todos'){f.sel={};L2.filter(r=>r.usuarios>0).forEach(r=>f.sel[r.negocio_id]=1);return}
+      if(x==='ninguno'){f.sel={};return}
+      if(x.startsWith('sel:')){const id=x.slice(4);if(f.sel[id])delete f.sel[id];else f.sel[id]=1;return}
+      if(x==='enviar'){const ids=L2.filter(r=>f.sel[r.negocio_id]&&r.usuarios>0);if(!ids.length||!String(f.tit||'').trim()||!String(f.msg||'').trim()){mal('Elige al menos un negocio y escribe el título y el mensaje.');return}
+        if(!(await conf('¿Enviar este aviso a '+ids.length+' negocio'+(ids.length===1?'':'s')+'?')))return;
+        const r=await D().rpc('pd_avisar_negocios',{p_items:ids.map(n=>({negocio_id:n.negocio_id,titulo:avTxt(f.tit,n),mensaje:avTxt(f.msg,n)}))});
+        if(r.error)throw r.error;
+        f.sel={};if(c)c.t=0;ok('Aviso enviado a '+ids.length+' negocio'+(ids.length===1?'':'s')+'.')}}};
   SEC['invitación a negocios']={g:'Negocios',t:'Invitación a negocios',rf:0,
     load:async()=>{let fe='';try{const a=await D().from('ajustes_pidemas').select('valor').eq('clave','firma_empresa').maybeSingle();const p=a&&a.data&&a.data.valor&&a.data.valor.path;
         if(p){const G=window.__pdFeCache||(window.__pdFeCache={});if(G[p])fe=G[p];else{const r=await D().storage.from('docs-motorizados').createSignedUrl(p,3600);const u=r.data&&r.data.signedUrl;if(u){const b=await (await fetch(u)).blob();fe=await new Promise((ok2,ko)=>{const rd=new FileReader();rd.onload=()=>ok2(rd.result);rd.onerror=ko;rd.readAsDataURL(b)});G[p]=fe}}}}catch(_){}return {fe}},
@@ -3243,7 +3281,7 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
   const cxSel=(k,ops,v,ph)=>`<select data-in="cx:${k}" style="height:56px;border-radius:14px;border:1.5px solid #F1E4DA;padding:0 14px;font:inherit;font-size:16px;font-weight:700;width:100%;background:#fff">${ph?`<option value="">${E(ph)}</option>`:''}${ops.map(x=>`<option value="${E(x[0])}"${String(v)===String(x[0])?' selected':''}>${E(x[1])}</option>`).join('')}</select>`;
   const cxImg=(u,t,w)=>`<span style="flex:0 0 ${w?112:72}px;width:${w?112:72}px;height:72px;border-radius:16px;background:#FDEBDF center/cover no-repeat${u?` url('${E(u)}')`:''};display:flex;align-items:center;justify-content:center;color:#9A330A;font-size:12px;font-weight:700;text-align:center">${u?'':t}</span>`;
   function cxDatos(n){const H=cxHor(n.horario);const H2={};CX_DIAS.forEach(([k])=>{H2[k]=H[k]?{on:true,a:H[k].a,c:H[k].c,t2:!!H[k].t2,a2:H[k].a2||'18:00',c2:H[k].c2||'22:00'}:{on:false,a:'09:00',c:'22:00',t2:false,a2:'18:00',c2:'22:00'}});
-    return {nombre:sedeSep(n.nombre)[0],sede:sedeSep(n.nombre)[1],cat:n.categoria_negocio||'',desc:n.descripcion||'',tel:n.telefono||'',ruc:n.ruc||'',dir:n.direccion||'',maps:n.google_maps_url||'',lat:n.latitud??'',lng:n.longitud??'',pub:n.ubicacion_publica!==false,tiempo:cxTiempo(n),ttoc:false,H:H2,ynum:n.yape_numero||'',ytit:n.yape_titular||''}}
+    return {nombre:sedeSep(n.nombre)[0],sede:sedeSep(n.nombre)[1],cat:n.categoria_negocio||'',desc:n.descripcion||'',tel:n.telefono||'',ruc:n.ruc||'',dir:n.direccion||'',maps:n.google_maps_url||'',lat:n.latitud??'',lng:n.longitud??'',pub:n.ubicacion_publica!==false,tiempo:cxTiempo(n),ttoc:false,H:H2,ynum:n.yape_numero||'',ytit:n.yape_titular||'',slug:n.slug||''}}
   SEC['configurar negocios']={g:'Negocios',t:'Configurar negocios',
     load:async()=>{const r=await D().from('negocios').select('*').order('nombre',{ascending:true});if(r.error)throw r.error;return r.data||[]},
     v(){const k='configurar negocios',c=datos(k,this.load),f=SF[k];f.tab=f.tab||'perfil';f.open=f.open||{};f.more=f.more||{};
@@ -3261,12 +3299,13 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
       return this.acceso(f,n,h)},
     perfil(f,n,h){if(!f.d||f.dId!==n.id){f.d=cxDatos(n);f.dId=n.id}const d=f.d,okc=d.lat!==''&&d.lng!==''&&Number.isFinite(Number(d.lat))&&Number.isFinite(Number(d.lng));
       const pz=n.pausado_hasta&&new Date(n.pausado_hasta).getTime()>Date.now()?new Date(n.pausado_hasta):null;
-      const url='https://pidemas.pe/?negocio='+encodeURIComponent(n.id);
+      const url=n.slug?'https://pidemas.pe/'+n.slug:'https://pidemas.pe/?negocio='+encodeURIComponent(n.id);
       const imgCard=(t,col,u,w,quit,kind)=>`<div class="row" style="align-items:center">${cxImg(u,'Sin '+t.toLowerCase(),w)}<span style="flex:1 1 0%;display:flex;flex-direction:column;gap:6px"><b>${t}</b><span class="row"><label class="b soft" style="flex:1;height:46px;cursor:pointer">${u?'Cambiar':'Subir'}<input type="file" accept="image/png,image/jpeg,image/webp" data-in="cxf:${kind}" style="display:none"></label>${u?`<button type="button" class="b" style="height:42px;padding:0 12px;color:#B42318;border-color:#F4C7C3" data-sa="iq:${kind}">Quitar</button>`:''}</span></span></div>`;
       h+=`<div class="cd"><div class="lbl">Imagen del negocio</div>${imgCard('Logo','logo_url',n.logo_url,false,1,'logo')}${imgCard('Portada','imagen_url',n.imagen_url,true,1,'portada')}</div>`;
       h+=`<div class="cd"><div class="lbl">Datos del negocio</div>${cxIn('Nombre del negocio','nombre',d.nombre)}${cxIn('Sede (opcional)','sede',d.sede,' placeholder="Ej. Jr. Arequipa" maxlength="40" autocomplete="off"')}${SEDE_NOTA}<div class="fld"><label>Categoría del negocio</label>${cxSel('cat',(d.cat&&!CATS_NEG.includes(d.cat)?[d.cat]:[]).concat(CATS_NEG).map(x=>[x,x]),d.cat,'Selecciona una categoría')}</div>
         <div class="fld"><label>Descripción</label><textarea data-in="cx:desc" style="min-height:90px;padding:14px 16px;border-radius:14px;border:1.5px solid #F1E4DA;font:inherit;font-size:16px;width:100%;box-sizing:border-box">${E(d.desc)}</textarea></div>
         <div class="g2">${cxIn('WhatsApp','tel',d.tel,' type="tel" inputmode="tel"')}${cxIn('RUC','ruc',d.ruc,' inputmode="numeric"')}</div></div>`;
+      h+=`<div class="cd"><div class="lbl">Enlace corto</div>${cxIn('Enlace del negocio','slug',d.slug,' placeholder="norkys" maxlength="30" autocapitalize="off" autocomplete="off" inputmode="url" spellcheck="false"')}<span style="font-size:13px;color:#6B5E55">Los clientes entran con pidemas.pe/${E(String(d.slug||'').trim().toLowerCase()||'nombre')}. Solo letras minúsculas, números y guiones (3 a 30).</span></div>`;
       h+=`<div class="cd"><div class="lbl">Ubicación</div>${cxIn('Dirección del local','dir',d.dir)}<button type="button" class="b" style="height:46px" data-sa="mapa">${okc?'Cambiar en el mapa':'Marcar en el mapa'}</button>
         <span style="font-size:14px;color:${okc?'#0F5E2E':'#B42318'}">${okc?'✓ Con este punto se calcula el delivery: '+Number(d.lat).toFixed(5)+', '+Number(d.lng).toFixed(5):'Falta marcar el local. Sin ubicación, el delivery se cobra aproximado.'}</span>
         <div class="row" style="align-items:center"><span style="flex:1 1 0%"><b style="display:block">Mostrar la dirección a los clientes</b><span style="font-size:13px;color:#6B5E55">${d.pub?'Los clientes ven la dirección en la tienda.':'Privada: en la tienda sale «Solo delivery».'}</span></span>${tSw(d.pub,'pub','Mostrar la dirección')}</div></div>`;
@@ -3342,7 +3381,7 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
       if(op==='hcopy'){const p=CX_DIAS.map(([k2])=>d.H[k2]).find(y=>y.on);if(!p){mal('Primero abre al menos un día.');return}CX_DIAS.forEach(([k2])=>{if(d.H[k2].on){d.H[k2].a=p.a;d.H[k2].c=p.c;d.H[k2].t2=p.t2;d.H[k2].a2=p.a2;d.H[k2].c2=p.c2}});return}
       if(op==='hall'){CX_DIAS.forEach(([k2])=>d.H[k2].on=true);return}
       if(op==='pz'){const m=Number(arg)||0;const base=n.pausado_hasta&&new Date(n.pausado_hasta).getTime()>Date.now()?new Date(n.pausado_hasta).getTime():Date.now();await upd({pausado_hasta:m?new Date(base+m*60000).toISOString():null},m?'Pedidos en pausa':'El negocio ya recibe pedidos');return}
-      if(op==='copiar'){const u='https://pidemas.pe/?negocio='+encodeURIComponent(n.id);try{await navigator.clipboard.writeText(u);ok('Enlace copiado')}catch(_){mal(u)}return}
+      if(op==='copiar'){const u=n.slug?'https://pidemas.pe/'+n.slug:'https://pidemas.pe/?negocio='+encodeURIComponent(n.id);try{await navigator.clipboard.writeText(u);ok('Enlace copiado')}catch(_){mal(u)}return}
       if(op==='iq'){const col={logo:'logo_url',portada:'imagen_url',yape:'yape_qr_url'}[arg];if(!(await conf('¿Quitar '+(arg==='logo'?'el logo':arg==='portada'?'la portada':'el QR de Yape')+' del negocio?')))return;await upd({[col]:null},'Imagen quitada');return}
       if(op==='guardar'){const nombre=sedeJun(d.nombre,d.sede);if(!nombre){mal('El nombre es obligatorio.');return}
         const la=d.lat===''?null:Number(d.lat),ln=d.lng===''?null:Number(d.lng);if((d.lat!==''&&!Number.isFinite(la))||(d.lng!==''&&!Number.isFinite(ln))){mal('La ubicación no es válida.');return}
@@ -3351,7 +3390,12 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
           let t=k2+'='+y.a+'-'+y.c;if(y.t2){if(!y.a2||!y.c2){mal(nm+': completa el segundo turno.');return}if(!(y.a<y.c&&y.c<y.a2&&y.a2<y.c2)){mal(nm+': el segundo turno debe empezar después de que termine el primero.');return}t+=','+y.a2+'-'+y.c2}parts.push(t)}
         const pl={nombre,categoria_negocio:d.cat||null,descripcion:String(d.desc).trim()||null,telefono:String(d.tel).trim()||null,ruc:String(d.ruc).trim()||null,direccion:String(d.dir).trim()||null,google_maps_url:String(d.maps).trim()||null,latitud:la,longitud:ln,ubicacion_publica:!!d.pub,yape_numero:yn||null,yape_titular:String(d.ytit).trim()||null,horario:parts.join('|')||null};
         if(d.ttoc)pl.tiempo_estimado=d.tiempo||null;
-        await upd(pl,'Cambios guardados');f.d=null;return}
+        const sg=String(d.slug||'').trim().toLowerCase();
+        if(sg!==String(n.slug||'')){
+          if(sg&&(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(sg)||sg.length<3||sg.length>30)){mal('El enlace solo puede tener letras minúsculas, números y guiones (de 3 a 30 caracteres), por ejemplo: norkys');return}
+          pl.slug=sg||null}
+        try{await upd(pl,'Cambios guardados')}catch(e){if(/negocios_slug/.test(String(e&&(e.message||e.details)||''))){mal('Ese enlace ya lo usa otro negocio o no está permitido. Prueba con otro.');return}throw e}
+        f.d=null;return}
       /* --- productos --- */
       if(op==='co'){f.open[arg]=!f.open[arg];return}
       if(op==='cm'){f.more[arg]=!f.more[arg];return}
@@ -3868,6 +3912,7 @@ nav.ab .nw .c svg{transform:rotate(45deg)}
       if(p[0]==='z'){const z=C.zonas[+p[1]];if(z)z[p[2]]=p[2]==='nombre'?v:tNum(v);return}
       if(p[0]==='r'){C.recargos[p[1]]=C.recargos[p[1]]||{};C.recargos[p[1]][p[2]]=el.type==='time'?v:tNum(v);return}
       C[p[0]]=tNum(v);return}
+    if(k.startsWith('av:')&&SF['avisos a negocios']){const f=SF['avisos a negocios'],c=k.slice(3);f[c]=el.value;if(c==='tpl'){const T=AV_TPL[el.value];if(T){f.tit=T.t;f.msg=T.m;f.auto=1}key='';pintar()}return}
     if(k.startsWith('pf:')&&SF[secK]){SF[secK].pf=el.value;return}if(k.startsWith('pm:')&&SF[secK]){const f=SF[secK],c=k.slice(3);if(c==='mid'){f.mid=el.value;f.e=null;key='';pintar();return}if(f.e)f.e[c]=el.value;return}if(k.startsWith('iv:')&&SF['invitación a negocios']){SF['invitación a negocios'][k.slice(3)]=el.value;if(k==='iv:tipo'){key='';pintar();return}try{window.__pdIvPrev()}catch(_){}return}if(k==='np:dia'&&SF['negocios en línea']){if(/^\d{4}-\d{2}-\d{2}$/.test(el.value)){const f=SF['negocios en línea'];f.dia=el.value===dmHoy()?null:el.value;f._rl=Date.now();recargar('negocios en línea');key='';pintar()}return}if(k==='gn:dia'&&SF['ganancia por motorizado']){if(/^\d{4}-\d{2}-\d{2}$/.test(el.value)){SF['ganancia por motorizado'].dia=el.value;key='';pintar()}return}if(k.startsWith('fx:')&&SF[secK]){const f=SF[secK],n=k.slice(3);if(el.type==='file'){let fl=el.files&&el.files[0];el.value='';if(!fl)return;const ok2=/\.(pdf|jpe?g|png|webp|xml|zip)$/i.test(fl.name||'')||/^(application\/(pdf|xml|zip)|image\/(jpeg|png|webp)|text\/xml)$/.test(fl.type||'');if(!ok2||fl.size>15*1024*1024){mal('Elige un PDF, foto, XML o ZIP de menos de 15 MB.');return}pdFijar(fl).then(x=>{f.file=x;key='';pintar()},e=>mal('No se pudo leer el archivo: '+String(e&&e.message||e)));return}f[n]=el.value;if(n==='ver'||n==='mes'){key='';pintar()}return}if(k.startsWith('dm:')){const f=SF[secK]||(SF[secK]={});if(el.type==='file'){let fl=el.files&&el.files[0];el.value='';if(!fl)return;{const ex=(String(fl.name||'').match(/\.([a-z0-9]+)$/i)||[])[1],mt={pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp'}[String(ex||'').toLowerCase()];if(mt&&(!fl.type||!/^(application\/pdf|image\/(jpeg|png|webp))$/.test(fl.type))){try{fl=new File([fl],fl.name,{type:mt})}catch(_){}}if(!mt&&/^image\/(heic|heif)$/i.test(fl.type)){mal('Esa foto está en formato HEIC. Haz una captura de pantalla o súbela como JPG.');return}}if(!/^(application\/pdf|image\/(jpeg|png|webp))$/.test(fl.type)||fl.size>10*1024*1024){mal('Elige un PDF o una foto (JPG o PNG) de menos de 10 MB.');return}if(k.startsWith('dm:up:')&&SEC[secK].subir){const sk=secK;SEC[sk].subir(k.slice(6),fl).then(()=>{key='';pintar()});return}f.file=fl;key='';pintar();return}f[k.slice(3)]=el.value;key='';pintar();return}if(k.startsWith('cq:')){const C=(SF['pasarela culqi']||{}).C;if(C)C[k.slice(3)]=el.value;return}if(k.startsWith('sf:')&&secK==='alertas a motorizados'){SF[secK][k.slice(3)]=el.value;if(el.tagName==='SELECT'){key='';pintar()}return}if(k.startsWith('sf:')){SF[secK][k.slice(3)]=el.value;const vv=el.dataset.vivo;if(vv&&SEC[secK].lista){clearTimeout(entrada.t);entrada.t=setTimeout(()=>{const b=root.getElementById(vv);if(b)b.innerHTML=SEC[secK].lista()},250)}return}
     if(k==='qrfile'){const fl=el.files&&el.files[0];el.value='';if(!fl)return;if(!/^image\//.test(fl.type)||fl.size>5*1024*1024){mal('Elige una imagen (PNG o JPG) de menos de 5 MB.');return}SF['qr yape'].file=fl;SF['qr yape'].prev=URL.createObjectURL(fl);key='';pintar();return}
     if(k==='pfoto'){const fl=el.files&&el.files[0];el.value='';if(!fl)return;const f=SF['__perfil'],c=C2['s:__perfil'],d=c&&c.data;if(!f||!d||!d.uid)return;
