@@ -1752,7 +1752,7 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
   }
   window.pdAdmEditarPedido=pedidoEditar;
   window.editOrder=id=>pedidoEditar(id);
-  window.pdAbrirPedidoAdmin=id=>{try{if(paginaVieja())cerrarVieja()}catch(_){}const o=L().find(x=>String(x.id)===String(id));if(o&&typeof window.pdAbrirPasosAdmin==='function')return window.pdAbrirPasosAdmin(id)};
+  window.pdAbrirPedidoAdmin=id=>{try{if(paginaVieja())cerrarVieja()}catch(_){}if(typeof window.pdAbrirPasosAdmin==='function')return window.pdAbrirPasosAdmin(id)};
   const peSub=f=>f.items&&f.items.length?Math.round(f.items.reduce((a,x)=>a+n2(x.q)*n2(x.p),0)*100)/100:n2(f.sub);
   const peTot=f=>Math.round((peSub(f)+n2(f.del)+(f.extra||0))*100)/100;
   function pedidoForm(){
@@ -3822,8 +3822,7 @@ nav.ab .nw .c svg{transform:rotate(45deg)}
     tab=t;marca=t;key='';if(t==='caja'&&C2.caja)C2.caja.t=0;if(t==='sueldo'&&C2.sueldo)C2.sueldo.t=0;if(t==='clientes'&&C2.cli)C2.cli.t=0;pintar();
   }
   function abrirPedido(id){
-    const o=L().find(x=>String(x.id)===String(id));
-    if(o&&typeof window.pdAbrirPasosAdmin==='function')return window.pdAbrirPasosAdmin(id);
+    if(typeof window.pdAbrirPasosAdmin==='function')return window.pdAbrirPasosAdmin(id);
     abrirVieja(id);
   }
   /* mientras escribe un monto: actualiza la ayuda y el botón sin redibujar el campo */

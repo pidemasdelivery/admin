@@ -552,7 +552,14 @@
     if(!finCerrado&&(e===2||e===3))ponerMapa(m,steps,e,o,e===2?'recojo':'entrega',[n.latitud,n.longitud,n.google_maps_url],[o.latitud_entrega,o.longitud_entrega],mn,{recPin:String(negNom).slice(0,18),recTx:'del local',recQuien:'El negocio'});
     return m;
   }
-  function abrir(id){abierto=String(id);error='';PdPasos.open(modelo,{onClose:()=>{abierto=null}})}
+  function abrir(id){
+    const ir=()=>{abierto=String(id);error='';PdPasos.open(modelo,{onClose:()=>{abierto=null}})};
+    if(L().some(x=>String(x.id)===String(id)))return ir();
+    /* el pedido aún no está en la lista cargada (recién creado o lista sin actualizar): se trae y se abre */
+    Promise.resolve().then(()=>D().from('pedidos').select('*').eq('id',id).maybeSingle()).then(r=>{
+      const p=r&&r.data;if(p&&!L().some(x=>String(x.id)===String(p.id))){try{L().unshift(p)}catch(_){}}
+      ir()}).catch(()=>ir());
+  }
   window.pdAbrirPasosAdmin=abrir;
   /* Tocar la tarjeta de un pedido de negocio abre esta vista (los demás servicios siguen igual) */
   window.addEventListener('click',ev=>{
