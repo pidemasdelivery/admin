@@ -13,7 +13,9 @@
   const svc=o=>{const t=String(o?.tipo_servicio||'').toLowerCase();return t.includes('encomienda')?'enc':t.includes('compra')?'compra':t.includes('recojo')?'recojo':'pedido'};
   const esNegocio=o=>!!o&&svc(o)==='pedido'&&!!o.negocio_id;
   const st=o=>String(o?.estado||'').toLowerCase();
-  const elegido={},tiempoSel={},pagoSel={};let abierto=null,error='';
+  const elegido={},tiempoSel={},pagoSel={},progOn={},progVal={};
+  const fProg=iso=>{try{return new Date(iso).toLocaleString('es-PE',{timeZone:'America/Lima',weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}catch(_){return ''}};
+  const progDef=()=>{const d=new Date(Date.now()+90*60000);d.setMinutes(Math.ceil(d.getMinutes()/30)*30,0,0);const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes())};let abierto=null,error='';
   /* Opciones de tiempo: las mismas que ve el negocio al aceptar */
   function opcTiempo(n){const ops=['10–20 min','20–30 min','30–40 min'].map(t=>({t,n:t.match(/\d+/g).map(Number)[1]}));
     const ns=(String(n.tiempo_estimado||'').match(/\d+/g)||[]).map(Number),hi=ns.length?ns[ns.length-1]:0;let def=ops[0];if(hi)ops.forEach(x=>{if(Math.abs(x.n-hi)<Math.abs(def.n-hi))def=x});return {ops,def}}
@@ -29,10 +31,12 @@
   async function aceptarPorNegocio(o,n){
     error='';const id=String(o.id),pago=pagoSel[id],min=tiempoSel[id]||opcTiempo(n).def.n;
     if(!pago){error='Elige cómo cobra el motorizado.';return}
+    let prog=null;if(progOn[id]){const t=new Date(progVal[id]||'').getTime();if(!t||t<Date.now()+5*60000){error='Elige la fecha y hora de la entrega programada (que sea más tarde que ahora).';return}prog=new Date(t).toISOString()}
     const now=new Date().toISOString();
     const patch={estado:'confirmado',pago_acordado:pago,
       metodo_pago:pago==='yape_negocio'?'yape':pago==='pagado'?(o.metodo_pago||'yape'):pago==='solo_delivery'?(String(o.metodo_pago||'').toLowerCase()==='efectivo'?'efectivo':'yape'):pago,
-      pago_confirmado:pago==='pagado',pago_negocio_confirmado:true,pago_negocio_confirmado_en:now,negocio_aceptado_en:now,tiempo_preparacion_min:min};
+      pago_confirmado:pago==='pagado',pago_negocio_confirmado:true,pago_negocio_confirmado_en:now,negocio_aceptado_en:now,tiempo_preparacion_min:prog?null:min};
+    if(prog){patch.programado_para=prog;patch.recordatorio_prog_en=null}
     const {data,error:e}=await D().from('pedidos').update(patch).eq('id',o.id).eq('estado','pendiente').select('id');
     if(e){error='No se pudo aceptar: '+e.message;return}
     if(!data||!data.length){error='El pedido ya no está pendiente: quizá el negocio ya lo aceptó o se anuló. Actualiza la lista.';return}
@@ -481,13 +485,14 @@
     const delBox=(pa||st(o)!=='pendiente')&&window.pdPagoDelivery?window.pdPagoDelivery(o,'admin'):'';
     const resumen=`<div class="sum"><div class="lbl">Resumen</div><div class="li"><span>Cliente</span><b>${E(cli)}</b></div><div class="li"><span>Productos</span><b>${M(o.subtotal)}</b></div><div class="li"><span>Delivery</span><b>${M(o.costo_delivery)}</b></div><div class="li t"><span>Total · ${E(yape?'Yape':'Efectivo')}</span><b>${M(o.total)}</b></div></div>`;
     /* 1 */
-    {const s=steps[0];s.sum=negNom+' aceptó'+(o.tiempo_preparacion_min?' · listo en '+o.tiempo_preparacion_min+' min':'');
+    {const s=steps[0];s.sum=negNom+' aceptó'+(o.programado_para?' · programado '+fProg(o.programado_para):o.tiempo_preparacion_min?' · listo en '+o.tiempo_preparacion_min+' min':'');
       s.body=U.who(negNom,'Recojo aquí',n.logo_url||n.imagen_url||'')+U.addr(n.direccion,'')+U.contact(U.maps(n.latitud,n.longitud,n.direccion,LK(n.google_maps_url)),n.telefono,'Hola, te escribimos de Pidemás por el pedido '+U.ref(id)+'.')+resumen+delBox+
         (st(o)==='pendiente'?U.st('Esperando que el negocio acepte. También puedes aceptarlo tú por el negocio.')+
           (()=>{const OT=opcTiempo(n);if(!tiempoSel[id])tiempoSel[id]=OT.def.n;const PO=opcPago(o,n);if(PO.length===1)pagoSel[id]=PO[0][0];
-            return `<div><div class="lbl">¿En cuánto estará listo?</div><div class="grid4" style="grid-template-columns:repeat(${OT.ops.length},minmax(0,1fr))">${OT.ops.map(x=>`<button type="button" data-act="tiempo" data-n="${x.n}" class="${x.n===tiempoSel[id]?'on':''}">${E(x.t)}</button>`).join('')}</div></div>`+
+            return `<div><div class="lbl">¿En cuánto estará listo?</div><div class="grid4" style="grid-template-columns:repeat(${OT.ops.length},minmax(0,1fr))">${OT.ops.map(x=>`<button type="button" data-act="tiempo" data-n="${x.n}" class="${!progOn[id]&&x.n===tiempoSel[id]?'on':''}">${E(x.t)}</button>`).join('')}</div>
+                <div class="opts" style="margin-top:8px"><button type="button" data-act="prog" class="opt${progOn[id]?' on':''}"><b>Programar entrega</b><span>${progOn[id]&&progVal[id]?E(fProg(progVal[id])):'Elige fecha y hora · avisamos 30 min antes al negocio, a ti y al cliente'}</span></button></div>${progOn[id]?`<input type="datetime-local" data-act="progval" value="${E(progVal[id]||'')}" min="${E(progDef().slice(0,10)+'T00:00')}" style="width:100%;box-sizing:border-box;height:52px;margin-top:8px;border-radius:14px;border:1.5px solid #F1E4DA;padding:0 14px;font:600 16px inherit;background:#fff">`:''}</div>`+
               `<div><div class="lbl">¿Cómo cobra el motorizado?</div><div class="opts">${PO.map(x=>`<button type="button" data-act="pago" class="opt${x[0]===pagoSel[id]?' on':''}" data-k="${x[0]}"${x[3]?' disabled style="opacity:.5"':''}><b>${E(x[1])}</b><span>${E(x[2])}</span></button>`).join('')}</div></div>`+
-              U.note('Llama o escribe al negocio para confirmar que puede atenderlo antes de aceptarlo.')})():U.st('El negocio aceptó'+(o.tiempo_preparacion_min?' · listo en '+o.tiempo_preparacion_min+' min':''),'ok'));}
+              U.note('Llama o escribe al negocio para confirmar que puede atenderlo antes de aceptarlo.')})():U.st('El negocio aceptó'+(o.programado_para?' · entrega programada: '+fProg(o.programado_para):o.tiempo_preparacion_min?' · listo en '+o.tiempo_preparacion_min+' min':''),'ok'));}
     /* 2 */
     {const s=steps[1];s.locked='Se muestra cuando el negocio confirme';s.sum='Asignado a '+mn;
       if(e===1){
@@ -539,7 +544,9 @@
     else if(e===4&&!finCerrado)m.cta={label:'Delivery cobrado al negocio',green:true,busy:'Guardando…',run:()=>deliveryCobrado(o)};
     else if(e===2&&st(o)==='asignado'){m.cta={label:'Aceptar por el motorizado',busy:'Aceptando…',run:()=>aceptarPorMoto(o)};m.alt=[{label:'Cambiar motorizado',run:async()=>{try{await (window.assignOrder||assignOrder)(id,null)}catch(x){error=String(x?.message||x)}}}]}
     m.acts={moto:(box,ev)=>{const b=ev.target.closest('[data-m]');if(!b)return;elegido[id]=b.dataset.m;PdPasos.render()},
-      tiempo:b=>{tiempoSel[id]=Number(b.dataset.n);PdPasos.render()},
+      tiempo:b=>{tiempoSel[id]=Number(b.dataset.n);progOn[id]=false;PdPasos.render()},
+      prog:b=>{progOn[id]=true;if(!progVal[id])progVal[id]=progDef();PdPasos.render()},
+      progval:b=>{progVal[id]=b.value},
       pago:b=>{if(b.disabled)return;pagoSel[id]=b.dataset.k;PdPasos.render()},
       vercap:async b=>{const ru=o.delivery_captura_url;if(!ru||b.disabled)return;b.disabled=true;
         try{const rr=await D().storage.from('pagos-negocios').createSignedUrl(ru,3600),u=rr.data&&rr.data.signedUrl;
