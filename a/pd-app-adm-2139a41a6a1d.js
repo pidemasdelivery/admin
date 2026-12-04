@@ -532,7 +532,7 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
       if(q.error){CJ.msg='No se pudo registrar: '+q.error.message;return}
       let extra='';if(pedSel){const na=P.r2((Number(pedSel.compra_adelanto)||0)+v),u=await D().from('pedidos').update({compra_adelanto:na}).eq('id',pedSel.id);
         if(u.error)extra=' Ojo: no se pudo anotar en el pedido ('+u.error.message+').';else{pedSel.compra_adelanto=na;extra=' En el pedido '+ref(pedSel.id)+' quedó: cobrar al cliente '+M(na)+' de la '+(/encomienda/i.test(CJ.darMot)?'encomienda':'compra')+' + delivery '+M(Number(pedSel.costo_delivery)||0)+'.'}}
-      const met=CJ.darMet;CJ.dar='';CJ.darMot='';CJ.darNota='';CJ.darMet='';CJ.darCap=null;CJ.darPed='';await recargaMoto();CJ.ok='Se agregaron '+M(v)+' a su caja'+'. Le llegó un aviso para que confirme que lo recibió.'+extra;return}
+      const met=CJ.darMet;CJ.dar='';CJ.darMot='';CJ.darNota='';CJ.darMet='';CJ.darCap=null;CJ.darPed='';await recargaMoto();CJ.ok='Le diste '+M(v)+' ('+met+'). Le llegó un aviso: se suma a su caja cuando confirme que lo recibió.'+extra;return}
   }
   async function cajaBorrar(id,cerrada){const q0=cerrada?'Esta caja ya se cerró: al borrar el movimiento cambia lo que debía entregar en esa caja.\n¿Por qué lo borras? (ej. monto mal escrito)':'¿Por qué borras este movimiento? (ej. monto mal escrito)';const mt=await pedirL(q0);if(mt===null)return;if(!String(mt).trim()){(window.pdAviso||alert)('Escribe un motivo para borrar el movimiento.');return}
     const q=await D().from('movimientos_caja').delete().eq('id',id).eq('motorizado_id',CJ.moto.id).select('id');if(q.error||!q.data||!q.data.length){CJ.msg='No se pudo borrar: '+(q.error?q.error.message:'revisa el permiso de borrar.');key='';pintar();return}
