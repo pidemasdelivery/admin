@@ -463,7 +463,7 @@ msg($("ordersMsg"),"Primero acepta el pedido. En Yape debes confirmar el pago an
 return;
 }
 if(String(current.pago_acordado||"").toLowerCase()==="pagado"&&String(current.delivery_pago_negocio||"")!=="efectivo_moto"&&!current.delivery_captura_en&&!current.delivery_negocio_cobrado_en){
-msg($("ordersMsg"),"Primero el negocio debe pagar el delivery a Pidemás y subir la captura. Sin eso no se puede asignar motorizado.");
+msg($("ordersMsg"),"Primero el negocio debe pagar el delivery a Pidemás y avisar que ya yapeó. Sin eso no se puede asignar motorizado.");
 return;
 }
 }
