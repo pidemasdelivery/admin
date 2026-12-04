@@ -3906,6 +3906,14 @@ nav.ab .nw .c svg{transform:rotate(45deg)}
       try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&addressdetails=0&accept-language=es&countrycodes=pe&viewbox=-80.78,-5.08,-80.52,-5.30&q='+encodeURIComponent(v+(/piura|castilla|veintis|sullana|paita|catacaos/i.test(v)?'':', Piura')));const j=await r.json();if(n!==LUG.n)return;
         LUG.r=(Array.isArray(j)?j:[]).map(x=>({lat:Number(x.lat),lng:Number(x.lon),nom:String(x.name||String(x.display_name).split(',')[0]).trim(),dir:String(x.display_name).split(',').slice(0,4).join(',').trim()}));
         const b=caja();b.innerHTML=LUG.r.length?LUG.r.map((x,i)=>`<button type="button" data-a="pe:lugsel:${k.replace(/^pe:/,'')}:${i}" style="text-align:left;padding:10px 14px;border:0;border-bottom:1px solid #F1E4DA;background:#FFF;font:inherit;display:flex;flex-direction:column;gap:2px"><b style="font-size:15px">${E(x.nom)}</b><span style="font-size:13px;color:#6B5E55">${E(x.dir)}</span></button>`).join(''):'<div style="padding:10px 14px;font-size:14px;color:#6B5E55">No encontramos ese lugar. Escribe la dirección o márcalo en el mapa.</div>'}catch(_){}},500)}
+  /* Factura en compra: si el RUC ya se usó en otro pedido (p. ej. una encomienda) o es de un negocio registrado, se completan razón social y dirección fiscal */
+  let RUCN=0;
+  async function rucAuto(f,ruc){const n=++RUCN;let raz='',dir='';
+    try{const r=await D().from('pedidos').select('observaciones').ilike('observaciones','%DNI/RUC: '+ruc+'%').order('creado_en',{ascending:false}).limit(5);
+      for(const o of (r.data||[])){const z=tagDe(o.observaciones,'Razón social'),d=tagDe(o.observaciones,'Dirección fiscal');if(z){raz=z;dir=d;break}}
+      if(!raz){const g=await D().from('negocios').select('nombre,direccion').eq('ruc',ruc).limit(1);const x=g.data&&g.data[0];if(x){raz=String(x.nombre||'');dir=String(x.direccion||'')}}}catch(_){return}
+    if(n!==RUCN||!raz||String(f.doc||'').replace(/\D/g,'')!==ruc)return;
+    if(!String(f.craz||'').trim())f.craz=raz;if(!String(f.cdir||'').trim()&&dir)f.cdir=dir;key='';pintar()}
   function entrada(e){const el=e.target,k=el.dataset&&el.dataset.in;if(!k)return;
     if(k==='q'){q=el.value;limite=40;const box=root.getElementById('aLista');if(box){const ql=q.trim().toLowerCase();box.innerHTML=lista(L().filter((CH.find(c=>c[0]===chip)||CH[0])[2]).filter(o=>!ql||[o.id,ref(o.id),o.nombre_cliente,o.telefono_cliente,o.nombre_remitente,NEG(o.negocio_id).nombre].join(' ').toLowerCase().includes(ql)))}}
     if(k==='cjq'){CJ.q=el.value;const b=root.getElementById('cjL');if(b)b.innerHTML=cjFilas();return}
@@ -3977,6 +3985,7 @@ nav.ab .nw .c svg{transform:rotate(45deg)}
      if(PE.f&&k.startsWith('pe:pq:')){const [,,i,c]=k.split(':');const q=PE.f.paqs[+i];if(q)q[c]=el.value;return}
     if(PE.f&&k==='pe:moto'){PE.f.moto=el.value;key='';pintar();return}
     if(PE.f&&PE.f.tipo==='compra'&&(k==='pe:lugar'||/^pe:pt:\d+:nom$/.test(k)))lugBuscar(el,k);
+    if(PE.f&&k==='pe:doc'&&String(PE.f.comp||'').toLowerCase()==='factura'){const ruc=String(el.value||'').replace(/\D/g,'');PE.f.doc=el.value;if(ruc.length===11)rucAuto(PE.f,ruc);peVivo();return}
     if(PE.f&&k.startsWith('pe:')){PE.f[k.slice(3)]=el.value;peVivo();return}
     if(PE.f&&(k.startsWith('peq:')||k.startsWith('pep:'))){const x=PE.f.items[+k.slice(4)];if(x)x[k[2]==='q'?'q':'p']=el.value;peVivo();return}
     if(k==='mq'){mq=el.value;const g=root.getElementById('mG');if(g)g.innerHTML=HUBS[tab]&&tab!=='inicio'?hubSecs(tab):grupos()}}
