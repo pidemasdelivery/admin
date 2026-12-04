@@ -1189,6 +1189,8 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
     const card=(t,h)=>`<!--cd:${t}--><div class="cd nsq"><div class="lbl">${t}</div>${h}</div>`;
     /* igual que en la Tienda: Boleta pide DNI y nombre; Factura pide RUC, razón social y dirección fiscal (uno debajo del otro) */
     const compCard=()=>{const oc=optsDe('admCompraComprobante'),cp=String(f.comp||'').toLowerCase();
+      /* el cliente elegido ya tiene su DNI o RUC registrado: se completa solo según pida boleta o factura */
+      {const cd=String(f.cliDoc||''),kk=cp+':'+cd;if(cd&&cp&&f._da!==kk&&!String(f.doc||'').trim()){if(cp==='factura'&&cd.length===11){f.doc=cd;f._da=kk;rucAuto(f,cd)}else if(cp==='boleta'&&cd.length===8){f.doc=cd;f._da=kk}}}
       return card('Información del comprobante',tb('Comprobante (opcional)','comp',(oc.length?oc:[['boleta','Boleta'],['factura','Factura']]).filter(x=>x[0]),true)+
         (cp==='boleta'?fl('peDc','DNI','doc','',' inputmode="numeric" maxlength="8"')+fl('peCn','Nombre','cnom','')
         :cp==='factura'?fl('peDc','RUC','doc','',' inputmode="numeric" maxlength="11"')+fl('peCz','Razón social','craz','')+fl('peCf','Dirección fiscal','cdir',''):''))};
@@ -1641,6 +1643,7 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
     const ladoR=(f.tipo==='recojo'&&f.pide==='recibe')||(f.tipo==='enc'&&pasoA==='Paquete 1');
     /* el cliente del pedido es solo quien manda a recoger */
     if((f.tipo!=='recojo'&&f.tipo!=='enc')||ladoR===(f.pide==='recibe'))f.cli=c.id;
+    if(f.cli===c.id){f.cliDoc=String(c.documento||c.dni||'').replace(/\D/g,'');f._da=''}
     if(f.tipo==='compra')Object.assign(f,{nom:cliN(c),tel:cliT(c),dir:c.direccion||f.dir,ubi:cliU(c)||f.ubi});
     else if(ladoR&&f.tipo==='enc')Object.assign(f,{enom:cliN(c),etel:cliT(c),edni:c.documento||c.dni||f.edni});
     else if(ladoR)Object.assign(f,{enom:cliN(c),etel:cliT(c),edir:c.direccion||f.edir,eubi:cliU(c)||f.eubi});
