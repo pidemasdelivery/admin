@@ -44,7 +44,7 @@
       r={tipo:pa,quien:'El negocio',forma:'Le paga a Pidemás',cobra:'Pidemás (al negocio)'};
       if(moto)r.estado={t:'El delivery no lo cobras tú.',k:'ok'};
       else if(o.delivery_negocio_cobrado_en)r.estado={t:'Delivery cobrado al negocio · '+hora(o.delivery_negocio_cobrado_en),k:'ok'};
-      else if(o.delivery_captura_en)r.estado={t:'El negocio subió la captura del pago · '+hora(o.delivery_captura_en)+'. Confirma que te llegó el Yape antes de marcarlo cobrado.',k:''};
+      else if(o.delivery_captura_en)r.estado={t:'El negocio avisó que ya yapeó · '+hora(o.delivery_captura_en)+'. Confirma que te llegó el Yape antes de marcarlo cobrado.',k:''};
       else if(avisoNeg)r.estado={t:'El negocio envió una captura de pago por WhatsApp. Confirma que te llegó el Yape antes de marcarlo cobrado.',k:''};
       else r.estado={t:'Pendiente: el negocio aún debe '+M(mon)+' a Pidemás.',k:'mal'};
       if(yn)r.accion=moto?'Cobras '+M(tot)+' al cliente con el Yape del negocio. El delivery ('+M(mon)+') se lo cobra Pidemás al negocio, no tú.'
