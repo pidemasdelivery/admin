@@ -227,14 +227,24 @@ jobs:
           cat > $A/app/src/main/res/values/styles.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
-              <style name="Lanzador" parent="@android:style/Theme.Translucent.NoTitleBar"/>
+              <style name="Lanzador" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+                  <item name="android:windowBackground">@color/blanco</item>
+                  <item name="android:windowNoTitle">true</item>
+              </style>
           </resources>
           EOF
           cat > $A/app/src/main/res/values-v31/styles.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
-              <style name="Lanzador" parent="@android:style/Theme.Translucent.NoTitleBar">
+              <style name="Lanzador" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+                  <item name="android:windowBackground">@color/blanco</item>
+                  <item name="android:windowNoTitle">true</item>
+                  <item name="android:statusBarColor">@color/blanco</item>
+                  <item name="android:navigationBarColor">@color/blanco</item>
+                  <item name="android:windowLightStatusBar">true</item>
+                  <item name="android:windowLightNavigationBar">true</item>
                   <item name="android:windowSplashScreenBackground">@color/blanco</item>
+                  <item name="android:windowSplashScreenIconBackgroundColor">@color/blanco</item>
                   <item name="android:windowSplashScreenAnimatedIcon">@drawable/vacio</item>
               </style>
           </resources>
