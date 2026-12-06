@@ -22,7 +22,7 @@ mirar(document.documentElement);setInterval(barrer,700);
 
 
 
-<link rel="preload" as="image" href="a/pd-splash-logo-264ee41649.svg"><style id="pd-cargando">
+<link rel="preload" as="image" href="a/pd-splash-logo-0e2c6e77b5.svg"><style id="pd-cargando">
 html.pdCarga,html.pdCarga body{background:#FFF9F5!important}
 html.pdCarga body>*{visibility:hidden!important}
 html.pdCarga body::before{content:"";position:fixed;inset:0;z-index:2147483646;background:#FFF9F5;visibility:visible!important}
@@ -36,7 +36,7 @@ html.pdArranque #appView,html.pdArranque:has(#appView:not(.hidden):not([hidden])
 html.pdArranque:has(#appView:not(.hidden):not([hidden])) body>*{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 html.pdArranque:has(#appView:not(.hidden):not([hidden])),html.pdArranque:has(#appView:not(.hidden):not([hidden])) body{background:#FFF9F5!important}
 html.pdArranque:has(#appView:not(.hidden):not([hidden])) body::after{content:"";position:fixed;top:50%;left:50%;width:38px;height:38px;margin:-19px 0 0 -19px;z-index:2147483647;border-radius:50%;border:4px solid rgba(0,0,0,.10);border-top-color:#C4410C;animation:pdCargaGira .8s linear infinite;visibility:visible!important;box-sizing:border-box;opacity:1!important}
-</style><style id="pd-splash">/* Pantalla de inicio: naranja Pidemás con el logo (una sola, sin círculos) */html.pdCarga,html.pdArranque:has(#appView:not(.hidden):not([hidden])){background:#C4410C url(a/pd-splash-logo-264ee41649.svg) center/min(58vw,260px) auto no-repeat fixed!important}html.pdCarga body,html.pdArranque:has(#appView:not(.hidden):not([hidden])) body{background:transparent!important}html.pdCarga body::before{background:#C4410C url(a/pd-splash-logo-264ee41649.svg) center/min(58vw,260px) auto no-repeat fixed!important}html.pdCarga body::after,html.pdArranque:has(#appView:not(.hidden):not([hidden])) body::after{content:none!important;display:none!important}</style><script>(function(){var h=document.documentElement;try{
+</style><style id="pd-splash">/* Pantalla de inicio: naranja Pidemás con el logo (una sola, sin círculos) */html.pdCarga,html.pdArranque:has(#appView:not(.hidden):not([hidden])){background:#FFFFFF url(a/pd-splash-logo-0e2c6e77b5.svg) center/min(58vw,260px) auto no-repeat fixed!important}html.pdCarga body,html.pdArranque:has(#appView:not(.hidden):not([hidden])) body{background:transparent!important}html.pdCarga body::before{background:#FFFFFF url(a/pd-splash-logo-0e2c6e77b5.svg) center/min(58vw,260px) auto no-repeat fixed!important}html.pdCarga body::after,html.pdArranque:has(#appView:not(.hidden):not([hidden])) body::after{content:none!important;display:none!important}</style><script>(function(){var h=document.documentElement;try{
 h.classList.add("pdCarga");
 /* se quita para siempre la primera vez que aparece el panel nuevo (o a los 40 s si no cargara) */
 h.classList.add("pdArranque");(function(){var t0=Date.now(),iv=setInterval(function(){if(h.classList.contains("pdaApp")||Date.now()-t0>40000){h.classList.remove("pdArranque");clearInterval(iv)}},100)})();var fin=false,t0=Date.now(),q=0,fuentes=false;
@@ -58,7 +58,7 @@ window.pdQuitarCarga=salir;
 }catch(e){h.classList.remove("pdCarga")}})();</script>
 
 <meta name="pd-instalacion" content="1">
-<meta name="pd-version" content="202612061530">
+<meta name="pd-version" content="202612061645">
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <script>
@@ -77,7 +77,7 @@ f();addEventListener('resize',f);addEventListener('pageshow',f);document.addEven
 <title>Pidemás · Administración</title>
 <link rel="manifest" href="manifest.webmanifest">
 <script id="pd-build-limpia">(function(){var B='202611181000';try{if(localStorage.getItem('pdBuild')===B)return;localStorage.setItem('pdBuild',B);var p=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));if(window.caches&&caches.keys)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));Promise.all(p).catch(function(){}).then(function(){location.reload()})}catch(e){}})();</script>
-<meta name="theme-color" content="#C4410C"><script id="pd-splash-barra">/* Barra de estado naranja mientras se ve el logo; luego vuelve al color de la app */(function(){try{var h=document.documentElement,m=document.querySelector('meta[name="theme-color"]');function activo(){return h.classList.contains("pdCarga")||(h.classList.contains("pdArranque")&&!!document.querySelector("#appView:not(.hidden):not([hidden])"))}function ver(){if(!activo()){m.content="#FFF9F5";o.disconnect();clearInterval(iv)}}var o=new MutationObserver(ver);o.observe(h,{attributes:true,attributeFilter:["class"]});var iv=setInterval(ver,250)}catch(e){}})();</script>
+<meta name="theme-color" content="#FFFFFF"><script id="pd-splash-barra">/* Barra de estado naranja mientras se ve el logo; luego vuelve al color de la app */(function(){try{var h=document.documentElement,m=document.querySelector('meta[name="theme-color"]');function activo(){return h.classList.contains("pdCarga")||(h.classList.contains("pdArranque")&&!!document.querySelector("#appView:not(.hidden):not([hidden])"))}function ver(){if(!activo()){m.content="#FFF9F5";o.disconnect();clearInterval(iv)}}var o=new MutationObserver(ver);o.observe(h,{attributes:true,attributeFilter:["class"]});var iv=setInterval(ver,250)}catch(e){}})();</script>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">

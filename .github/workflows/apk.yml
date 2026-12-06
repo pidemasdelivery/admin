@@ -136,7 +136,7 @@ jobs:
                       <meta-data android:name="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR" android:resource="@color/fondo"/>
                       <!-- Pantalla de carga de Pidemás mientras abre Chrome (sin barra de dirección) -->
                       <meta-data android:name="android.support.customtabs.trusted.SPLASH_IMAGE_DRAWABLE" android:resource="@drawable/splash"/>
-                      <meta-data android:name="android.support.customtabs.trusted.SPLASH_SCREEN_BACKGROUND_COLOR" android:resource="@color/naranja"/>
+                      <meta-data android:name="android.support.customtabs.trusted.SPLASH_SCREEN_BACKGROUND_COLOR" android:resource="@color/blanco"/>
                       <meta-data android:name="android.support.customtabs.trusted.SPLASH_SCREEN_FADE_OUT_DURATION" android:value="300"/>
                       <meta-data android:name="android.support.customtabs.trusted.FILE_PROVIDER_AUTHORITY" android:value="${applicationId}.fileprovider"/>
                       <meta-data android:name="android.support.customtabs.trusted.SCREEN_ORIENTATION" android:value="portrait"/>
@@ -179,6 +179,7 @@ jobs:
           <resources>
               <color name="fondo">#FFF9F5</color>
               <color name="naranja">#C4410C</color>
+              <color name="blanco">#FFFFFF</color>
           </resources>
           EOF
           printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' '<resources>' \
@@ -233,7 +234,7 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
               <style name="Lanzador" parent="@android:style/Theme.Translucent.NoTitleBar">
-                  <item name="android:windowSplashScreenBackground">@color/naranja</item>
+                  <item name="android:windowSplashScreenBackground">@color/blanco</item>
                   <item name="android:windowSplashScreenAnimatedIcon">@drawable/vacio</item>
               </style>
           </resources>
