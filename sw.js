@@ -93,8 +93,9 @@ self.addEventListener('fetch',e=>{
       const f=await r.formData();
       const c=await caches.open('pd-compartir');
       const imgs=f.getAll('imagenes').filter(x=>x&&typeof x==='object'&&/^image\//.test(x.type||'')).slice(0,4);
+      const vcf=[];for(const x of f.getAll('imagenes')){if(x&&typeof x==='object'&&(/vcard|directory/i.test(x.type||'')||/\.vcf$/i.test(x.name||''))){try{vcf.push((await x.text()).slice(0,20000))}catch(_){}}}
       await Promise.all(imgs.map((b,i)=>c.put('/__pd_compartir/img'+i,new Response(b,{headers:{'Content-Type':b.type}}))));
-      await c.put('/__pd_compartir/datos',new Response(JSON.stringify({title:f.get('title')||'',text:f.get('text')||'',url:f.get('url')||'',n:imgs.length,t:Date.now()}),{headers:{'Content-Type':'application/json'}}));
+      await c.put('/__pd_compartir/datos',new Response(JSON.stringify({title:f.get('title')||'',text:f.get('text')||'',url:f.get('url')||'',n:imgs.length,vcf:vcf.slice(0,5),t:Date.now()}),{headers:{'Content-Type':'application/json'}}));
     }catch(_){}
     return Response.redirect(new URL('./?compartir=1',self.registration.scope).href,303);
   })());

@@ -45,7 +45,11 @@
             "image/*",
             "image/jpeg",
             "image/png",
-            "image/webp"
+            "image/webp",
+            "text/vcard",
+            "text/x-vcard",
+            "text/directory",
+            ".vcf"
           ]
         }
       ]
