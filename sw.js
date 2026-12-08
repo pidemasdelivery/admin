@@ -80,3 +80,22 @@ self.addEventListener('fetch',e=>{
     }
   })());
 });
+
+/* «Compartir» desde WhatsApp → Pidemás Admin (share_target del manifest).
+   Guarda el texto y las capturas en la caché «pd-compartir» y abre el panel en ?compartir=1. */
+self.addEventListener('fetch',e=>{
+  const r=e.request;
+  if(r.method!=='POST')return;
+  const u=new URL(r.url);
+  if(!u.searchParams.has('compartir')||!u.href.startsWith(self.registration.scope))return;
+  e.respondWith((async()=>{
+    try{
+      const f=await r.formData();
+      const c=await caches.open('pd-compartir');
+      const imgs=f.getAll('imagenes').filter(x=>x&&typeof x==='object'&&/^image\//.test(x.type||'')).slice(0,4);
+      await Promise.all(imgs.map((b,i)=>c.put('/__pd_compartir/img'+i,new Response(b,{headers:{'Content-Type':b.type}}))));
+      await c.put('/__pd_compartir/datos',new Response(JSON.stringify({title:f.get('title')||'',text:f.get('text')||'',url:f.get('url')||'',n:imgs.length,t:Date.now()}),{headers:{'Content-Type':'application/json'}}));
+    }catch(_){}
+    return Response.redirect(new URL('./?compartir=1',self.registration.scope).href,303);
+  })());
+});
