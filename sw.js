@@ -56,6 +56,25 @@ self.addEventListener('notificationclick',e=>{
    Siempre intenta traer la versión nueva primero (así ves los cambios que subes a GitHub). */
 const PD_CACHE='pidemas-panel-v2';
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('pidemas-panel-')&&k!==PD_CACHE).map(k=>caches.delete(k))))));
+/* Fotos de productos, logos y portadas (Supabase · restaurantes): se guardan en el teléfono para no
+   descargarlas cada vez. Fotos con nombre único: 30 días. Logos/portadas con nombre fijo: 1 día. */
+self.addEventListener('fetch',e=>{
+  const r=e.request;if(r.method!=='GET')return;
+  let u;try{u=new URL(r.url)}catch(_){return}
+  if(!/\.supabase\.co$/.test(u.hostname)||!/^\/storage\/v1\/object\/public\/restaurantes\//.test(u.pathname))return;
+  if(/\/config\//.test(u.pathname)||!/\.(png|jpe?g|webp|gif)$/i.test(u.pathname))return;
+  const unico=/[-_]\d{13}\.[a-z]+$/i.test(u.pathname)||/[-_]f\d{13}\.[a-z]+$/i.test(u.pathname);
+  const dur=(unico?30:1)*864e5,k=r.url,kt=k+(k.includes('?')?'&':'?')+'__pdt=1';
+  e.respondWith((async()=>{
+    try{const c=await caches.open('pd-fotos-v1');const hit=await c.match(k);
+      if(hit){const tr=await c.match(kt);const t=tr?Number(await tr.text()):0;if(Date.now()-t<dur)return hit}
+      const res=await fetch(r);
+      if(res&&(res.ok||res.type==='opaque')){c.put(k,res.clone()).catch(()=>{});c.put(kt,new Response(String(Date.now()))).catch(()=>{});
+        c.keys().then(ks=>{if(ks.length>900)ks.slice(0,ks.length-800).forEach(q=>c.delete(q))}).catch(()=>{})}
+      else if(hit)return hit;
+      return res}catch(err){try{const c=await caches.open('pd-fotos-v1');const hit=await c.match(k);if(hit)return hit}catch(_){}return fetch(r)}
+  })());
+});
 self.addEventListener('fetch',e=>{
   const r=e.request;
   if(r.method!=='GET')return;
