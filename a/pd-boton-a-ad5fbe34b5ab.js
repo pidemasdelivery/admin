@@ -6,7 +6,8 @@
 (function(){
   if(window.__pdBotonA)return;window.__pdBotonA=1;
   /* CSS base: los botones de acción conocidos ya nacen con el estilo nuevo */
-  var CSS='.b.o,.o.b,button.o,a.o,.btn.pri,.pri.btn,.ckPri,.pdPri{background:#FDEBDF!important;background-image:none!important;color:#9A330A!important;border:1.5px solid #EBB896!important;box-shadow:none!important;text-shadow:none!important}';
+  var CSS='.b.o,.o.b,button.o,a.o,.btn.pri,.pri.btn,.ckPri,.pdPri{background:#FDEBDF!important;background-image:none!important;color:#9A330A!important;border:1.5px solid #EBB896!important;box-shadow:none!important;text-shadow:none!important}'+
+    '.vmas{display:flex!important;align-items:center;justify-content:center;width:100%!important;min-height:48px!important;height:auto!important;margin:12px 0 2px!important;padding:0 16px!important;background:#fff!important;background-image:none!important;border:1px solid #E9DFD6!important;border-radius:14px!important;color:#1F1A17!important;font-family:inherit!important;font-size:16px!important;font-weight:700!important;line-height:1.2!important;box-shadow:none!important;cursor:pointer;-webkit-tap-highlight-color:transparent}.vmas:active{background:#FBF6F2!important}';
   function css(root){try{if(root.__pdACss)return;root.__pdACss=1;var st=document.createElement('style');st.setAttribute('data-pd-a','');st.textContent=CSS;(root===document?(document.head||document.documentElement):root).appendChild(st)}catch(e){}}
   css(document);
   function rgb(s){var m=/rgba?\(([^)]+)\)/.exec(s||'');if(!m)return null;var p=m[1].split(/[ ,/]+/).filter(Boolean).map(Number);return {r:p[0],g:p[1],b:p[2],a:p.length>3?p[3]:1}}
