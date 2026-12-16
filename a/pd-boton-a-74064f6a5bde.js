@@ -1,0 +1,66 @@
+/* Pidemás · estilo único de botones (opción A)
+   Botón de acción: fondo durazno #FDEBDF, borde #EBB896, texto #9A330A.
+   Sin rellenos naranja completos ni botones o pastillas negras.
+   El cambio se hace en el mismo instante en que el botón aparece (antes de pintarse),
+   también dentro de las ventanas (shadow DOM). El estilo original se guarda y se respeta. */
+(function(){
+  if(window.__pdBotonA)return;window.__pdBotonA=1;
+  /* CSS base: los botones de acción conocidos ya nacen con el estilo nuevo */
+  var CSS='.b.o,.o.b,button.o,a.o,.btn.pri,.pri.btn,.ckPri,.pdPri{background:#FDEBDF!important;background-image:none!important;color:#9A330A!important;border:1.5px solid #EBB896!important;box-shadow:none!important;text-shadow:none!important}';
+  function css(root){try{if(root.__pdACss)return;root.__pdACss=1;var st=document.createElement('style');st.setAttribute('data-pd-a','');st.textContent=CSS;(root===document?(document.head||document.documentElement):root).appendChild(st)}catch(e){}}
+  css(document);
+  function rgb(s){var m=/rgba?\(([^)]+)\)/.exec(s||'');if(!m)return null;var p=m[1].split(/[ ,/]+/).filter(Boolean).map(Number);return {r:p[0],g:p[1],b:p[2],a:p.length>3?p[3]:1}}
+  function naranja(c){return c&&c.a>0.6&&c.r>=160&&c.r<=250&&c.g>=40&&c.g<=125&&c.b<=60&&c.r-c.g>=90}
+  function negro(c){return c&&c.a>0.45&&c.r<75&&c.g<75&&c.b<75}
+  var PROPS=['background','background-color','background-image','color','border','box-shadow','text-shadow'];
+  var NUEVO={'background':'#FDEBDF','background-color':'#FDEBDF','background-image':'none','color':'#9A330A','border':'1.5px solid #EBB896','box-shadow':'none','text-shadow':'none'};
+  function poner(el){
+    if(!el.__pdOrig){el.__pdOrig={};PROPS.forEach(function(p){el.__pdOrig[p]=[el.style.getPropertyValue(p),el.style.getPropertyPriority(p)]})}
+    PROPS.forEach(function(p){el.style.setProperty(p,NUEVO[p],'important')});el.__pdA=1;
+  }
+  function devolver(el){
+    var o=el.__pdOrig;if(!o)return;
+    PROPS.forEach(function(p){var v=o[p];if(v&&v[0])el.style.setProperty(p,v[0],v[1]);else el.style.removeProperty(p)});
+    el.__pdA=0;el.__pdOrig=null;
+  }
+  function esPastilla(el){
+    if(el.closest&&el.closest('.leaflet-container,.leaflet-pane,svg'))return false;
+    var t=(el.textContent||'').trim();if(!t||t.length>40||el.children.length>3)return false;
+    var r=el.getBoundingClientRect();if(!r.width||r.height>60||r.width>320)return false;
+    return parseFloat(getComputedStyle(el).borderTopLeftRadius)>=8;
+  }
+  var SEL_B='button,a.b,a[role=button],[role=button],label.b,.b,input[type=submit],input[type=button]';
+  function revisar(el,pastilla){
+    try{
+      if(!el||el.nodeType!==1||(el.dataset&&el.dataset.pdNoA!=null))return;
+      if(el.closest&&el.closest('.leaflet-container'))return;
+      if(el.__pdA)devolver(el);
+      var c=rgb(getComputedStyle(el).backgroundColor);
+      if(naranja(c)||negro(c)){if(pastilla&&!esPastilla(el))return;poner(el)}
+    }catch(e){}
+  }
+  var PIS=/background|#000|#1f1a17|#111|#222|rgba\(0|rgb\(0|dark|negro|pill|chip|tag|\bpl\b|ampliar|centrar/i;
+  function revisarArbol(n){
+    if(!n||(n.nodeType!==1&&n.nodeType!==11))return;
+    if(n.nodeType===1&&n.matches(SEL_B))revisar(n,false);
+    var bs=n.querySelectorAll(SEL_B);for(var i=0;i<bs.length;i++)revisar(bs[i],false);
+    var ps=n.querySelectorAll('span,small,b,label,div');
+    for(var k=0;k<ps.length;k++){var el=ps[k];if(el.__pdA||el.children.length>3)continue;
+      if(!PIS.test((el.getAttribute('style')||'')+' '+(typeof el.className==='string'?el.className:'')))continue;
+      var c=rgb(getComputedStyle(el).backgroundColor);if(negro(c))revisar(el,true)}
+    if(n.shadowRoot)vigilar(n.shadowRoot);
+    var hs=n.querySelectorAll('*');for(var j=0;j<hs.length;j++)if(hs[j].shadowRoot)vigilar(hs[j].shadowRoot);
+  }
+  /* MutationObserver: corre antes de que el navegador pinte, así no se ve el naranja ni un instante */
+  function alCambiar(ms){
+    for(var i=0;i<ms.length;i++){var m=ms[i];
+      if(m.type==='childList'){for(var j=0;j<m.addedNodes.length;j++)revisarArbol(m.addedNodes[j])}
+      else if(m.type==='attributes'){var t=m.target;if(t.matches&&t.matches(SEL_B))revisar(t,false);else if(t.__pdA)revisar(t,true)}}
+  }
+  var OPT={subtree:true,childList:true,attributes:true,attributeFilter:['class','disabled','aria-pressed','aria-selected']};
+  function vigilar(root){if(!root||root.__pdAObs)return;root.__pdAObs=1;css(root);try{new MutationObserver(alCambiar).observe(root,OPT)}catch(e){}revisarArbol(root===document?document.documentElement:root)}
+  vigilar(document);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){revisarArbol(document.documentElement)});
+  /* respaldo: por si algo cambió de color sin cambiar la página (estilos que cargan tarde) */
+  setInterval(function(){if(!document.hidden)revisarArbol(document.documentElement)},4000);
+})();
