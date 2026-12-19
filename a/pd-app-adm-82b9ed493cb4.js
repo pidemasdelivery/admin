@@ -3872,9 +3872,13 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
     const sgHtml=()=>{if(!st.abSg)return '';const L2=sugeridos();if(!L2.length)return '';
       return `<div class="sgl">${L2.map((c,i)=>`<button data-pd-no-a data-r="cl:${i}"><i>${E((cliN(c)||'?').charAt(0).toUpperCase())}</i><span><b>${E(cliN(c)||'Cliente')}${c.esNeg?' <em>Negocio</em>':''}</b><small>${E([cliT(c),c.direccion].filter(Boolean).join(' · ')||'Sin datos')}</small></span></button>`).join('')}</div>`};
     async function cargarL(){try{const q=await D().from('agenda_pedidos').select('*').is('hecho_en',null).gte('para',new Date(Date.now()-12*36e5).toISOString()).order('para');st.L=q.error?[]:(q.data||[])}catch(_){st.L=[]}pintar2()}
+    /* si la hora ya pasó hoy, ofrece la misma hora de la tarde (12:20 a. m. → 12:20 p. m.) o mañana */
+    const horaAv=()=>{const d=cuandoD();if(!d||d.getTime()>Date.now())return '';const [hh,mm]=String(st.hora).split(':').map(Number);
+      const pm=hh<12&&st.dia==='hoy'?new Date(fIso(hoyD)+'T'+p2(hh+12)+':'+p2(mm)+':00'):null,pmOk=pm&&pm.getTime()>Date.now();
+      return `<div class="hw"><b>Esa hora ya pasó${st.dia==='hoy'?' hoy':''}.</b>${pmOk?' ¿Quisiste decir '+hTx(pm)+'?':''}<div class="hb">${pmOk?`<button data-pd-no-a data-r="hpm">Usar ${hTx(pm)}</button>`:''}${st.dia==='hoy'?`<button data-pd-no-a data-r="hman">Mañana ${hTx(d)}</button>`:''}</div></div>`};
     const okTx=()=>{const d=cuandoD();return d?'Agendar · '+dTx(d)+', '+hTx(d):'Agendar'};
     function pintar2(){
-      const d=cuandoD(),ok=!!d&&d.getTime()>Date.now()&&(String(st.det).trim()||String(st.nota).trim());
+      const d=cuandoD(),ok=!!d&&!!(String(st.det).trim()||String(st.nota).trim());
       const AV=[[10,'10 min'],[30,'30 min'],[60,'1 hora']];
       const lista=st.L===null?'<div class="av">Cargando…</div>':!st.L.length?'<div class="av">No tienes pedidos agendados.</div>':st.L.map(x=>{const dd=new Date(x.para),pas=dd.getTime()<Date.now();
         return `<div class="it${pas?' pas':''}"><div class="ih"><b>${dTx(dd)} · ${hTx(dd)}</b>${pas?'<em>Ya pasó la hora</em>':''}</div>${x.cliente||x.telefono?`<div class="ic">${E([x.cliente,x.telefono].filter(Boolean).join(' · '))}</div>`:''}${x.detalle?`<div class="id">${E(x.detalle)}</div>`:''}
@@ -3907,7 +3911,8 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
 .it{border:1px solid #E9DFD6;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px}.it.pas{border-color:#F3C9B5;background:#FFF6F0}
 .ih{display:flex;align-items:center;gap:8px;justify-content:space-between}.ih b{font-size:15.5px;font-weight:800;color:#1F1A17}.ih em{font-style:normal;font-size:12px;font-weight:800;color:#B42318}
 .ic{font-size:14px;font-weight:700;color:#1F1A17}.id{font-size:14px;color:#4A3F38;line-height:1.4;white-space:pre-wrap}
-.ib{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}.bt{flex:1;min-width:88px;height:40px;border-radius:12px;border:1px solid #E9DFD6;background:#fff;color:#1F1A17;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none}.bt.q{color:#B42318}</style>
+.ib{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}.bt{flex:1;min-width:88px;height:40px;border-radius:12px;border:1px solid #E9DFD6;background:#fff;color:#1F1A17;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none}.bt.q{color:#B42318}
+.hw{margin-top:4px;padding:12px 14px;border-radius:14px;background:#FFF6EF;border:1px solid #F3C9B5;font-size:14px;color:#1F1A17;line-height:1.4}.hb{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.hb button{flex:1;min-width:120px;height:44px;border-radius:12px;border:1px solid #E9DFD6;background:#fff;color:#1F1A17;font-size:14.5px;font-weight:800;cursor:pointer}.hb button:first-child{border-color:#C4410C;color:#C4410C}</style>
       <div class="fd" data-r="x"></div><div class="sh" role="dialog" aria-label="Agendar pedido"><div class="g"></div>
       <div class="hd"><div><b>Agendar pedido</b><small>Te avisamos al celular antes y a la hora exacta</small></div><button class="x" data-pd-no-a data-r="x" aria-label="Cerrar">×</button></div>
       <div class="bd">
@@ -3915,14 +3920,14 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
       <div class="cd"><div class="k">¿Qué pedido es?</div><textarea class="ta" maxlength="500" placeholder="Ej. Recoger torta en Castilla y llevar a Miraflores" data-i="d">${E(st.det)}</textarea></div>
       <div class="cd"><div class="k">¿Cuándo?</div><div class="ch">${[['hoy','Hoy'],['man','Mañana'],['otro','Otro día']].map(([k,t])=>`<button data-pd-no-a data-r="dia:${k}" class="${st.dia===k?'on':''}">${t}</button>`).join('')}</div>
         ${st.dia==='otro'?`<input class="in" type="date" min="${fIso(hoyD)}" value="${E(st.fecha)}" data-i="f">`:''}
-        <div class="k" style="margin-top:4px">Hora</div><input class="in" type="time" step="300" value="${E(st.hora)}" data-i="h"></div>
+        <div class="k" style="margin-top:4px">Hora</div><input class="in" type="time" step="300" value="${E(st.hora)}" data-i="h"><div id="hav">${horaAv()}</div></div>
       <div class="cd"><div class="k">Avisarme antes</div><div class="ch">${AV.map(([n,t])=>`<button data-pd-no-a data-r="av:${n}" class="${st.av===n?'on':''}">${t}</button>`).join('')}</div><div class="av">Y otra vez a la hora exacta, aunque tengas la app cerrada.</div></div>
       ${st.msg?`<div class="msg">${st.msg}</div>`:''}
       <div class="cd"><div class="k">Tus pedidos agendados${st.L&&st.L.length?' ('+st.L.length+')':''}</div>${lista}</div>
       </div>
       <div class="ft"><button class="ok" data-pd-no-a data-r="ok"${ok&&!st.busy?'':' disabled'}>${st.busy?'Guardando…':E(okTx())}</button></div></div>`;
     }
-    const refrescaOk=()=>{const b=r.querySelector('.ok');if(!b)return;const d=cuandoD();b.disabled=!(d&&d.getTime()>Date.now()&&(String(st.det).trim()||String(st.nota).trim()))||st.busy;b.textContent=okTx()};
+    const refrescaOk=()=>{const b=r.querySelector('.ok');if(!b)return;const d=cuandoD();b.disabled=!(d&&(String(st.det).trim()||String(st.nota).trim()))||st.busy;b.textContent=okTx();const h=r.getElementById('hav');if(h)h.innerHTML=horaAv()};
     function cerrar(){host.remove()}
     r.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.i;if(!k)return;
       if(k==='n'){st.nota=e.target.value;st.abSg=true;const w=r.getElementById('sgw');if(w)w.innerHTML=sgHtml()}
@@ -3931,11 +3936,11 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
       if(a==='x'){cerrar();return}
       if(a.startsWith('cl:')){const c=sugeridos()[+a.slice(3)];if(c){st.nota=cliN(c);st.tel=dig(cliT(c)).replace(/^51(?=9\d{8}$)/,'');st.dir=c.direccion||'';st.cli=c.esNeg?null:c.id;st.abSg=false}pintar2();return}
       if(a==='clx'){st.nota='';st.tel='';st.dir='';st.cli=null;st.abSg=false;pintar2();return}
-      if(a.startsWith('dia:')){st.dia=a.slice(4);st.msg='';pintar2();return}
+      if(a==='hpm'){const [hh,mm]=String(st.hora).split(':').map(Number);st.hora=p2(hh+12)+':'+p2(mm);st.msg='';pintar2();return}if(a==='hman'){st.dia='man';st.msg='';pintar2();return}if(a.startsWith('dia:')){st.dia=a.slice(4);st.msg='';pintar2();return}
       if(a.startsWith('av:')){st.av=+a.slice(3);pintar2();return}
       if(a.startsWith('h:')){const id=a.slice(2);await D().from('agenda_pedidos').update({hecho_en:new Date().toISOString()}).eq('id',id);st.L=(st.L||[]).filter(x=>x.id!==id);pintar2();return}
       if(a.startsWith('q:')){const id=a.slice(2);if(st.conf!==id){st.conf=id;pintar2();return}await D().from('agenda_pedidos').delete().eq('id',id);st.conf=null;st.L=(st.L||[]).filter(x=>x.id!==id);pintar2();return}
-      if(a==='ok'){const d=cuandoD();if(!d||d.getTime()<=Date.now()){st.msg='Elige una hora que todavía no pase.';pintar2();return}
+      if(a==='ok'){const d=cuandoD();if(!d||d.getTime()<=Date.now()){st.msg='Esa hora ya pasó. Elige una hora más tarde o cambia el día.';pintar2();return}
         st.busy=true;pintar2();
         const row={para:d.toISOString(),cliente:String(st.nota||'').trim()||null,telefono:String(st.tel||'').trim()||null,detalle:[String(st.det||'').trim(),st.dir?'Dirección: '+st.dir:''].filter(Boolean).join('\n')||null,aviso_min:st.av};
         const {error}=await D().from('agenda_pedidos').insert(row);st.busy=false;
