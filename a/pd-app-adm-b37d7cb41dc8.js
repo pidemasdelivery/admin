@@ -3746,6 +3746,8 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
     (document.body||document.documentElement).appendChild(host);
   }
   window.pdAbrirCotizador=abrirCotizador;
+  /* el cotizador (iframe del mismo sitio) usa la sesión del admin para buscar clientes registrados */
+  window.pdAdmDb=()=>D();
   /* ===== Delivery que hice yo: registro rápido (precio con un toque o por voz) para que sume al día ===== */
   const esRapido=o=>!!o&&/registro rápido/i.test(String(o.observaciones||''))&&!o.negocio_id;
   function abrirRapido(ed){
