@@ -3627,8 +3627,12 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
   /* --- Tarifas --- */
   const tSw=(on,sa,lbl)=>`<button type="button" role="switch" aria-checked="${!!on}" aria-label="${E(lbl)}" data-sa="${sa}" style="position:relative;flex:0 0 52px;width:52px;height:32px;border-radius:999px;border:0;background:${on?'#C4410C':'#EADFD6'};cursor:pointer"><span style="position:absolute;top:3px;left:${on?23:3}px;width:26px;height:26px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 3px rgba(31,26,23,.25)"></span></button>`;
   const tNum=v=>{const n=Number(String(v??'').replace(',','.'));return Number.isFinite(n)?n:0};
+  /* precios de pidemas.pe/compra y /encomienda: copia de Tarifas en ajustes_pidemas (la base de datos calcula con esto) */
+  async function tarWebSync(C){try{const cp=C&&C.compra||{},rc=(C&&C.recargos&&C.recargos.fuera_centro)||{},en=C&&C.encomienda||{};const nn=v=>v==null||v===''||!(Number(v)>0)?null:Number(v);
+    const valor={compra:{precio:nn(cp.precio)||10,fuera:nn(cp.fuera)||12,radio_km:nn(cp.radio_km)||3,lat:Number(rc.lat)||-5.19449,lng:Number(rc.lng)||-80.63282},enc:{sobre:nn(en.sobre),paquete_pequeno:nn(en.paquete_pequeno),paquete_mediano:nn(en.paquete_mediano),paquete_grande:nn(en.paquete_grande)}};
+    await D().from('ajustes_pidemas').upsert({clave:'tarifas_web',valor},{onConflict:'clave'})}catch(_){}}
   SEC['tarifas']={g:'Servicios',t:'Tarifas',
-    load:async()=>{const T=window.pdTarifa;try{return await T.cargar(true)}catch(e){return T.config}},
+    load:async()=>{const T=window.pdTarifa;let c;try{c=await T.cargar(true)}catch(e){c=T.config}try{tarWebSync(c)}catch(_){}return c},
     v(){const k='tarifas',c=datos(k,this.load),f=SF[k];if(!c.data)return {body:cargando(c)};
       if(!f.C){f.C=JSON.parse(JSON.stringify(c.data));f.C.zonas=f.C.zonas||[];f.C.recargos=f.C.recargos||{};f.zc=f.C.zonas.map(z=>z.lat!=null&&z.lng!=null?z.lat+', '+z.lng:'');f.C.zonas_recargo=f.C.zonas_recargo||[];f.zrc=f.C.zonas_recargo.map(z=>z.lat!=null&&z.lng!=null?z.lat+', '+z.lng:'');f.km=f.km??'4';f.dest=f.dest||''}
       const C=f.C,R=C.recargos,fi=(l,p,v,ph)=>`<div class="fld"><label>${l}</label><input inputmode="decimal" data-in="tf:${p}" value="${E(v??'')}"${ph?` placeholder="${E(ph)}"`:''}></div>`;
@@ -3640,6 +3644,7 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
         ${fi('Tarifa máxima (S/)','maximo',C.maximo,'0 = sin tope')}
         <div class="fld"><label>Redondeo</label><div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[[0.1,'S/ 0.10'],[0.5,'S/ 0.50'],[1,'S/ 1.00']].map(x=>`<button type="button" class="${Number(C.redondeo)===x[0]?'on':''}" data-sa="rd:${x[0]}">${x[1]}</button>`).join('')}</div></div></div>`;
       {const CP=C.compra||{};h+=`<div class="lbl" style="margin:6px 4px 0">Compra y servicios adicionales</div><div class="cd"><span style="font-size:14px;color:#6B5E55;line-height:1.45">Precio predeterminado al armar un servicio en el admin (se puede cambiar en cada pedido). La compra no usa la distancia: dentro del radio del centro cuesta un precio y fuera otro.</span><div class="g2">${fi('Compra en el centro (S/)','cp.precio',CP.precio??10)}${fi('Compra fuera (S/)','cp.fuera',CP.fuera??12)}</div><div class="g2">${fi('Radio del centro (km)','cp.radio_km',CP.radio_km??3)}${fi('Servicio o punto adicional (S/)','adicional_monto',C.adicional_monto??2)}</div></div>`}
+      {const EN=C.encomienda||{};h+=`<div class="lbl" style="margin:6px 4px 0">Encomienda desde la web</div><div class="cd"><span style="font-size:14px;color:#6B5E55;line-height:1.45">Precio fijo del servicio en pidemas.pe/encomienda según el tamaño (recoger y dejar en la agencia). Si lo dejas vacío, el cliente ve «Te confirmamos» y tú le escribes el precio.</span><div class="g2">${fi('Sobre (S/)','en.sobre',EN.sobre,'Sin precio')}${fi('Paquete pequeño (S/)','en.paquete_pequeno',EN.paquete_pequeno,'Sin precio')}</div><div class="g2">${fi('Paquete mediano (S/)','en.paquete_mediano',EN.paquete_mediano,'Sin precio')}${fi('Paquete grande (S/)','en.paquete_grande',EN.paquete_grande,'Sin precio')}</div><span style="font-size:13px;color:#6B5E55">La compra de pidemas.pe/compra usa los precios de arriba (centro o fuera).</span></div>`}
       h+=`<div class="lbl" style="margin:6px 4px 0">Zonas con precio fijo</div><span style="font-size:14px;color:#6B5E55;margin:0 4px">Si la entrega cae dentro del radio de una zona, se cobra su precio fijo. Si cae en varias, gana la más cercana.</span>`;
       h+=C.zonas.map((z,i)=>{const ok=window.pdTarifa.coords(f.zc[i]);return `<div class="cd" style="${z.activo===false?'opacity:.7':''}"><div class="row"><input style="flex:1;height:50px;border-radius:14px;border:1.5px solid #F1E4DA;padding:0 14px;font:inherit;font-size:16px;font-weight:700" placeholder="Nombre de la zona" data-in="tf:z.${i}.nombre" value="${E(z.nombre||'')}">${tSw(z.activo!==false,'zact:'+i,'Zona activa')}</div>
         <div class="g2">${fi('Precio fijo (S/)','z.'+i+'.precio',z.precio)}${fi('Radio (km)','z.'+i+'.radio_km',z.radio_km)}</div>
@@ -3722,7 +3727,7 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
         if(malas.length){f.msg='Completa nombre, radio y centro de cada zona activa (o desactívala).';return}
         if(malasR.length){f.msg='Completa nombre, recargo, radio y centro de cada zona con recargo activa (o desactívala).';return}
         if(!(C.base>=0)||!(C.por_km>=0)){f.msg='Revisa la tarifa base y el precio por km.';return}
-        try{const n=await window.pdTarifa.guardar(C);C.actualizado=n.actualizado;C2['s:'+k].data=n;ok('Tarifas guardadas. La tienda ya cobra con estos valores.')}
+        try{const n=await window.pdTarifa.guardar(C);C.actualizado=n.actualizado;C2['s:'+k].data=n;await tarWebSync(C);ok('Tarifas guardadas. La tienda ya cobra con estos valores.')}
         catch(e){f.msg='No se pudo guardar: '+(e.message||e)}}}};
 
 
@@ -5127,6 +5132,7 @@ nav.ab .nw .c svg{transform:rotate(45deg)}
     if(k.startsWith('ag:')&&SF['agencias']){const f=SF['agencias'],p=k.split(':');if(p[1]==='n')f.nuevo.nombre=el.value;else if(p[1]==='d')f.nuevo.ds[+p[2]]=el.value;else if(p[1]==='nd')f.nd[p.slice(2).join(':')]=el.value;return}
     if(k.startsWith('tf:')&&SF['tarifas']&&SF['tarifas'].C){const f=SF['tarifas'],C=f.C,p=k.slice(3).split('.');const v=el.type==='time'?el.value:el.value;
       if(p[0]==='cp'){C.compra=C.compra||{};C.compra[p[1]]=tNum(v);return}
+      if(p[0]==='en'){C.encomienda=C.encomienda||{};C.encomienda[p[1]]=String(v).trim()===''?null:tNum(v);return}
       if(p[0]==='rfc'){const c=window.pdTarifa.coords(v);C.recargos.fuera_centro=C.recargos.fuera_centro||{};if(c){C.recargos.fuera_centro.lat=c.lat;C.recargos.fuera_centro.lng=c.lng}return}
       if(p[0]==='zc'){f.zc[+p[1]]=v;return}
       if(p[0]==='zrc'){f.zrc[+p[1]]=v;return}
