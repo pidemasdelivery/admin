@@ -3445,10 +3445,40 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
         const v={activo:!!C.activo&&!!pk,public_key:pk,pct:Number(String(C.pct).replace(',','.'))||0,fijo_usd:Number(String(C.fijo_usd).replace(',','.'))||0,tc:Number(String(C.tc).replace(',','.'))||0,igv:!!C.igv,metodos:{yape:C.metodos.yape!==false,tarjeta:false}};
         const q=await D().from('ajustes_pidemas').upsert({clave:'culqi',valor:v,actualizado_en:new Date().toISOString()});if(q.error){mal('No se pudo guardar: '+q.error.message);return}
         f.C=null;ok('Pasarela guardada');recargar(k)}}};
+  /* importar lugares de OpenStreetMap (Overpass) en la zona de Piura */
+  const LC_IMP=[['supermercado','Supermercados'],['farmacia','Farmacias y boticas'],['centro_comercial','Centros comerciales y galerías'],['mercado','Mercados'],['ferreteria','Ferreterías'],['tienda','Tiendas (ropa, celulares, etc.)'],['bodega','Bodegas y minimarkets'],['libreria','Librerías']];
+  const LC_Q={supermercado:['shop=supermarket','shop=wholesale'],farmacia:['amenity=pharmacy','shop=chemist'],centro_comercial:['shop=mall','shop=department_store','amenity=marketplace;name~"[Gg]aler"'],mercado:['amenity=marketplace'],ferreteria:['shop=hardware','shop=doityourself'],
+    tienda:['shop=clothes','shop=shoes','shop=mobile_phone','shop=electronics','shop=cosmetics','shop=variety_store','shop=sports','shop=toys','shop=gift','shop=bag','shop=jewelry','shop=boutique'],bodega:['shop=convenience','shop=kiosk'],libreria:['shop=books','shop=stationery']};
+  async function lcImportar(cats,ya){const bb='(-5.30,-80.76,-5.08,-80.55)';
+    const sel=cats.flatMap(c=>(LC_Q[c]||[]).map(q=>{const [kv,ex]=q.split(';');const [a,b]=kv.split('=');return `nwr["${a}"="${b}"]["name"]${ex?'['+ex.replace('~','~')+']':''}${bb};`}));
+    const qy='[out:json][timeout:60];('+sel.join('')+');out center tags;';
+    const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(qy)});if(!r.ok)throw new Error('overpass');
+    const j=await r.json();const cl=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+    const tipoDe=t=>t.amenity==='pharmacy'||t.shop==='chemist'?'farmacia':t.shop==='supermarket'||t.shop==='wholesale'?'supermercado':t.shop==='mall'||t.shop==='department_store'?'centro_comercial':t.amenity==='marketplace'?(/galer/i.test(t.name||'')?'centro_comercial':'mercado'):t.shop==='hardware'||t.shop==='doityourself'?'ferreteria':'otro';
+    const vistos=new Set();const out=[];
+    for(const e of (j.elements||[])){const t=e.tags||{};const nom=String(t.name||'').trim();const lat=e.lat??(e.center&&e.center.lat),lng=e.lon??(e.center&&e.center.lon);if(!nom||lat==null)continue;
+      const key=cl(nom)+'|'+lat.toFixed(3)+','+lng.toFixed(3);if(vistos.has(key))continue;vistos.add(key);
+      const dir=[t['addr:street'],t['addr:housenumber']].filter(Boolean).join(' ')||null;const dis=t['addr:district']||t['addr:suburb']||t['addr:city']||null;
+      const mism=(ya||[]).filter(l=>cl(l.nombre)===cl(nom));const yaR=mism.some(l=>l.latitud!=null&&Math.abs(+l.latitud-lat)<0.003&&Math.abs(+l.longitud-lng)<0.003);const sinU=!yaR&&mism.find(l=>l.latitud==null);
+      if(!yaR&&mism.length&&!sinU)continue;
+      out.push({nombre:nom,tipo:tipoDe(t),direccion:dir,distrito:dis,telefono:t.phone||t['contact:phone']||null,lat,lng,ya:yaR,upd:sinU?sinU.id:null,sel:!yaR})}
+    out.sort((a,b)=>a.tipo.localeCompare(b.tipo)||a.nombre.localeCompare(b.nombre,'es'));return out}
   SEC['lugares de compra']={g:'Servicios',t:'Lugares de compra',rf:1,
     load:async()=>{const r=await D().from('lugares_compra').select('*').order('nombre');if(r.error)throw r.error;return (r.data||[]).filter(x=>x.activo!==false)},
     v(){const k='lugares de compra',c=datos(k,this.load),f=SF[k];f.p=f.p||'lista';f.q=f.q||'';if(f.nn==null){f.nn='';f.nt='supermercado';f.nd='';f.nr='';f.nf='';f.paso=0;f.nubi=null}
-      let h=`<div class="seg" style="grid-template-columns:1fr 1fr">${[['lista','Tus lugares'],['nueva','Nuevo lugar']].map(x=>`<button type="button" class="${f.p===x[0]?'on':''}" data-sa="p:${x[0]}">${x[1]}</button>`).join('')}</div>`;
+      let h=`<div class="seg" style="grid-template-columns:1fr 1fr 1fr">${[['lista','Tus lugares'],['nueva','Nuevo lugar'],['imp','Del mapa']].map(x=>`<button type="button" class="${f.p===x[0]?'on':''}" data-sa="p:${x[0]}">${x[1]}</button>`).join('')}</div>`;
+      if(f.p==='imp'){f.ic=f.ic||['supermercado','farmacia','centro_comercial'];
+        h+=`<div class="cd"><span style="font-size:14px;color:#6B5E55;line-height:1.45">Trae lugares de Piura, Castilla y Veintiséis de Octubre que ya están en el mapa libre (OpenStreetMap), con su ubicación. Elige qué tipos buscar.</span>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${LC_IMP.map(([kk,n])=>`<button type="button" class="b${f.ic.includes(kk)?' on':''}" style="min-height:48px;height:auto;padding:8px 10px;${f.ic.includes(kk)?'border:2px solid #C4410C;background:#FFF9F5;':''}" data-sa="ict:${kk}" aria-pressed="${f.ic.includes(kk)}">${n}</button>`).join('')}</div>
+          <button type="button" class="b" style="height:50px" data-sa="ibus"${f.icarga?' disabled':''}>${f.icarga?'Buscando en el mapa…':'Buscar en el mapa'}</button>
+          <span style="font-size:12.5px;color:#6B5E55">Datos © colaboradores de OpenStreetMap. Los que no estén en el mapa libre los agregas en «Nuevo lugar».</span></div>`;
+        if(f.msg)h+=`<div class="err">${E(f.msg)}</div>`;
+        const IR=f.ir;
+        if(IR){const sel=IR.filter(x=>x.sel).length;
+          h+=`<div class="cd"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${IR.length} lugares encontrados</b><button type="button" class="b" style="height:36px;padding:0 12px;font-size:13px" data-sa="itodo">${sel===IR.filter(x=>!x.ya).length?'Quitar todos':'Marcar todos'}</button></div>`+
+            (IR.length?IR.slice(0,400).map((x,ii)=>`<button type="button" data-sa="isel:${ii}" style="display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 4px;border:0;border-top:1px solid #F1E4DA;background:#fff;cursor:pointer;color:#1F1A17;font:inherit"${x.ya?' disabled':''}><span style="flex:none;width:22px;height:22px;border-radius:6px;border:2px solid ${x.sel?'#C4410C':'#D9CCC2'};background:${x.sel?'#C4410C':'#fff'};color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800">${x.sel?'✓':''}</span><span style="flex:1;min-width:0"><b style="display:block;font-size:15px">${E(x.nombre)}</b><small style="display:block;font-size:12.5px;color:#6B5E55">${E([LC_T1[x.tipo]||x.tipo,x.direccion].filter(Boolean).join(' · '))}${x.ya?' · <b style="color:#15803D">ya registrado</b>':x.upd?' · <b style="color:#C4410C">ya lo tienes: completa su ubicación</b>':''}</small></span></button>`).join(''):'<span style="font-size:14px;color:#6B5E55">No hay lugares de ese tipo en el mapa libre.</span>')+`</div>`;
+          return {body:h,foot:sel?`<button type="button" class="b o" style="height:54px;font-size:16px" data-sa="iguardar">Guardar ${sel} lugar${sel>1?'es':''}</button>`:''}}
+        return {body:h}}
       if(f.p==='nueva'){const P=['Nombre del lugar','Distrito y dirección','Ubicación en el mapa'],i=f.paso=Math.min(f.paso||0,2);
         h+=`<div class="cd" style="gap:8px"><div class="lbl" style="margin:0">Paso ${i+1} de 3</div><b style="font-size:18px">${P[i]}</b><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">${P.map((_,k2)=>`<span style="height:5px;border-radius:9px;background:${k2<=i?'#C4410C':'#EADFD6'}"></span>`).join('')}</div></div>`;
         if(i===0)h+=`<div class="cd"><span style="font-size:14px;color:#6B5E55">Por ejemplo Plaza Vea – Real Plaza o Mercado Modelo.</span><div class="fld"><label for="lcN">Nombre del lugar</label><input id="lcN" maxlength="80" data-in="sf:nn" value="${E(f.nn)}" placeholder="Ej. Plaza Vea – Real Plaza"></div>
@@ -3477,6 +3507,15 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
     async a(x){const k='lugares de compra',c=C2['s:'+k],f=SF[k],op=x.split(':')[0],arg=x.split(':').slice(1).join(':');f.msg='';
       const L=(c&&c.data)||[],cl=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
       if(op==='p'){f.p=arg;return}
+      if(op==='ict'){f.ic=f.ic||[];f.ic=f.ic.includes(arg)?f.ic.filter(y=>y!==arg):f.ic.concat(arg);return}
+      if(op==='ibus'){if(!(f.ic||[]).length){f.msg='Elige al menos un tipo de lugar.';return}f.icarga=true;f.ir=null;try{f.ir=await lcImportar(f.ic,L)}catch(e){f.msg='No se pudo leer el mapa. Revisa tu internet e inténtalo otra vez.'}f.icarga=false;return}
+      if(op==='isel'){const y=(f.ir||[])[+arg];if(y&&!y.ya)y.sel=!y.sel;return}
+      if(op==='itodo'){const A=(f.ir||[]).filter(y=>!y.ya);const todos=A.every(y=>y.sel);A.forEach(y=>y.sel=!todos);return}
+      if(op==='iguardar'){const A=(f.ir||[]).filter(y=>y.sel&&!y.ya);if(!A.length)return;
+        const U=A.filter(y=>y.upd);for(const y of U){const q=await D().from('lugares_compra').update({latitud:y.lat,longitud:y.lng}).eq('id',y.upd);if(q.error){f.msg='No se pudo actualizar '+y.nombre+': '+q.error.message;recargar(k);return}}
+        const N2=A.filter(y=>!y.upd);const filas=N2.map(y=>({nombre:y.nombre.slice(0,80),tipo:y.tipo,distrito:y.distrito||null,direccion:y.direccion||null,telefono:y.telefono||null,latitud:y.lat,longitud:y.lng,activo:true}));
+        let n=0;for(let z=0;z<filas.length;z+=100){const q=await D().from('lugares_compra').insert(filas.slice(z,z+100));if(q.error){f.msg='Se guardaron '+n+'. No se pudo guardar el resto: '+q.error.message;recargar(k);return}n+=Math.min(100,filas.length-z)}
+        ok((n?n+' lugares nuevos':'')+(n&&U.length?' y ':'')+(U.length?U.length+' con ubicación completada':'')||'Listo');f.ir=null;f.p='lista';recargar(k);return}
       if(op==='natr'){f.paso=Math.max(0,(f.paso||0)-1);return}
       if(op==='nsig'){if((f.paso||0)===0){if(f.nn.trim().length<2){f.msg='Escribe el nombre del lugar.';return}if(L.some(l=>cl(l.nombre)===cl(f.nn))){f.msg='Ese lugar ya está registrado.';return}}f.paso=(f.paso||0)+1;return}
       if(op==='nub'){const el2=window.pdMapa&&pdMapa.elegir;if(!el2){mal('El mapa no está disponible.');return}const r=await el2({titulo:'Ubicación de '+(f.nn||'el lugar'),centro:f.nubi?{lat:f.nubi.lat,lng:f.nubi.lng}:null});if(!r)return;f.nubi={lat:r.lat,lng:r.lng,direccion:r.direccion||[r.linea,r.sub].filter(Boolean).join(', ')};return}
