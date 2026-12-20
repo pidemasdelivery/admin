@@ -3782,11 +3782,12 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
   }
   window.pdAbrirCotizador=abrirCotizador;
   /* Compra y encomienda con el mismo formulario de la web (pidemas.pe/compra y /encomienda) en modo admin */
-  function abrirWebSvc(tipo){
+  function abrirWebSvc(tipo,pre){
+    window.pdWebPre=pre||null;
     const old=document.querySelector('pd-websvc');if(old)return;
     const host=document.createElement('pd-websvc');
     host.style.cssText='all:initial;position:fixed;inset:0;z-index:2147483646;display:block;background:#FFF9F5';
-    const r=host.attachShadow({mode:'open'});const tit=tipo==='compra'?'Compra':'Encomienda';
+    const r=host.attachShadow({mode:'open'});const tit=tipo==='compra'?'Compra':tipo==='recojo'?'Recojo y entrega':'Encomienda';
     r.innerHTML='<style>:host{all:initial}*{box-sizing:border-box}.v{position:absolute;inset:0;display:flex;flex-direction:column;background:#FFF9F5}.h{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;background:#FFFFFF;border-bottom:1px solid #F1E4DA}.x{flex:none;width:44px;height:44px;border-radius:14px;border:1px solid #F1E4DA;background:#fff;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}.x svg{width:22px;height:22px}.t{display:flex;flex-direction:column;font-family:Inter,system-ui,sans-serif}.t small{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B5E55}.t b{font-size:20px;font-weight:800;color:#1F1A17}.c{flex:1 1 auto;position:relative;min-height:0}iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#FFF9F5}</style><div class="v"><div class="h"><button class="x" type="button" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="#1F1A17" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><div class="t"><small>Nuevo servicio</small><b>'+tit+'</b></div></div><div class="c"><iframe title="'+tit+'" allow="geolocation; clipboard-read; clipboard-write; web-share"></iframe></div></div>';
     r.querySelector('iframe').src=location.origin+'/'+tipo+'/?pd=admin&v='+Date.now();
     const onPop=()=>{if(host.isConnected)cerrar0()};
@@ -3798,7 +3799,7 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
     (document.body||document.documentElement).appendChild(host);
   }
   window.pdAbrirWebSvc=abrirWebSvc;
-  window.pdSvcCompleto=t=>{const h=document.querySelector('pd-websvc');if(h&&h.__cerrar)h.__cerrar();setTimeout(()=>svcNuevo(t==='compra'?'compra':'encomienda'),120)};
+  window.pdSvcCompleto=t=>{const h=document.querySelector('pd-websvc');if(h&&h.__cerrar)h.__cerrar();setTimeout(()=>svcNuevo(t==='compra'?'compra':t==='recojo'?'recojo y entrega':'encomienda'),120)};
   /* el cotizador (iframe del mismo sitio) usa la sesión del admin para buscar clientes registrados */
   window.pdAdmDb=()=>D();
   /* ===== Delivery que hice yo: registro rápido (precio con un toque o por voz) para que sume al día ===== */
@@ -4940,9 +4941,9 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
         if(e.target.closest('[data-fab]')){const ab=!(nuevoAb&&fabAb);nuevoAb=ab;fabAb=ab;frecAb=false;cajon=false;pintar();return}
         if(e.target.closest('[data-nuevox]')){nuevoAb=false;fabAb=false;frecAb=false;pintar();return}
         if(e.target.closest('[data-svc="frecuentes"]')){frecAb=true;frecs();pintar();return}
-        const fq=e.target.closest('[data-frec]');if(fq){const it=(FREC||[])[+fq.dataset.frec];nuevoAb=false;fabAb=false;frecAb=false;cajon=false;pintar();if(it)svcNuevo('recojo y entrega',it);return}
+        const fq=e.target.closest('[data-frec]');if(fq){const it=(FREC||[])[+fq.dataset.frec];nuevoAb=false;fabAb=false;frecAb=false;cajon=false;pintar();if(it)abrirWebSvc('recojo',it);return}
         if(e.target.closest('[data-frecedit]')){nuevoAb=false;frecAb=false;cajon=false;mq='';abrirSec('clientes frecuentes');return}
-        const sv=e.target.closest('[data-svc]');if(sv&&sv.dataset.svc==='rapido'){nuevoAb=false;fabAb=false;frecAb=false;cajon=false;pintar();abrirRapido();return}if(sv&&sv.dataset.svc==='agendar'){nuevoAb=false;fabAb=false;frecAb=false;cajon=false;pintar();abrirAgenda();return}if(sv&&(sv.dataset.svc==='compra'||sv.dataset.svc==='encomienda')){nuevoAb=false;fabAb=false;frecAb=false;cajon=false;pintar();abrirWebSvc(sv.dataset.svc);return}if(sv&&sv.dataset.svc==='cotizar'){nuevoAb=false;fabAb=false;frecAb=false;cajon=false;pintar();if(window.pdAbrirCotizador)window.pdAbrirCotizador();return}if(sv&&sv.dataset.svc==='alerta'){nuevoAb=false;frecAb=false;cajon=false;mq='';pintar();abrirSec('alertas a motorizados');return}if(sv){if(sv.dataset.svc==='recojo y entrega'&&!frecAb){frecAb=true;frecs();pintar();return}nuevoAb=false;fabAb=false;frecAb=false;cajon=false;pintar();svcNuevo(sv.dataset.svc);return}
+        const sv=e.target.closest('[data-svc]');if(sv&&sv.dataset.svc==='rapido'){nuevoAb=false;fabAb=false;frecAb=false;cajon=false;pintar();abrirRapido();return}if(sv&&sv.dataset.svc==='agendar'){nuevoAb=false;fabAb=false;frecAb=false;cajon=false;pintar();abrirAgenda();return}if(sv&&(sv.dataset.svc==='compra'||sv.dataset.svc==='encomienda')){nuevoAb=false;fabAb=false;frecAb=false;cajon=false;pintar();abrirWebSvc(sv.dataset.svc);return}if(sv&&sv.dataset.svc==='cotizar'){nuevoAb=false;fabAb=false;frecAb=false;cajon=false;pintar();if(window.pdAbrirCotizador)window.pdAbrirCotizador();return}if(sv&&sv.dataset.svc==='alerta'){nuevoAb=false;frecAb=false;cajon=false;mq='';pintar();abrirSec('alertas a motorizados');return}if(sv){if(sv.dataset.svc==='recojo y entrega'){if(!frecAb){frecAb=true;frecs();pintar();return}nuevoAb=false;fabAb=false;frecAb=false;cajon=false;pintar();abrirWebSvc('recojo');return}nuevoAb=false;fabAb=false;frecAb=false;cajon=false;pintar();svcNuevo(sv.dataset.svc);return}
         const b=e.target.closest('[data-n]');if(!b)return;cajon=false;nuevoAb=false;mq='';const k=b.dataset.n;if(k===navG&&!sub&&!paginaVieja()&&tab===k){const l=root&&root.querySelector('.list');if(l)l.scrollTo({top:0,behavior:'smooth'});return}ir(k)})}
     if(navH.style.display==='none')navH.style.display='';
     if(host&&host.style.bottom!==NAVALTO)host.style.bottom=NAVALTO;
