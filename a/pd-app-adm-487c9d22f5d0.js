@@ -47,7 +47,7 @@
   const HUBS={
     'inicio':{t:'Pedidos',ic:'nvPed'},
     'h:moto':{t:'Motorizados',ic:'nvMoto',k:'Motorizados',sec:[
-      ['Motorizados',[['motorizados / gps','Motorizados y GPS','pin'],['perfil del motorizado','Editar perfil','list'],['crear motorizado','Crear motorizado','plus'],['suspender / reactivar cuentas','Suspender o reactivar','shield'],['ver panel del motorizado','Ver su panel','list'],['motorizados en línea','Motorizados en línea','pin'],['alertas a motorizados','Alertas a motorizados','alert']]],
+      ['Motorizados',[['motorizados / gps','Motorizados y GPS','pin'],['perfil del motorizado','Editar perfil','list'],['crear motorizado','Crear motorizado','plus'],['suspender / reactivar cuentas','Suspender o reactivar','shield'],['ver panel del motorizado','Ver su panel','list'],['motorizados en línea','Motorizados en línea','pin'],['alertas a motorizados','Alertas a motorizados','alert'],['postulantes motorizados','Postulantes a motorizado','user']]],
       ['Caja y sueldos',[['t:caja','Caja','cash'],['t:sueldo','Sueldos','wallet']]],
       ['Documentos',[['contratos','Contratos','list']]]]},
     'h:neg':{t:'Negocios',ic:'nvNeg',k:'Negocios',sec:[
@@ -4831,6 +4831,34 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
       if(p[0]==='del'){if(!(await conf('¿Eliminar esta solicitud? No se puede deshacer.')))return;const q=await D().from('solicitudes_afiliacion').delete().eq('id',r.id);if(q.error){mal('No se pudo eliminar.');return}C2['s:'+k].data=R.filter(y=>y!==r);ok('Solicitud eliminada');return}
       if(p[0]==='crear'){const u=solMapa(r);SF['crear negocio']=cnNuevo({nombre:r.nombre_negocio||'',tel:r.rep_celular||'',dir:[r.direccion,r.distrito].filter(Boolean).join(', '),desc:r.productos||'',tiempo:r.tiempo_prep?r.tiempo_prep+' min':'',cat:CATS_NEG.includes(r.categoria)?r.categoria:'',
           maps:u?u.url:'',lat:u?String(u.lat):'',lng:u?String(u.lng):'',correo:String(r.rep_correo||'').trim().toLowerCase()});abrirSec('crear negocio')}}};
+
+  /* --- Postulantes a motorizado (pidemas.pe/trabaja) --- */
+  SEC['postulantes motorizados']={g:'Motorizados',t:'Postulantes a motorizado',rf:1,
+    load:async()=>{const r=await D().from('postulaciones_motorizados').select('*').order('created_at',{ascending:false}).limit(500);if(r.error)throw r.error;return r.data||[]},
+    v(){const k='postulantes motorizados',c=datos(k,this.load),f=SF[k];f.f=f.f||'nueva';f.ab=f.ab||{};if(!c.data)return {body:cargando(c)};const R=c.data;
+      const n={nueva:0,revision:0,aprobada:0,rechazada:0,todas:R.length};R.forEach(r=>{if(n[r.estado]!=null)n[r.estado]++});
+      const SN=v=>v==='si'?'Sí':v==='no'?'No':v==='tramite'?'En trámite':(v||'');
+      const par=(a,b)=>b===null||b===undefined||b===''?'':`<div class="li" style="align-items:flex-start"><span>${E(a)}</span><b style="white-space:normal;text-align:right">${E(b)}</b></div>`;
+      let h=`<div class="chips" style="flex-wrap:wrap">${[['nueva','Nuevas'],['revision','En revisión'],['aprobada','Aprobadas'],['rechazada','Rechazadas'],['todas','Todas']].map(x=>`<button type="button" class="${f.f===x[0]?'on':''}" data-sa="f:${x[0]}">${x[1]} · ${n[x[0]]}</button>`).join('')}</div>`;
+      const V=R.filter(r=>f.f==='todas'||r.estado===f.f);
+      h+=V.length?V.map(r=>{const ab=!!f.ab[r.id],w=telW(r.celular);
+        return `<div class="cd"><div class="row"><span class="ic" style="flex:0 0 44px;width:44px;height:44px;border-radius:12px;background:#FDEBDF;color:#C4410C;display:flex;align-items:center;justify-content:center;font-weight:800">${E((String(r.nombre||'?').trim()[0]||'?').toUpperCase())}</span><div style="flex:1 1 0%;min-width:0"><b style="display:block;font-size:16px">${E(r.nombre||'Postulante')}</b><span style="font-size:13px;color:#6B5E55">${E([r.edad?r.edad+' años':'',r.distrito].filter(Boolean).join(' · '))}</span></div><span class="pl${r.estado==='aprobada'?' g':r.estado==='rechazada'?' r':''}">${E(ESTS[r.estado]||r.estado)}</span></div>
+          ${par('Celular',r.celular)}${par('Moto propia',SN(r.moto_propia))}${par('Licencia',SN(r.licencia))}${par('Recibida',fecha(r.created_at))}
+          <button type="button" class="b" style="height:42px" data-sa="ab:${E(r.id)}">${ab?'Ocultar detalle':'Ver detalle'}</button>
+          ${ab?`${par('DNI',r.dni)}${par('SOAT vigente',SN(r.soat))}${par('Celular con internet',SN(r.smartphone))}${par('Experiencia en delivery',SN(r.experiencia))}${par('Horario',r.disponibilidad)}${par('Días',r.dias)}${par('Comentarios',r.comentarios)}
+            <div class="fld"><label>Notas internas</label><textarea data-in="sf:n_${E(r.id)}" style="width:100%;min-height:80px;border-radius:14px;border:1.5px solid #F1E4DA;padding:12px;font:500 15px PdInter,Inter,sans-serif;box-sizing:border-box">${E(f['n_'+r.id]!=null?f['n_'+r.id]:r.notas_admin||'')}</textarea></div><button type="button" class="b o" style="height:42px" data-sa="nota:${E(r.id)}">Guardar nota</button>`:''}
+          ${w?`<a class="b g" style="display:flex;width:100%;box-sizing:border-box;justify-content:center;gap:8px" href="https://wa.me/${w}?text=${encodeURIComponent(['Hola'+(r.nombre?' '+String(r.nombre).split(' ')[0]:''),'Te escribimos de *Pidemás* por tu *postulación como motorizado*.'].join('\n'))}" target="_blank" rel="noopener">Escribir por WhatsApp</a>`:''}
+          <div class="lbl" style="margin:4px 0 -2px">Estado</div>
+          <div class="btns" style="grid-template-columns:repeat(${[r.estado!=='revision',r.estado!=='rechazada',r.estado!=='aprobada'].filter(Boolean).length||1},minmax(0,1fr))">${r.estado!=='revision'?`<button type="button" class="b" data-sa="est:${E(r.id)}:revision">Revisión</button>`:''}${r.estado!=='rechazada'?`<button type="button" class="b" style="color:#B42318;border-color:#F4C7C3" data-sa="est:${E(r.id)}:rechazada">Rechazar</button>`:''}${r.estado!=='aprobada'?`<button type="button" class="b o" data-sa="est:${E(r.id)}:aprobada">Aprobar</button>`:''}</div>
+          <button type="button" class="b" style="height:40px;color:#B42318;border:0;background:transparent" data-sa="del:${E(r.id)}">Eliminar postulación</button></div>`}).join(''):vacio('No hay postulantes en esta lista.');
+      return {body:h}},
+    async a(x){const k='postulantes motorizados',f=SF[k],R=C2['s:'+k].data,p=x.split(':'),r=R.find(y=>String(y.id)===p[1]);
+      if(p[0]==='f'){f.f=p[1];return}if(!r)return;
+      if(p[0]==='ab'){f.ab[r.id]=!f.ab[r.id];return}
+      const upd=async(cb,msg)=>{const q=await D().from('postulaciones_motorizados').update(cb).eq('id',r.id);if(q.error){mal('No se pudo guardar el cambio.');return}Object.assign(r,cb);ok(msg)};
+      if(p[0]==='est')return upd({estado:p[2]},'Postulación marcada como '+ESTS[p[2]].toLowerCase());
+      if(p[0]==='nota')return upd({notas_admin:String(f['n_'+r.id]??r.notas_admin??'').trim()||null},'Nota guardada');
+      if(p[0]==='del'){if(!(await conf('¿Eliminar esta postulación? No se puede deshacer.')))return;const q=await D().from('postulaciones_motorizados').delete().eq('id',r.id);if(q.error){mal('No se pudo eliminar.');return}C2['s:'+k].data=R.filter(y=>y!==r);ok('Postulación eliminada');return}}};
 
   /* --- Códigos de descuento --- */
   const dcSt=p=>{if(p.activo!==true)return 'Inactivo';const now=Date.now(),i=p.fecha_inicio?Date.parse(p.fecha_inicio):null,f=p.fecha_fin?Date.parse(p.fecha_fin):null;if(i&&now<i)return 'Programado';if(f&&now>f)return 'Vencido';const mx=Number(p.max_usos||0);if(mx>0&&Number(p.usos||0)>=mx)return 'Agotado';return 'Activo'};
