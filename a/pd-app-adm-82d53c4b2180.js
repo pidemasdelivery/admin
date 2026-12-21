@@ -69,7 +69,7 @@
   /* Menú inferior: Pedidos · Motorizados · Negocios · Más */
   const NAVK=['inicio','h:moto','h:neg','h:mas'];
   /* Opciones que ahora viven dentro de Caja y de Sueldos */
-  const SUBK={'t:caja':[['yape por confirmar','Cobros pendientes y Yape','phone'],['ingreso manual de caja','Ingreso manual','plus'],['salida manual de caja','Salida manual','x'],['alerta de caja alta','Alerta de caja alta','alert']],
+  const SUBK={'t:caja':[['por cobrar pidemas','Por cobrar (Pidemás)','wallet'],['yape por confirmar','Cobros pendientes y Yape','phone'],['ingreso manual de caja','Ingreso manual','plus'],['salida manual de caja','Salida manual','x'],['alerta de caja alta','Alerta de caja alta','alert']],
     't:sueldo':[['planilla de sueldos','Planilla de sueldos','list'],['pagos de sueldo','Comprobantes de pago','cash'],['boletas de pago','Boletas de pago','wallet'],['ganancia por motorizado','Ganancia por motorizado','cash']]};
   const subBd=k=>(SUBK[k]||[]).reduce((a,x)=>a+bdOf(x[0]),0);
   const subLinks=(k,g)=>`<section class="hs"><div class="lbl" style="margin:0 0 6px 4px">${E(g)}</div><div class="hl">${(SUBK[k]||[]).map(([it,n,ic])=>{const b=bdOf(it),dd=deudaDe(it);return `<button type="button" class="hi" data-it="${E(it)}" data-gk="Motorizados"><span class="ic">${IC[ic]||IC.list}</span><span class="tx">${E(n)}${dd?`<small style="display:block;font-size:13.5px;font-weight:800;color:#B45309;margin-top:2px">${E(dd)}</small>`:''}</span>${b?`<span class="bd">${b}</span>`:''}${IC.chev}</button>`}).join('')}</div></section>`;
@@ -550,6 +550,13 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
       const hint=bal<=0.004?(bal<0?'No hay efectivo por recibir: el saldo es negativo.':'No hay efectivo por recibir en esta caja.'):!(v>0)?'Si te entrega todo, la caja se cierra y empieza una nueva.':v>bal+0.004?'Es más que lo que debe entregarte ('+M(bal)+'). Revisa el monto.':Math.abs(d)<0.005?'Entrega total: la caja queda en S/ 0.00 y empieza una nueva.':'Entrega parcial: quedan '+M(bal-v)+' pendientes.';
       const DS=porDias(P,sp.current).filter(d=>Math.abs(d.saldo)>0.004||d.recibido);
       if(DS.length>1)hR+=`<div class="cd"><div class="lbl">Por día</div><div>${DS.map(d=>`<div class="rowb" style="cursor:default"><span class="tx"><b>${E(capS(diaTxt(d.k)))}</b><span>${d.n} movimiento${d.n===1?'':'s'}</span></span>${Math.abs(d.saldo)<0.005?`<span class="pl g">Recibido</span>`:d.saldo<0?`<b style="color:#B42318;white-space:nowrap">${M(d.saldo)}</b>`:`<button type="button" class="b o" style="height:40px;padding:0 14px;font-size:14px;white-space:nowrap;width:auto" data-a="cj:dia:${d.k}">Recibir ${M(d.saldo)}</button>`}</div>`).join('')}</div></div>`;
+      {const ds=sp.openedAt?diaK(sp.openedAt):diaK(Date.now()),hs=diaK(Date.now()),ck='cuadre '+m.id+' '+ds;
+        const cq=datos(ck,async()=>{const r=await D().rpc('cuadre_cobros_moto',{p_moto:m.id,p_desde:ds,p_hasta:hs});if(r.error)throw r.error;return Array.isArray(r.data)?r.data:[]});
+        if(cq.data){const Q=cq.data,esp=P.r2(Q.reduce((a,x)=>a+(Number(x.esperado)||0),0)),reg=P.r2(Q.reduce((a,x)=>a+(Number(x.registrado)||0),0)),dif=P.r2(reg-esp),MAL=Q.filter(x=>Math.abs(Number(x.diferencia)||0)>0.004);
+          hR+=`<div class="cd"><div class="row" style="align-items:center"><div style="flex:1 1 0%;min-width:0"><div class="lbl" style="margin:0">Cuadre de cobros</div><span style="font-size:13px;color:#6B5E55">${ds===hs?'Hoy':'Desde '+E(diaTxt(ds).replace(/^(Hoy|Ayer) · /,''))} · pedidos que cobra él en efectivo</span></div>${!Q.length?'':Math.abs(dif)<0.005?'<span class="pl g">Cuadra</span>':`<span class="pl r">${dif<0?'Faltan ':'Sobran '}${M(Math.abs(dif))}</span>`}</div>
+            ${Q.length?`<div class="li"><span>Debía cobrar · ${Q.length} pedido${Q.length===1?'':'s'}</span><b>${M(esp)}</b></div><div class="li"><span>Registró cobrado</span><b>${M(reg)}</b></div>${MAL.length?`<div style="font-size:13.5px;font-weight:800;color:#9B1C1C;margin-top:4px">Revisa ${MAL.length===1?'este pedido':'estos pedidos'}</div>${MAL.map(x=>`<div class="li" style="align-items:flex-start"><span>${E('#'+x.ref)} · ${E(x.cliente||'')}<br><small style="color:#6B5E55">Debía ${M(x.esperado)} · registró ${M(x.registrado)}</small></span><b style="color:#B42318;white-space:nowrap">${Number(x.diferencia)<0?'−':'+'}${M(Math.abs(Number(x.diferencia)))}</b></div>`).join('')}`:''}`:'<div style="font-size:14px;color:#6B5E55">Todavía no entregó pedidos que deba cobrar en efectivo.</div>'}
+            <div style="font-size:12.5px;color:#6B5E55;line-height:1.4">No incluye los pedidos que cobra Pidemás (Yape o al final): esos están en «Por cobrar».</div></div>`}
+        else if(cq.err)hR+=`<div class="cd" style="font-size:14px;color:#6B5E55">No se pudo cargar el cuadre de cobros.</div>`}
       if(bal>0.004)hR+=`<div class="cd"><div class="fld" style="margin:0"><label for="cjR">¿Cuánto te entrega?</label><div class="qa"><input id="cjR" inputmode="decimal" placeholder="0.00" value="${E(CJ.rec)}" data-in="cjrec">${Math.abs(v-bal)>0.004?`<button type="button" data-cjtodo="1">Todo ${M(bal)}</button>`:''}</div></div><div style="font-size:13.5px;color:#6B5E55;line-height:1.45" id="cjHint">${E(hint)}</div>${CJ.verNota||CJ.recNota?fld2('cjRN','Observación','cjrecn',CJ.recNota,'Ej. Entregó por Yape'):'<button type="button" data-cjnota="1" style="align-self:flex-start;border:0;background:none;padding:2px 0;color:#9A330A;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit">Agregar observación</button>'}</div>`;
       else hR+=`<div class="cd" style="align-items:center;text-align:center;color:#6B5E55;font-size:14.5px">${bal<0?'El saldo es negativo: no hay efectivo por recibir.':'No hay efectivo por recibir. Cuando cobre, aparecerá aquí.'}</div>`;
       const puede=bal>0.004&&v>0&&v<=bal+0.004;const dif=bal>0.004&&v>0&&Math.abs(d)>=0.005;
@@ -4835,6 +4842,51 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
       if(p[0]==='del'){if(!(await conf('¿Eliminar esta solicitud? No se puede deshacer.')))return;const q=await D().from('solicitudes_afiliacion').delete().eq('id',r.id);if(q.error){mal('No se pudo eliminar.');return}C2['s:'+k].data=R.filter(y=>y!==r);ok('Solicitud eliminada');return}
       if(p[0]==='crear'){const u=solMapa(r);SF['crear negocio']=cnNuevo({nombre:r.nombre_negocio||'',tel:r.rep_celular||'',dir:[r.direccion,r.distrito].filter(Boolean).join(', '),desc:r.productos||'',tiempo:r.tiempo_prep?r.tiempo_prep+' min':'',cat:CATS_NEG.includes(r.categoria)?r.categoria:'',
           maps:u?u.url:'',lat:u?String(u.lat):'',lng:u?String(u.lng):'',correo:String(r.rep_correo||'').trim().toLowerCase()});abrirSec('crear negocio')}}};
+
+
+  /* --- Por cobrar (Pidemás): pedidos que el motorizado no cobra (Yape o al final) --- */
+  const pcMonto=p=>r2((Number(p.total)||0)+(/recojo/i.test(p.tipo_servicio||'')?Number(p.compras_total)||0:0)+(/encomienda/i.test(p.tipo_servicio||'')&&!p.pago_agencia_cobrado_en&&p.tipo_pago_encomienda==='pago_en_agencia'?Number(p.monto_pagado_agencia)||0:0));
+  const pcSvc=p=>{const t=String(p.tipo_servicio||'').toLowerCase();return t.includes('compra')?'Compra':t.includes('encomienda')?'Encomienda':t.includes('recojo')?'Recojo y entrega':'Pedido de tienda'};
+  const pcNom=p=>String(p.nombre_cliente||p.nombre_remitente||'Cliente').trim();
+  const pcTel=p=>dig(p.telefono_cliente||p.telefono_remitente||'').replace(/^51(?=9\d{8}$)/,'');
+  const pcKey=p=>p.negocio_id?'n:'+p.negocio_id:p.cliente_id?'c:'+p.cliente_id:pcTel(p)?'t:'+pcTel(p):'x:'+pcNom(p).toLowerCase();
+  const pcMet={yape:'Yape',efectivo:'Efectivo',transferencia:'Transferencia',otro:'Otro',anterior:'Antes del cambio'};
+  SEC['por cobrar pidemas']={g:'Control de caja y sueldos',t:'Por cobrar (Pidemás)',rf:1,
+    load:async()=>{const C='id,tipo_servicio,estado,nombre_cliente,nombre_remitente,telefono_cliente,telefono_remitente,negocio_id,cliente_id,total,subtotal,costo_delivery,compras_total,metodo_pago,pago_servicio_momento,tipo_pago_encomienda,monto_pagado_agencia,pago_agencia_cobrado_en,creado_en,entregado_en,pidemas_cobrado_en,pidemas_cobro_metodo,pidemas_cobro_ref';
+      const [a,b]=await Promise.all([D().from('pedidos').select(C).eq('cobra','pidemas').is('pidemas_cobrado_en',null).not('estado','in','(cancelado,rechazado)').order('creado_en',{ascending:false}).limit(500),
+        D().from('pedidos').select(C).eq('cobra','pidemas').gte('pidemas_cobrado_en',new Date(Date.now()-14*864e5).toISOString()).order('pidemas_cobrado_en',{ascending:false}).limit(300)]);
+      if(a.error)throw a.error;return {P:a.data||[],H:(b.data||[]).filter(p=>p.pidemas_cobro_metodo!=='anterior')}},
+    v(){const k='por cobrar pidemas',c=datos(k,this.load),f=SF[k]=SF[k]||{};f.f=f.f||'pend';f.ab=f.ab||{};f.met=f.met||{};if(!c.data)return {body:cargando(c)};const {P,H}=c.data;
+      const G=new Map();P.forEach(p=>{const q=pcKey(p);if(!G.has(q))G.set(q,{k:q,nom:pcNom(p),tel:pcTel(p),L:[]});G.get(q).L.push(p)});
+      const GS=[...G.values()].map(g=>Object.assign(g,{tot:r2(g.L.reduce((a,p)=>a+pcMonto(p),0)),ent:g.L.filter(p=>est(p)==='entregado').length})).sort((a,b)=>b.tot-a.tot);
+      const tot=r2(GS.reduce((a,g)=>a+g.tot,0));
+      let h=`<div class="amt"><div class="k">Por cobrar</div><div class="n">${M(tot)}</div><div class="pill">${P.length} pedido${P.length===1?'':'s'} · ${GS.length} cliente${GS.length===1?'':'s'}</div></div>`;
+      h+=`<div class="chips"><button type="button" class="${f.f==='pend'?'on':''}" data-sa="f:pend">Pendientes · ${P.length}</button><button type="button" class="${f.f==='hist'?'on':''}" data-sa="f:hist">Cobrados (14 días) · ${H.length}</button></div>`;
+      h+=`<div style="font-size:13.5px;color:#6B5E55;line-height:1.45;margin:-2px 2px 2px">Aquí están los pedidos que el motorizado no cobra: el cliente le paga a Pidemás por Yape o al final.</div>`;
+      if(f.f==='hist'){h+=H.length?`<div class="cd">${H.map(p=>`<div class="rowb" style="cursor:default"><span class="tx"><b>${E(pcNom(p))} · ${E(ref(p.id))}</b><span>${E(pcSvc(p))} · ${E(pcMet[p.pidemas_cobro_metodo]||p.pidemas_cobro_metodo||'')}${p.pidemas_cobro_ref?' · '+E(p.pidemas_cobro_ref):''} · ${E(fecha(p.pidemas_cobrado_en))}</span></span><b style="white-space:nowrap">${M(pcMonto(p))}</b><button type="button" class="b" style="height:36px;width:auto;padding:0 10px;font-size:13px" data-sa="undo:${E(p.id)}">Deshacer</button></div>`).join('')}</div>`:vacio('Todavía no hay cobros registrados aquí.');return {body:h}}
+      if(!GS.length)return {body:h+vacio('No hay nada por cobrar. Todo al día.')};
+      h+=GS.map(g=>{const ab=!!f.ab[g.k],w=telW(g.tel),met=f.met[g.k]||'yape';
+        const msg=['*Pidemás · Pagos pendientes*','Hola'+(g.nom?' '+g.nom.split(' ')[0]:'')+', te escribimos de *pidemas.pe*.','Tienes '+g.L.length+' servicio'+(g.L.length===1?'':'s')+' por pagar:',...g.L.map(p=>'• '+pcSvc(p)+' '+ref(p.id)+' · '+fch(p.entregado_en||p.creado_en)+' · '+M(pcMonto(p))),'','*Total: '+M(g.tot)+'*','Puedes pagar por Yape a Pidemás y enviarnos la captura por aquí. Gracias.'].join('\n');
+        return `<div class="cd"><button type="button" class="rowb" data-sa="ab:${E(g.k)}" style="border:0;background:none;padding:0;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer"><span class="tx"><b>${E(g.nom)}</b><span>${g.L.length} pedido${g.L.length===1?'':'s'}${g.ent<g.L.length?' · '+(g.L.length-g.ent)+' en curso':''}${g.tel?' · '+E(g.tel):''}</span></span><b style="font-size:17px;white-space:nowrap">${M(g.tot)}</b></button>
+          ${ab?`<div>${g.L.map(p=>`<div class="rowb" style="cursor:default"><span class="tx"><b>${E(pcSvc(p))} · ${E(ref(p.id))}</b><span>${E(fch(p.entregado_en||p.creado_en))} · ${est(p)==='entregado'?'Entregado':'En curso'} · ${String(p.pago_servicio_momento||'')==='al_final'?'Al final':'Yape'}</span></span><b style="white-space:nowrap">${M(pcMonto(p))}</b><button type="button" class="b" style="height:36px;width:auto;padding:0 10px;font-size:13px" data-sa="uno:${E(g.k)}:${E(p.id)}">Cobrado</button></div>`).join('')}</div>
+            <div class="lbl" style="margin:6px 0 -2px">¿Cómo te pagó?</div><div class="chips" style="flex-wrap:wrap">${['yape','efectivo','transferencia'].map(m=>`<button type="button" class="${met===m?'on':''}" data-sa="met:${E(g.k)}:${m}">${pcMet[m]}</button>`).join('')}</div>
+            <div class="fld" style="margin:0"><label for="pcOp${E(g.k)}">N.º de operación o nota <small>(opcional)</small></label><input id="pcOp${E(g.k)}" data-in="sf:op_${E(g.k)}" value="${E(f['op_'+g.k]||'')}" placeholder="Ej. 12345678" maxlength="60"></div>
+            <button type="button" class="b o" style="height:48px" data-sa="todo:${E(g.k)}">Marcar todo cobrado · ${M(g.tot)}</button>`:''}
+          ${w?`<a class="b g" style="display:flex;width:100%;box-sizing:border-box;justify-content:center;gap:8px;height:44px;align-items:center" href="https://wa.me/${w}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Recordar por WhatsApp</a>`:''}
+          ${ab?'':`<button type="button" class="b" style="height:42px" data-sa="ab:${E(g.k)}">Ver pedidos y marcar cobrado</button>`}</div>`}).join('');
+      return {body:h}},
+    async a(x){const k='por cobrar pidemas',f=SF[k],c=C2['s:'+k],p=x.split(':');if(!c||!c.data)return;
+      if(p[0]==='f'){f.f=p[1];return}
+      const gk=p[1]+':'+p[2];
+      if(p[0]==='ab'){f.ab[gk]=!f.ab[gk];return}
+      if(p[0]==='met'){f.met[gk]=p[3];return}
+      if(p[0]==='undo'){const id=p.slice(1).join(':');if(!(await conf('¿Deshacer este cobro? El pedido vuelve a «Por cobrar».')))return;const q=await D().rpc('pidemas_cobro_deshacer',{p_id:id});if(q.error){mal('No se pudo deshacer: '+q.error.message);return}ok('Cobro deshecho');recargar(k);return}
+      const L=c.data.P.filter(y=>pcKey(y)===gk);if(!L.length)return;
+      const ids=p[0]==='uno'?[p.slice(3).join(':')]:L.map(y=>y.id);const sel=L.filter(y=>ids.includes(y.id));const tot=r2(sel.reduce((a,y)=>a+pcMonto(y),0));const met=f.met[gk]||'yape';
+      if(!(await conf('¿Marcar como cobrado '+M(tot)+' de '+pcNom(sel[0])+' ('+sel.length+' pedido'+(sel.length===1?'':'s')+') por '+pcMet[met]+'?')))return;
+      const q=await D().rpc('pidemas_cobrar',{p_ids:ids,p_metodo:met,p_ref:String(f['op_'+gk]||'').trim()||null});
+      if(q.error){mal('No se pudo registrar: '+q.error.message);return}
+      f['op_'+gk]='';ok('Cobro registrado · '+M(tot));recargar(k)}};
 
   /* --- Postulantes a motorizado (pidemas.pe/trabaja) --- */
   SEC['postulantes motorizados']={g:'Motorizados',t:'Postulantes a motorizado',rf:1,
