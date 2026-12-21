@@ -2138,8 +2138,10 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
   }
 
   const n2=v=>{const x=Number(String(v??'').replace(',','.'));return Number.isFinite(x)?x:0};
-  async function pedidoEditar(id){
+  async function pedidoEditar(id,completo){
     const o=L().find(x=>String(x.id)===String(id));if(!o)return;
+    {/* compra, recojo y encomienda se editan con el mismo formulario de crear */const t=String(o.tipo_servicio||'').toLowerCase(),wt=t==='compra'?'compra':/recojo/.test(t)?'recojo':/encomienda/.test(t)?'encomienda':'';
+     if(wt&&!completo&&!o.negocio_id){abrirWebSvc(wt,null,o.id);return}}
     try{if(window.PdPasos&&PdPasos.isOpen())PdPasos.close()}catch(_){}
     try{if(paginaVieja())cerrarVieja()}catch(_){}
     const sv=svc(o);
@@ -3782,14 +3784,14 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
   }
   window.pdAbrirCotizador=abrirCotizador;
   /* Compra y encomienda con el mismo formulario de la web (pidemas.pe/compra y /encomienda) en modo admin */
-  function abrirWebSvc(tipo,pre){
+  function abrirWebSvc(tipo,pre,editId){
     window.pdWebPre=pre||null;
     const old=document.querySelector('pd-websvc');if(old)return;
     const host=document.createElement('pd-websvc');
     host.style.cssText='all:initial;position:fixed;inset:0;z-index:2147483646;display:block;background:#FFF9F5';
     const r=host.attachShadow({mode:'open'});const tit=tipo==='compra'?'Compra':tipo==='recojo'?'Recojo y entrega':'Encomienda';
-    r.innerHTML='<style>:host{all:initial}*{box-sizing:border-box}.v{position:absolute;inset:0;display:flex;flex-direction:column;background:#FFF9F5}.h{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;background:#FFFFFF;border-bottom:1px solid #F1E4DA}.x{flex:none;width:44px;height:44px;border-radius:14px;border:1px solid #F1E4DA;background:#fff;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}.x svg{width:22px;height:22px}.t{display:flex;flex-direction:column;font-family:Inter,system-ui,sans-serif}.t small{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B5E55}.t b{font-size:20px;font-weight:800;color:#1F1A17}.c{flex:1 1 auto;position:relative;min-height:0}iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#FFF9F5}</style><div class="v"><div class="h"><button class="x" type="button" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="#1F1A17" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><div class="t"><small>Nuevo servicio</small><b>'+tit+'</b></div></div><div class="c"><iframe title="'+tit+'" allow="geolocation; clipboard-read; clipboard-write; web-share"></iframe></div></div>';
-    r.querySelector('iframe').src=location.origin+'/'+tipo+'/?pd=admin&v='+Date.now();
+    r.innerHTML='<style>:host{all:initial}*{box-sizing:border-box}.v{position:absolute;inset:0;display:flex;flex-direction:column;background:#FFF9F5}.h{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;background:#FFFFFF;border-bottom:1px solid #F1E4DA}.x{flex:none;width:44px;height:44px;border-radius:14px;border:1px solid #F1E4DA;background:#fff;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}.x svg{width:22px;height:22px}.t{display:flex;flex-direction:column;font-family:Inter,system-ui,sans-serif}.t small{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B5E55}.t b{font-size:20px;font-weight:800;color:#1F1A17}.c{flex:1 1 auto;position:relative;min-height:0}iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#FFF9F5}</style><div class="v"><div class="h"><button class="x" type="button" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="#1F1A17" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><div class="t"><small>'+(editId?'Editar pedido':'Nuevo servicio')+'</small><b>'+tit+'</b></div></div><div class="c"><iframe title="'+tit+'" allow="geolocation; clipboard-read; clipboard-write; web-share"></iframe></div></div>';
+    r.querySelector('iframe').src=location.origin+'/'+tipo+'/?pd=admin'+(editId?'&editar='+encodeURIComponent(editId):'')+'&v='+Date.now();
     const onPop=()=>{if(host.isConnected)cerrar0()};
     function cerrar0(){removeEventListener('popstate',onPop);host.remove();setTimeout(()=>{window.__pdPopPropio=false},0)}
     const cerrar=()=>{if(history.state&&history.state.pdWebSvc)history.back();else cerrar0()};
@@ -3802,6 +3804,8 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
   window.pdSvcCompleto=t=>{const h=document.querySelector('pd-websvc');if(h&&h.__cerrar)h.__cerrar();setTimeout(()=>svcNuevo(t==='compra'?'compra':t==='recojo'?'recojo y entrega':'encomienda'),120)};
   /* el cotizador (iframe del mismo sitio) usa la sesión del admin para buscar clientes registrados */
   window.pdAdmDb=()=>D();
+  window.pdEditarCompleto=id=>{const h=document.querySelector('pd-websvc');if(h&&h.__cerrar)h.__cerrar();setTimeout(()=>pedidoEditar(id,true),150)};
+  window.pdWebSvcCerrar=()=>{const h=document.querySelector('pd-websvc');if(h&&h.__cerrar)h.__cerrar()};
   /* ===== Delivery que hice yo: registro rápido (precio con un toque o por voz) para que sume al día ===== */
   const esRapido=o=>!!o&&/registro rápido/i.test(String(o.observaciones||''))&&!o.negocio_id;
   function abrirRapido(ed){
