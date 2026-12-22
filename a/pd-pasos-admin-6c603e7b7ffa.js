@@ -530,7 +530,11 @@
     const PY=window.PdYapeP;
     const qY=t==='enc'&&delPag?{dest:'agencia',titulo:'Prueba del Yape del envío'}:null;
     /* mensaje automático de WhatsApp con lo que el cliente tiene pendiente de pagar a Pidemás */
-    const cobroWa=()=>{const cliT=o.telefono_cliente||o.telefono_remitente,cliN=o.nombre_cliente||o.nombre_remitente||'',tel=String(cliT||'').replace(/\D/g,'');
+    const pagRec=String(o.quien_paga||'').toLowerCase()==='recibe'&&!!(o.nombre_receptor||o.telefono_receptor);
+    const pagTel=()=>String((pagRec?o.telefono_receptor:'')||o.telefono_cliente||o.telefono_remitente||o.telefono_receptor||'').replace(/\D/g,'').replace(/^51(?=9\d{8}$)/,'');
+    const pagNom=()=>String((pagRec?o.nombre_receptor:'')||o.nombre_cliente||o.nombre_remitente||'').trim();
+    const yapeLn=y=>'Yape: *'+String(y.numero||'').replace(/\D/g,'').replace(/^(\d{3})(\d{3})(\d{3})$/,'$1 $2 $3')+'*'+(y.titular?' · '+y.titular:'');
+    const cobroWa=()=>{const cliN=pagNom(),tel=pagTel();
       if(!tel)return U.note('El cliente no tiene teléfono registrado para enviarle el cobro.');
       const L=[];if(!agCob)procAg.filter(x=>x&&x.pago_en&&Number(x.pago_monto)>0).forEach(x=>{const ps=pks.filter(p=>agK(p.agencia)===agK(x.agencia)),pp=x.pago_paquetes||{};
           if(ps.length>1&&ps.every(p=>pp[p.numero]!=null))ps.forEach(p=>L.push('• Envío en '+x.agencia+' (paquete '+p.numero+' → '+(p.destino||'—')+'): '+M(pp[p.numero])));
@@ -538,14 +542,13 @@
       if(!agCob&&!L.length&&agTot>0)L.push('• Envío pagado en agencia: '+M(agTot));
       if(!delPag)L.push('• Delivery Pidemás: '+M(o.total));
       const y=yapeCfgP();
-      const txt=['Hola'+(cliN?' '+String(cliN).split(' ')[0]:'')+', te escribimos de *Pidemás* por tu encomienda '+U.ref(id)+'.','','Tienes pendiente de pago:',...L,'*Total a pagar: '+M(pendTot)+'*','',
-        'Puedes pagar por Yape a Pidemás:','📱 '+y.numero+(y.titular?' · '+y.titular:''),...(y.url?['QR: '+y.url]:[]),'','Cuando pagues, envíanos la captura del Yape por aquí. ¡Gracias!'].join('\n');
+      const txt=['*pidemas.pe*','Hola'+(cliN?' '+cliN.split(' ')[0]:'')+', tienes un pago pendiente de *'+M(pendTot)+'* (encomienda '+U.ref(id)+'):',...L,yapeLn(y),'Envíanos la captura por aquí. ¡Gracias!'].join('\n');
       return `<a class="b g" style="display:flex;width:100%;box-sizing:border-box;justify-content:center" href="https://wa.me/${tel.length===9?'51'+tel:tel}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Enviar cobro al cliente por WhatsApp</a>`};
     /* recojo o compra que paga al final: mensaje de cobro por WhatsApp */
-    const cobroSvcWa=()=>{const tel=String(o.telefono_cliente||o.telefono_remitente||'').replace(/\D/g,''),cliN=o.nombre_cliente||o.nombre_remitente||'';
+    const cobroSvcWa=()=>{const tel=pagTel(),cliN=pagNom();
       if(!tel)return U.note('El cliente no tiene teléfono registrado para enviarle el cobro.');const y=yapeCfgP();
-      const L=t==='compra'?['• Compra: '+M(sub0),'• Servicio Pidemás: '+M(serv0)]:(cmp0>0?['• Compras: '+M(cmp0)]:[]).concat(['• Servicio de recojo y entrega: '+M(Number(o.total)||0)]);
-      const txt=['Hola'+(cliN?' '+String(cliN).split(' ')[0]:'')+', te escribimos de *Pidemás* por tu '+(t==='compra'?'compra':'servicio de recojo y entrega')+' '+U.ref(id)+'.','','Tienes pendiente de pago:',...L,'*Total a pagar: '+M(tot0)+'*','','Puedes pagar por Yape a Pidemás:','📱 '+y.numero+(y.titular?' · '+y.titular:''),...(y.url?['QR: '+y.url]:[]),'','Cuando pagues, envíanos la captura del Yape por aquí. ¡Gracias!'].join('\n');
+      const L=t==='compra'?['• Compra '+M(sub0)+' + servicio '+M(serv0)]:(cmp0>0?['• Compras '+M(cmp0)+' + servicio '+M(Number(o.total)||0)]:[]);
+      const txt=['*pidemas.pe*','Hola'+(cliN?' '+cliN.split(' ')[0]:'')+', tienes un pago pendiente de *'+M(tot0)+'* ('+(t==='compra'?'compra':'recojo y entrega')+' '+U.ref(id)+'):',...L,yapeLn(y),'Envíanos la captura por aquí. ¡Gracias!'].join('\n');
       return `<a class="b g" style="display:flex;width:100%;box-sizing:border-box;justify-content:center" href="https://wa.me/${tel.length===9?'51'+tel:tel}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Enviar cobro al cliente por WhatsApp</a>`};
     const yapeAdm=()=>{if(!PY)return '';let h=PY.yaTiene(o)?PY.html(o):'';
       if(t==='enc'&&o.pago_agencia_prueba)h+=PY.html(o,{dest:'agencia',titulo:'Prueba del Yape del envío'});
