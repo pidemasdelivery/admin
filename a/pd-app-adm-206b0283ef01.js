@@ -55,7 +55,7 @@
       ['Cobros y pagos',[['por cobrar a negocios','Por cobrar a negocios','cash'],['por pagar a negocios','Por pagar a negocios','wallet']]]]},
     'h:mas':{t:'Más',ic:'nvMas',k:'Más',sec:[
       ['Pedidos',[['pedido desde whatsapp','Pedido desde WhatsApp (IA)','send'],['asignación automática','Asignación automática','swap'],['calificaciones','Calificaciones','star']]],
-      ['Servicios',[['recojo y entrega','Recojo y entrega','swap'],['empresas','Entregas empresariales','box'],['clientes frecuentes','Clientes frecuentes','star'],['compra','Compra','cash'],['encomienda','Encomienda','box'],['cotizar delivery','Cotizar delivery','tag'],['tarifas','Tarifas','tag'],['tarifario','Historial del tarifario','tag'],['agencias','Agencias','pin'],['lugares de compra','Lugares de compra','store']]],
+      ['Servicios',[['recojo y entrega','Recojo y entrega','swap'],['empresas','Entregas empresariales','box'],['clientes frecuentes','Clientes frecuentes','star'],['compra','Compra','cash'],['encomienda','Encomienda','box'],['cotizar delivery','Cotizar delivery','tag'],['cotizaciones','Cotizaciones','list'],['tarifas','Tarifas','tag'],['tarifario','Historial del tarifario','tag'],['agencias','Agencias','pin'],['lugares de compra','Lugares de compra','store']]],
       ['Clientes',[['t:clientes','Clientes','group'],['en línea','En línea y hoy','group'],['registros','Registros de cuentas','user'],['libro de reclamaciones','Libro de reclamaciones','list'],['lista negra','Lista negra','x']]],
       ['Contabilidad',[['crear contadora','Crear contadora','plus'],['contabilidad','Contabilidad y contadora','list'],['facturas','Facturas para la contadora','list']]],
       ['Configuración',[['horario','Horario de Pidemás','clock'],['whatsapp con ia','WhatsApp con IA','send'],['qr yape','QR Yape','phone'],['pasarela culqi','Pasarela Culqi (Yape en línea)','cash'],['códigos de descuento','Códigos de descuento','tag']]],
@@ -4142,6 +4142,28 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
         ok('Liquidación registrada');f.lq=null;f.lqref='';recargar(k);return}
       if(op==='lqx'){if(!await conf('Deshacer la última liquidación\nSus entregas vuelven a quedar por liquidar.'))return;
         const r=await D().rpc('empresa_liq_deshacer',{p_liq:v});if(r.error){mal('No se pudo deshacer: '+r.error.message);return}recargar(k);return}
+    }};
+  /* ===== Cotizaciones hechas (admin y web): de una cotización se crea el pedido con las ubicaciones ya puestas ===== */
+  SEC['cotizaciones']={g:'Servicios',t:'Cotizaciones',rf:1,
+    load:async()=>{const r=await D().from('cotizaciones_delivery').select('id,creado_en,origen,estado,recojo_lat,recojo_lng,recojo_txt,entrega_lat,entrega_lng,entrega_txt,km,tarifa,pedido_id').not('entrega_lat','is',null).gte('creado_en',new Date(Date.now()-30*864e5).toISOString()).order('creado_en',{ascending:false}).limit(150);if(r.error)throw r.error;return r.data||[]},
+    v(){const k='cotizaciones',c=datos(k,this.load),f=SF[k];f.f=f.f||'mias';
+      const mia=x=>String(x.origen||'')==='admin';
+      let h='';if(!c.data)return {body:h+cargando(c)};
+      const L=c.data,nM=L.filter(mia).length,nW=L.length-nM;
+      h+=`<div class="chips"><button type="button" class="${f.f==='mias'?'on':''}" data-sa="f:mias">Mías · ${nM}</button><button type="button" class="${f.f==='web'?'on':''}" data-sa="f:web">De la web · ${nW}</button></div>`;
+      const LL=L.filter(x=>f.f==='mias'?mia(x):!mia(x));
+      const org=x=>{const o=String(x.origen||'');return o==='admin'?'':o.startsWith('negocio:')?'Negocio '+o.slice(8):o==='enlace'?'Enlace compartido':'pidemas.pe'};
+      const cor=t=>E(String(t||'Punto marcado en el mapa').split(',').slice(0,2).join(','));
+      h+=LL.length?LL.map(x=>`<div class="cd" style="gap:8px"><div class="row" style="justify-content:space-between;align-items:flex-start"><span style="font-size:13px;color:#6B5E55">${E(fch(x.creado_en))}${org(x)?' · '+E(org(x)):''}${x.km!=null?' · '+Number(x.km).toFixed(1)+' km':''}</span><b style="font-size:18px">${x.tarifa!=null?M(Number(x.tarifa)):''}</b></div>
+        <div style="display:flex;flex-direction:column;gap:4px;font-size:14.5px;line-height:1.35"><div><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#C4410C;margin-right:8px"></span>${cor(x.recojo_txt)}</div><div><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#1F1A17;margin-right:8px"></span>${cor(x.entrega_txt)}</div></div>
+        ${x.pedido_id?`<button type="button" class="b" style="height:44px;color:#15803D;border-color:#BFE3CB" data-sa="ver:${E(x.pedido_id)}">Pedido creado · ${E(ref(x.pedido_id))}</button>`:`<button type="button" class="b o" style="height:48px" data-sa="crear:${E(x.id)}">Crear pedido con esta ruta</button>`}</div>`).join('')
+        :vacio(f.f==='mias'?'Aún no hay cotizaciones tuyas. Las que hagas en «Cotizar delivery» aparecerán aquí.':'No hay cotizaciones de la web en los últimos 30 días.');
+      return {body:h}},
+    async a(arg){const k='cotizaciones',f=SF[k],c=datos(k,this.load);const i=arg.indexOf(':'),op=arg.slice(0,i),v=arg.slice(i+1);
+      if(op==='f'){f.f=v;return}
+      if(op==='ver'){try{abrirPedido(v)}catch(_){}return}
+      if(op==='crear'){const x=(c.data||[]).find(y=>String(y.id)===v);if(!x)return;
+        abrirWebSvc('recojo',{cot:{id:x.id,rlat:x.recojo_lat,rlng:x.recojo_lng,rtxt:x.recojo_txt,elat:x.entrega_lat,elng:x.entrega_lng,etxt:x.entrega_txt,tarifa:x.tarifa}});return}
     }};
   SEC['cotizar delivery']={g:'Servicios',t:'Cotizar delivery',
     v(){
