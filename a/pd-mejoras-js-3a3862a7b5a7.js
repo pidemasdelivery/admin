@@ -33,7 +33,7 @@
   async function autoTick(){
     await leerAuto();if(!auto.on||typeof assignOrder!=='function'||!window.pdPedCtl||!pdPedCtl.sugerencias)return;
     const now=Date.now();
-    const cand=L().filter(o=>!o.motorizado_id&&['pendiente','confirmado'].includes(est(o))&&(!o.negocio_id||o.negocio_aceptado_en));
+    const cand=L().filter(o=>!o.motorizado_id&&['pendiente','confirmado'].includes(est(o))&&(!o.negocio_id||o.negocio_aceptado_en)&&!(o.programado_para&&T(o.programado_para)-now>60*60000));/* reservas: recién 1 hora antes */
     if(!cand.length)return;
     const sug=await pdPedCtl.sugerencias();
     for(const o of cand){const desde=T(o.negocio_aceptado_en)||T(o.creado_en);if(now-desde<auto.min*60000)continue;
