@@ -4051,22 +4051,31 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
   const EMP_MET=[['yape','Yape'],['transferencia','Transferencia'],['efectivo','Efectivo']];
   const empUrl=t=>'https://pidemas.pe/empresa/?k='+encodeURIComponent(t);
   SEC['empresas']={g:'Servicios',t:'Entregas empresariales',rf:1,
-    load:async()=>{const [a,z,l]=await Promise.all([D().from('empresas').select('*').order('nombre'),D().from('ajustes_pidemas').select('valor').eq('clave','zonas_empresa').maybeSingle(),D().from('empresa_liquidaciones').select('*').order('creado_en',{ascending:false}).limit(60)]);
+    load:async()=>{const [a,z,l,so]=await Promise.all([D().from('empresas').select('*').order('nombre'),D().from('ajustes_pidemas').select('valor').eq('clave','zonas_empresa').maybeSingle(),D().from('empresa_liquidaciones').select('*').order('creado_en',{ascending:false}).limit(60),D().from('empresa_solicitudes').select('*').eq('estado','nueva').order('creado_en',{ascending:false}).limit(100)]);
       if(a.error)throw a.error;const A=a.data||[];
       const R=await Promise.all(A.map(e=>D().rpc('empresa_resumen',{p_empresa:e.id,p_hasta:null}).then(x=>x.data||{},()=>({}))));
-      return {A,R,Z:(z.data&&z.data.valor)||[],Lq:l.data||[]}},
+      return {A,R,Z:(z.data&&z.data.valor)||[],Lq:l.data||[],So:(so&&so.data)||[]}},
     v(){const k='empresas',c=datos(k,this.load),f=SF[k];f.p=f.p||'lista';
       const nuevo=()=>({id:null,nombre:'',ruc:'',contacto:'',celular:'',precio_otro:'',precios:{centro:'5',piura:'6',castilla:'6',veintiseis:'6',catacaos:'10',agencia:'6'}});
-      let h=`<div class="seg" style="grid-template-columns:1fr 1fr">${[['lista','Empresas'],['form',f.ed&&f.ed.id?'Editar empresa':'Nueva empresa']].map(x=>`<button type="button" class="${f.p===x[0]?'on':''}" data-sa="p:${x[0]}">${x[1]}</button>`).join('')}</div>`;
-      if(!c.data)return {body:h+cargando(c)};const {A,R,Z,Lq}=c.data;
+      const nSo=c.data&&c.data.So?c.data.So.length:0;
+      let h=`<div class="seg" style="grid-template-columns:1fr 1fr 1fr">${[['lista','Empresas'],['sol','Solicitudes'+(nSo?' ('+nSo+')':'')],['form',f.ed&&f.ed.id?'Editar':'Nueva']].map(x=>`<button type="button" class="${f.p===x[0]?'on':''}" data-sa="p:${x[0]}">${x[1]}</button>`).join('')}</div>`;
+      if(!c.data)return {body:h+cargando(c)};const {A,R,Z,Lq}=c.data,So=c.data.So||[];
+      if(f.p==='sol'){
+        h+=`<div class="cd"><b style="font-size:16px">Formulario de registro</b><span style="font-size:14px;color:#6B5E55;line-height:1.45">Envíalo a la empresa: llena sus datos de factura y de entregas, y aquí te llega la solicitud.</span><div class="row"><button type="button" class="b" style="flex:1;height:46px;background:#15803D;border-color:#15803D;color:#FFFFFF" data-sa="regwa">Enviar por WhatsApp</button><button type="button" class="b" style="flex:1;height:46px" data-sa="regcp">Copiar enlace</button></div></div>`;
+        const fl=(k2,v)=>v?`<div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px"><span style="font-size:13.5px;color:#6B5E55;flex:none">${k2}</span><b style="font-size:14px;text-align:right;overflow-wrap:anywhere">${E(v)}</b></div>`:'';
+        h+=So.length?So.map(x=>`<div class="cd" style="gap:6px"><div class="row" style="justify-content:space-between;align-items:flex-start"><span style="min-width:0"><b style="font-size:17px;overflow-wrap:anywhere">${E(x.nombre_comercial||x.razon_social)}</b><br><span style="font-size:13px;color:#6B5E55">${E(fch(x.creado_en))}</span></span></div>
+          ${fl('RUC',x.ruc)}${fl('Razón social',x.razon_social)}${fl('Dirección fiscal',x.direccion_fiscal)}${fl('Correo',x.correo)}${fl('Contacto',[x.contacto,x.celular].filter(Boolean).join(' · '))}${fl('Entregas',x.volumen)}${fl('Destinos',(x.destinos||[]).join(', '))}${fl('Contra entrega',x.contraentrega==null?'':x.contraentrega?'Sí':'No')}${fl('Vende',x.rubro)}${fl('Recojo',[x.dir_recojo,x.horario].filter(Boolean).join(' · '))}${fl('Liquidación',[x.liquidacion,x.frecuencia].filter(Boolean).join(' · '))}${fl('Comentarios',x.comentarios)}
+          <div class="row" style="margin-top:6px"><button type="button" class="b" style="flex:1;height:46px" data-sa="sd:${E(x.id)}">Descartar</button><button type="button" class="b o" style="flex:1.6;height:46px" data-sa="sc:${E(x.id)}">Crear empresa</button></div></div>`).join('')
+          :vacio('No hay solicitudes nuevas.');
+        return {body:h}}
       if(f.p==='form'){if(!f.ed)f.ed=nuevo();const e=f.ed;
         const inp=(lab,kk,ph,mode)=>`<div class="fld"><label>${lab}</label><input data-in="em:${kk}" value="${E(e[kk]||'')}" placeholder="${ph||''}"${mode?` inputmode="${mode}"`:''} autocomplete="off"></div>`;
-        h+=`<div class="cd">${inp('Nombre de la empresa','nombre','Ej. Boutique Lúa')}${inp('RUC (opcional)','ruc','Para emitir factura','numeric')}${inp('Persona de contacto','contacto','Quien envía las entregas')}${inp('Celular de contacto','celular','9 dígitos','tel')}</div>`;
+        h+=`<div class="cd">${inp('Nombre de la empresa','nombre','Ej. Boutique Lúa')}${inp('Persona de contacto','contacto','Quien envía las entregas')}${inp('Celular de contacto','celular','9 dígitos','tel')}</div><div class="cd"><b style="font-size:16px">Factura</b>${inp('RUC','ruc','11 dígitos','numeric')}${inp('Razón social','razon_social','Como figura en SUNAT')}${inp('Dirección fiscal','direccion_fiscal','')}${inp('Correo para facturas','correo','','email')}</div>`;
         h+=`<div class="cd"><b style="font-size:16px">Precio por zona</b><span style="font-size:14px;color:#6B5E55">Cada entrega se cobra según la zona donde se entrega. Déjalo vacío si esa zona no aplica.</span>`+
           Z.concat([{id:'agencia',nombre:'Dejar en agencia'}]).map(z=>`<div class="row" style="align-items:center"><span style="flex:1 1 0%;font-size:15px;font-weight:700">${E(z.nombre)}</span><div class="fld" style="flex:0 0 120px"><input data-in="em:z:${E(z.id)}" value="${E(e.precios[z.id]==null?'':e.precios[z.id])}" placeholder="S/" inputmode="decimal"></div></div>`).join('')+
           `<div class="row" style="align-items:center"><span style="flex:1 1 0%;font-size:15px;font-weight:700">Fuera de zona<br><small style="font-weight:500;color:#6B5E55">Vacío = lo confirmas tú</small></span><div class="fld" style="flex:0 0 120px"><input data-in="em:precio_otro" value="${E(e.precio_otro==null?'':e.precio_otro)}" placeholder="S/" inputmode="decimal"></div></div></div>`;
         h+=`<div style="font-size:14px;color:#6B5E55;line-height:1.45;padding:0 4px">El punto de recojo lo marca la empresa en su enlace la primera vez y queda guardado.</div>`;
-        if(e.id)h+=`<button type="button" class="b" style="height:48px;color:#B42318;border-color:#F4C7C3" data-sa="off:${E(e.id)}">Desactivar empresa y su enlace</button>`;
+        if(e.id)h+=`<div class="cd"><b style="font-size:16px">Enlace de la empresa</b><span style="font-size:14px;color:#6B5E55;line-height:1.45">Solo quien tiene el enlace puede enviar entregas. Si se compartió con alguien que no debía, cámbialo: el anterior deja de funcionar.</span><button type="button" class="b" style="height:46px" data-sa="tok:${E(e.id)}">Cambiar enlace</button><button type="button" class="b" style="height:46px;color:#B42318;border-color:#F4C7C3" data-sa="off:${E(e.id)}">Desactivar empresa y su enlace</button></div>`;
         return {body:h,foot:`<button type="button" class="b o" style="height:54px;font-size:16px" data-sa="guardar">${e.id?'Guardar cambios':'Crear empresa'}</button>`}}
       const act=A.filter(x=>x.activo!==false);
       h+=act.length?act.map(e=>{const s=R[A.indexOf(e)]||{},n=+s.entregas||0,neto=+s.neto||0,ab=f.lq===e.id,ul=Lq.find(x=>x.empresa_id===e.id);
@@ -4089,18 +4098,31 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
     async a(arg){const k='empresas',f=SF[k],c=datos(k,this.load),A=(c.data&&c.data.A)||[];const i=arg.indexOf(':'),op=i<0?arg:arg.slice(0,i),v=i<0?'':arg.slice(i+1);
       const emp=id=>A.find(x=>String(x.id)===String(id));
       if(op==='p'){f.p=v;if(v==='form'&&!(f.ed&&f.ed.id))f.ed=null;if(v==='lista')f.ed=null;return}
-      if(op==='ed'){const e=emp(v);if(!e)return;f.ed={id:e.id,nombre:e.nombre||'',ruc:e.ruc||'',contacto:e.contacto||'',celular:e.celular||'',precio_otro:e.precio_otro==null?'':String(e.precio_otro),precios:Object.assign({},e.precios||{})};f.p='form';return}
+      if(op==='ed'){const e=emp(v);if(!e)return;f.ed={id:e.id,nombre:e.nombre||'',ruc:e.ruc||'',razon_social:e.razon_social||'',direccion_fiscal:e.direccion_fiscal||'',correo:e.correo||'',contacto:e.contacto||'',celular:e.celular||'',precio_otro:e.precio_otro==null?'':String(e.precio_otro),precios:Object.assign({},e.precios||{})};f.p='form';return}
       if(op==='guardar'){const e=f.ed;if(!e)return;const nom=String(e.nombre||'').trim();if(nom.length<2){mal('Escribe el nombre de la empresa.');return}
         const cel=dig(e.celular).replace(/^51(?=9\d{8}$)/,'');if(cel&&!/^9\d{8}$/.test(cel)){mal('Revisa el celular de contacto.');return}
         const ruc=dig(e.ruc);if(ruc&&!/^(10|15|17|20)\d{9}$/.test(ruc)){mal('Revisa el RUC (11 dígitos).');return}
         const pr={};for(const [kk,vv] of Object.entries(e.precios||{})){const n=Number(String(vv).replace(',','.'));if(String(vv).trim()!==''&&n>=0&&n<=200)pr[kk]=r2(n)}
         const po=String(e.precio_otro).trim()===''?null:r2(Number(String(e.precio_otro).replace(',','.')));if(po!=null&&!(po>=0&&po<=200)){mal('Revisa el precio fuera de zona.');return}
-        const row={nombre:nom,ruc:ruc||null,contacto:String(e.contacto||'').trim()||null,celular:cel||null,precios:pr,precio_otro:po};
+        const cor=String(e.correo||'').trim().toLowerCase();if(cor&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cor)){mal('Revisa el correo.');return}
+        const row={nombre:nom,ruc:ruc||null,razon_social:String(e.razon_social||'').trim()||null,direccion_fiscal:String(e.direccion_fiscal||'').trim()||null,correo:cor||null,contacto:String(e.contacto||'').trim()||null,celular:cel||null,precios:pr,precio_otro:po};
         const r=e.id?await D().from('empresas').update(row).eq('id',e.id):await D().from('empresas').insert(row);if(r.error){mal('No se pudo guardar: '+r.error.message);return}
         ok(e.id?'Cambios guardados':'Empresa creada. Envíale su enlace.');f.ed=null;f.p='lista';recargar(k);return}
       if(op==='off'){const e=emp(v);if(!e)return;if(!await conf('Desactivar '+e.nombre+'\nSu enlace dejará de funcionar. Sus entregas y liquidaciones se conservan.'))return;
         const r=await D().from('empresas').update({activo:false}).eq('id',e.id);if(r.error){mal('No se pudo desactivar: '+r.error.message);return}f.ed=null;f.p='lista';recargar(k);return}
       if(op==='cargar'){const e=emp(v);if(e)abrirEmpresa(e.token,e.nombre);return}
+      if(op==='regwa'){const msg='*pidemas.pe*\n¡Hola! Para activar tus *entregas empresariales*, llena este formulario con los datos de tu empresa (toma 2 minutos):\nhttps://pidemas.pe/empresas/\n\nCon esos datos te enviamos tu enlace propio para cargar tus entregas.';window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank','noopener');return}
+      if(op==='regcp'){try{await navigator.clipboard.writeText('https://pidemas.pe/empresas/');ok('Enlace copiado')}catch(_){mal('No se pudo copiar: https://pidemas.pe/empresas/')}return}
+      if(op==='sd'){if(!await conf('Descartar esta solicitud'))return;const r=await D().from('empresa_solicitudes').update({estado:'descartada'}).eq('id',v);if(r.error){mal('No se pudo descartar: '+r.error.message);return}recargar(k);return}
+      if(op==='sc'){const x=((c.data&&c.data.So)||[]).find(y=>String(y.id)===String(v));if(!x)return;
+        const notas=[x.volumen&&('Entregas: '+x.volumen),x.destinos&&x.destinos.length&&('Destinos: '+x.destinos.join(', ')),x.contraentrega!=null&&('Contra entrega: '+(x.contraentrega?'sí':'no')),x.rubro&&('Vende: '+x.rubro),x.dir_recojo&&('Recojo: '+x.dir_recojo),x.horario&&('Horario: '+x.horario),(x.liquidacion||x.frecuencia)&&('Liquidación: '+[x.liquidacion,x.frecuencia].filter(Boolean).join(' · ')),x.comentarios].filter(Boolean).join(' | ')||null;
+        const r=await D().from('empresas').insert({nombre:x.nombre_comercial||x.razon_social,ruc:x.ruc,razon_social:x.razon_social,direccion_fiscal:x.direccion_fiscal,correo:x.correo,contacto:x.contacto,celular:x.celular,notas}).select('id').single();
+        if(r.error){mal('No se pudo crear: '+r.error.message);return}
+        await D().from('empresa_solicitudes').update({estado:'creada',empresa_id:r.data.id}).eq('id',x.id);
+        ok('Empresa creada. Revisa sus precios y envíale su enlace.');f.p='lista';recargar(k);return}
+      if(op==='tok'){const e=emp(v);if(!e)return;if(!await conf('Cambiar el enlace de '+e.nombre+'\nEl enlace actual dejará de funcionar. Luego envíale el nuevo.'))return;
+        const a2=new Uint8Array(9);crypto.getRandomValues(a2);const t=[...a2].map(b=>b.toString(16).padStart(2,'0')).join('');
+        const r=await D().from('empresas').update({token:t}).eq('id',e.id);if(r.error){mal('No se pudo cambiar: '+r.error.message);return}ok('Enlace nuevo listo. Envíaselo con «Enviar enlace».');f.ed=null;f.p='lista';recargar(k);return}
       if(op==='wa'){const e=emp(v);if(!e)return;const t=telW(e.celular);
         const msg='*pidemas.pe*\n¡Hola'+(e.contacto?', '+e.contacto:'')+'!\nEste es el enlace para enviar las entregas de *'+e.nombre+'*:\n'+empUrl(e.token)+'\n\n*Cómo usarlo*\n1. Marca tu punto de recojo (solo la primera vez).\n2. Agrega cada entrega: a una dirección o a una agencia, o pega tu lista.\n3. Toca Enviar. Ahí mismo ves cómo van tus entregas.\n\n*Guía paso a paso*\nhttps://pidemas.pe/guia-empresas/';
         window.open((t?'https://wa.me/'+t:'https://wa.me/')+'?text='+encodeURIComponent(msg),'_blank','noopener');return}
