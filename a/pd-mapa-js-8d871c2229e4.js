@@ -157,6 +157,25 @@ ${Z} .pdmc2 .pdmcSt[hidden]{display:none!important}
 ${Z} .pdmc2 .pdmcSt.pend{background:#FFF4EC!important;color:#9A330A!important}
 ${Z} .pdmc2 .pdmcSt svg{width:16px!important;height:16px!important;flex:none!important}
 ${Z} .pdmc2 [hidden][hidden]{display:none!important}
+${Z} .pdmc3{gap:10px!important}
+${Z} .pdmc3 .pdmcSq{display:flex!important;align-items:center!important;gap:8px!important;height:52px!important;border:1px solid #E9DFD6!important;border-radius:14px!important;background:#FFFFFF!important;padding:0 10px 0 12px!important;color:#9C8F86!important;box-sizing:border-box!important}
+${Z} .pdmc3 .pdmcSq svg{width:20px!important;height:20px!important;flex:none!important}
+${Z} .pdmc3 .pdmcQ2{flex:1!important;min-width:0!important;height:48px!important;border:0!important;outline:0!important;background:transparent!important;padding:0!important;margin:0!important;box-shadow:none!important;font:500 16px/1.2 var(--font,system-ui,sans-serif)!important;color:#1F1A17!important}
+${Z} .pdmc3 .pdmcQx2{flex:none!important;width:32px!important;height:32px!important;border:0!important;background:transparent!important;color:#6B5E55!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important;cursor:pointer!important}
+${Z} .pdmc3 .pdmcB3{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;width:100%!important;height:48px!important;min-height:0!important;box-sizing:border-box!important;border:1px solid #E9DFD6!important;border-radius:14px!important;background:#FFFFFF!important;color:#1F1A17!important;font:700 15px/1.2 var(--font,system-ui,sans-serif)!important;cursor:pointer!important;padding:0 12px!important;margin:0!important;box-shadow:none!important;text-transform:none!important;letter-spacing:0!important}
+${Z} .pdmc3 .pdmcB3 svg{width:20px!important;height:20px!important;color:#9A330A!important;flex:none!important}
+${Z} .pdmc3 .pdmcB3:disabled{opacity:.6!important}
+${Z} .pdmc3 .pdmcTip{text-align:center!important;font:600 14px/1.4 var(--font,system-ui,sans-serif)!important;color:#6B5E55!important}
+${Z} .pdmc3 .pdmcO3{display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;font:700 14px/1.3 var(--font,system-ui,sans-serif)!important;color:#9A330A!important}
+${Z} .pdmc3 .pdmcO3 svg{width:16px!important;height:16px!important;flex:none!important}
+${Z} .pdmc3 .pdmcMp3{display:block!important;height:240px!important;border-radius:18px!important;border:1px solid #F1E4DA!important;overflow:hidden!important;background:#EEF1EA!important;isolation:isolate!important;position:relative!important;z-index:0!important}
+${Z} .pdmc3 .pdmcOk3{display:flex!important;align-items:center!important;gap:10px!important;background:#FFFFFF!important;border:1px solid #F1E4DA!important;border-radius:16px!important;padding:12px 14px!important}
+${Z} .pdmc3 .pdmcOk3 .pt{width:12px!important;height:12px!important;border-radius:50%!important;background:#C4410C!important;flex:none!important}
+${Z} .pdmc3 .pdmcOk3 .tx{flex:1!important;min-width:0!important}
+${Z} .pdmc3 .pdmcOk3 small{display:block!important;font:600 12px/1.3 var(--font,system-ui,sans-serif)!important;color:#6B5E55!important}
+${Z} .pdmc3 .pdmcOk3 b{display:block!important;font:700 15px/1.3 var(--font,system-ui,sans-serif)!important;color:#1F1A17!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+${Z} .pdmc3 .pdmcOk3 button{flex:none!important;height:36px!important;padding:0 12px!important;border:1px solid #E9DFD6!important;border-radius:10px!important;background:#FFFFFF!important;color:#1F1A17!important;font:700 13.5px var(--font,system-ui,sans-serif)!important;cursor:pointer!important}
+${Z} .pdmc3 [hidden][hidden]{display:none!important}
 `;
 (function(){if($('pd-mapa-css'))return;const st=document.createElement('style');st.id='pd-mapa-css';st.textContent=LAYER?'@layer '+LAYER+'{'+CSS+'}':CSS;(document.head||document.documentElement).appendChild(st)})();
 /* ---------- utilidades ---------- */
@@ -253,46 +272,74 @@ const tarjetas=[];
 function ocultar(el){const it=el&&(el.closest('.profileItem,.field,.cnxF,label')||el);if(it&&it.style.getPropertyValue('display')!=='none')it.style.setProperty('display','none','important')}
 function tarjeta(host,o){
  if(!host||host.querySelector(':scope > .pdmc'))return null;
- const c=document.createElement('div');c.className='pdmc pdmc2';
- c.innerHTML='<div class="pdmcV2"><div class="pdmcSq">'+I.lupa+'<input class="pdmcQ2" placeholder="'+E(o.buscarTxt||'Buscar dirección o enlace')+'" enterkeyhint="search" autocomplete="off" inputmode="search"><button type="button" class="pdmcQx2" data-a="limpiar" hidden aria-label="Borrar">'+I.x+'</button><button type="button" class="pdmcG2" data-a="gps" aria-label="'+E(o.gpsTxt||'Estoy aquí')+'">'+I.gps+'</button></div>'+
-  '<div class="pdmcRs2" hidden></div><button type="button" class="pdmcLk" data-a="abrir">'+I.mapa+'<span>o elegir en el mapa</span></button></div>'+
-  '<div class="pdmcM2" hidden><div class="pdmcTh" data-a="abrir" role="button" aria-label="Ver en el mapa"><div class="pdmcMp"></div><span class="pdmcDot"></span></div>'+
-  '<div class="pdmcTx2"><small>'+E(o.etiqueta||'Ubicación')+'</small><b></b><button type="button" class="pdmcVer" data-a="ver">Ver en Google Maps</button></div><button type="button" class="pdmcCb" data-a="abrir">Cambiar</button></div>'+
+ const c=document.createElement('div');c.className='pdmc pdmc2 pdmc3';
+ c.innerHTML='<div class="pdmcSq">'+I.lupa+'<input class="pdmcQ2" placeholder="'+E(o.buscarTxt||'Buscar dirección, lugar o enlace')+'" enterkeyhint="search" autocomplete="off" inputmode="search"><button type="button" class="pdmcQx2" data-a="limpiar" hidden aria-label="Borrar">'+I.x+'</button></div>'+
+  '<div class="pdmcRs2" hidden></div>'+
+  '<button type="button" class="pdmcB3" data-a="pegar">'+I.link+'<span>Pegar enlace de Google Maps</span></button>'+
+  '<button type="button" class="pdmcB3" data-a="gps">'+I.gps+'<span>'+E(o.gpsTxt||'Usar mi ubicación actual')+'</span></button>'+
+  '<div class="pdmcTip" hidden>Mantén presionado el buscador y toca «Pegar».</div>'+
+  '<div class="pdmcO3">'+I.pin+'<span>'+E(o.mapaTxt||'o toca el mapa en el punto exacto')+'</span></div>'+
+  '<div class="pdmcMp3"></div>'+
+  '<div class="pdmcOk3" hidden><span class="pt"></span><div class="tx"><small>'+E(o.etiqueta||'Ubicación')+'</small><b></b></div><button type="button" data-a="ver">Ver en Maps</button></div>'+
   '<div class="pdmcDirF"><label>'+E(o.dirTxt||'Dirección')+'</label></div><div class="pdmcSt" role="status" hidden></div>';
  (o.antes&&o.antes.parentElement===host)?host.insertBefore(c,o.antes):host.appendChild(c);
- const t={c,o,mini:null,pend:false,firma:'',lin:''};tarjetas.push(t);
+ const t={c,o,v3:true,map:null,mk:null,pend:false,firma:'',lin:''};tarjetas.push(t);
  const df=c.querySelector('.pdmcDirF');
  if(o.dir){ocultar(o.dir);o.dir.style.removeProperty('display');df.appendChild(o.dir);o.dir.classList.add('pdmcDirIn');if(!o.dir.placeholder)o.dir.placeholder='Calle y número'}
  else df.remove();
  [o.lat,o.lng].forEach(ocultar);if(o.maps)ocultar(o.maps);
- const q=c.querySelector('.pdmcQ2'),rs=c.querySelector('.pdmcRs2'),qx=c.querySelector('.pdmcQx2');
+ const q=c.querySelector('.pdmcQ2'),rs=c.querySelector('.pdmcRs2'),qx=c.querySelector('.pdmcQx2'),tip=c.querySelector('.pdmcTip');
  const nota=(txt,tipo)=>{rs.hidden=!txt;rs.innerHTML=txt?'<div class="nada'+(tipo?' '+tipo:'')+'">'+E(txt)+'</div>':''};
- const poner=async(k,lin)=>{setVal(o.lat,fx(k.lat));setVal(o.lng,fx(k.lng));if(o.maps)setVal(o.maps,linkDe(k));q.value='';qx.hidden=true;nota('');
-  t.pend=!!o.pendTxt;t.firma='';pintar(t);let r=lin||null;if(!r)r=await inversa(k);if(r){t.lin=[r.linea,r.sub].filter(Boolean).join(', ');if(o.dir&&!o.dir.value.trim()&&r.linea)setVal(o.dir,t.lin)}t.firma='';pintar(t);
+ const poner=async(k,lin,quieto)=>{setVal(o.lat,fx(k.lat));setVal(o.lng,fx(k.lng));if(o.maps)setVal(o.maps,linkDe(k));q.value='';qx.hidden=true;nota('');tip.hidden=true;
+  t.pend=!!o.pendTxt;t.lin='';t.firma='';pintar(t);if(!quieto&&t.map)t.map.setView([k.lat,k.lng],Math.max(t.map.getZoom(),17));
+  let r=lin||null;if(!r)r=await inversa(k);if(r){t.lin=[r.linea,r.sub].filter(Boolean).join(', ');if(o.dir&&!o.dir.value.trim()&&r.linea)setVal(o.dir,t.lin)}t.firma='';pintar(t);
   if(o.alConfirmar)try{o.alConfirmar({lat:k.lat,lng:k.lng,linea:r&&r.linea||'',sub:r&&r.sub||''})}catch(e){}};
+ t.poner=poner;
  let tq=null,ocup=false;
  const correr=async()=>{const v=q.value.trim();qx.hidden=!v;if(v.length<3){nota('');return}
   const k=coords(v);if(k){q.blur();poner(k);return}
   if(/https?:\/\//i.test(v)||esCorto(v)){if(ocup)return;ocup=true;nota('Leyendo el enlace…');let kk=null,aprox=false;
    try{const r=await fetch('https://escxesvzndmyfuteawey.supabase.co/functions/v1/mapa-enlace',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:v})});const j=await r.json();if(j&&j.ok&&Number.isFinite(+j.lat)&&Number.isFinite(+j.lng)){kk={lat:+j.lat,lng:+j.lng};aprox=!!j.aprox}}catch(e){}
-   ocup=false;if(kk&&!aprox){q.blur();poner(kk);return}
-   nota(kk?'Ese enlace no trae el punto exacto. Confírmalo en el mapa.':'Ese enlace no trae el punto. Márcalo en el mapa.','mal');abrirT(t,kk||undefined,'Mueve el mapa hasta el lugar exacto');return}
+   ocup=false;if(kk){q.blur();await poner(kk);if(aprox)nota('Ese enlace no trae el punto exacto. Mueve el punto en el mapa hasta el lugar.','mal');return}
+   nota('Ese enlace no trae el punto. Búscalo o toca el mapa.','mal');return}
   nota('Buscando…');
-  try{const L2=await buscar(v);if(q.value.trim()!==v)return;rs.hidden=false;rs.innerHTML=L2.length?L2.map(r=>'<button type="button" data-a="res" data-r=\''+E(JSON.stringify({lat:r.lat,lng:r.lng}))+'\'>'+I.pin+'<span>'+E(r.nom)+'<small>'+E(r.sub)+'</small></span></button>').join(''):'<div class="nada">No encontramos esa dirección. Prueba con otra calle o elígela en el mapa.</div>'}
-  catch(e){nota('No se pudo buscar. Elige el punto en el mapa.','mal')}};
- q.addEventListener('input',()=>{qx.hidden=!q.value;clearTimeout(tq);tq=setTimeout(correr,650)});
+  try{const L2=await buscar(v);if(q.value.trim()!==v)return;rs.hidden=false;rs.innerHTML=L2.length?L2.map(r=>'<button type="button" data-a="res" data-r=\''+E(JSON.stringify({lat:r.lat,lng:r.lng,nom:r.nom,sub:r.sub}))+'\'>'+I.pin+'<span>'+E(r.nom)+'<small>'+E(r.sub)+'</small></span></button>').join(''):'<div class="nada">No encontramos esa dirección. Prueba con otra calle o toca el mapa.</div>'}
+  catch(e){nota('No se pudo buscar. Toca el punto en el mapa.','mal')}};
+ q.addEventListener('input',()=>{qx.hidden=!q.value;clearTimeout(tq);tq=setTimeout(correr,/https?:\/\//i.test(q.value)?150:650)});
  q.addEventListener('paste',()=>{clearTimeout(tq);tq=setTimeout(correr,150)});
  q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(tq);correr()}});
  c.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||!c.contains(b))return;const a=b.dataset.a;
-  if(a==='abrir')abrirT(t);
   if(a==='limpiar'){q.value='';qx.hidden=true;nota('');q.focus()}
-  if(a==='res'){const r=JSON.parse(b.dataset.r);nota('');q.blur();abrirT(t,r,'Confirma el punto exacto')}
-  if(a==='gps'){if(!navigator.geolocation){aviso('Este teléfono no permite obtener la ubicación.');return}b.classList.add('car');
-   navigator.geolocation.getCurrentPosition(p=>{b.classList.remove('car');abrirT(t,{lat:p.coords.latitude,lng:p.coords.longitude},'Revisa que el punto esté en el lugar exacto')},err=>{b.classList.remove('car');aviso(err&&err.code===1?'Permite el acceso a la ubicación para usar esta opción.':'No se pudo obtener tu ubicación. Intenta de nuevo o elígela en el mapa.')},{enableHighAccuracy:true,timeout:20000,maximumAge:0})}
+  if(a==='res'){const r=JSON.parse(b.dataset.r);nota('');q.blur();poner({lat:r.lat,lng:r.lng},{linea:r.nom,sub:r.sub})}
+  if(a==='pegar'){tip.hidden=true;let v='';try{v=(await navigator.clipboard.readText()||'').trim()}catch(_){}
+   if(v&&(coords(v)||/https?:\/\//i.test(v)||esCorto(v))){q.value=v;qx.hidden=false;clearTimeout(tq);correr();return}
+   if(v){nota('Lo que copiaste no es un enlace de Google Maps. En Google Maps toca «Compartir» › «Copiar enlace».','mal');return}tip.hidden=false}
+  if(a==='gps'){if(!navigator.geolocation){aviso('Este teléfono no permite obtener la ubicación.');return}const sp=b.querySelector('span'),t0=sp.textContent;b.disabled=true;sp.textContent='Buscando tu ubicación…';
+   navigator.geolocation.getCurrentPosition(p=>{b.disabled=false;sp.textContent=t0;poner({lat:p.coords.latitude,lng:p.coords.longitude})},err=>{b.disabled=false;sp.textContent=t0;aviso(err&&err.code===1?'Permite el acceso a la ubicación para usar esta opción.':'No se pudo obtener tu ubicación. Toca el punto en el mapa.')},{enableHighAccuracy:true,timeout:20000,maximumAge:0})}
   if(a==='ver'){const u=url(t);if(u)window.open(u,'_blank','noopener')}
  });
  if(o.guardar)document.addEventListener('click',e=>{if(e.target.closest(o.guardar))setTimeout(()=>{t.pend=false;t.firma='';pintar(t)},1500)},true);
  pintar(t);return t;
+}
+function mapa3(t){if(t.map||t.cargando)return;const el=t.c.querySelector('.pdmcMp3');if(!el||!el.offsetWidth)return;t.cargando=true;
+ leaflet().then(L=>{t.cargando=false;if(t.map)return;const k=pos(t);
+  t.map=L.map(el,{zoomControl:false,attributionControl:true}).setView(k?[k.lat,k.lng]:[PIURA.lat,PIURA.lng],k?17:13);
+  L.tileLayer(TILES,{maxZoom:19,attribution:ATTR}).addTo(t.map);
+  t.map.on('click',e=>t.poner({lat:e.latlng.lat,lng:e.latlng.lng},null,true));t.firma='';pintar(t)}).catch(()=>{t.cargando=false})}
+function pintar3(t){
+ const c=t.c,k=pos(t),dv=t.o.dir?String(t.o.dir.value||'').trim():'';
+ const f=(k?fx(k.lat)+fx(k.lng):'-')+'|'+t.pend+'|'+dv+'|'+t.lin+'|'+c.offsetWidth+'|'+!!t.map;if(f===t.firma)return;t.firma=f;
+ if(!t.map)mapa3(t);
+ const ok=c.querySelector('.pdmcOk3');ok.hidden=!k;c.classList.toggle('ok',!!k);
+ if(k)ok.querySelector('b').textContent=t.lin||dv||'Punto marcado en el mapa';
+ if(t.map){try{t.map.invalidateSize()}catch(e){}
+  if(k){if(!t.mk){t.mk=L.marker([k.lat,k.lng],{draggable:true,icon:L.divIcon({className:'',iconSize:[24,24],iconAnchor:[12,12],html:'<span style="display:block;width:24px;height:24px;border-radius:50%;background:#C4410C;border:4px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)"></span>'})}).addTo(t.map);t.mk.on('dragend',()=>{const p=t.mk.getLatLng();t.poner({lat:p.lat,lng:p.lng},null,true)});t.map.setView([k.lat,k.lng],Math.max(t.map.getZoom(),17))}
+   else{const p=t.mk.getLatLng();if(Math.abs(p.lat-k.lat)>1e-6||Math.abs(p.lng-k.lng)>1e-6){t.mk.setLatLng([k.lat,k.lng]);t.map.panTo([k.lat,k.lng])}}}
+  else if(t.mk){t.mk.remove();t.mk=null}}
+ const st=c.querySelector('.pdmcSt');
+ if(k&&t.pend){st.hidden=false;st.className='pdmcSt pend';st.innerHTML=I.alerta+'<span>'+E(t.o.pendTxt)+'</span>'}
+ else if(k&&t.o.okTxt){st.hidden=false;st.className='pdmcSt';st.innerHTML=I.ok+'<span>'+E(t.o.okTxt)+'</span>'}
+ else st.hidden=true;
 }
 const pos=t=>{const la=t.o.lat,ln=t.o.lng;const a=Number(la&&la.value),b=Number(ln&&ln.value);if(la&&String(la.value).trim()!==''&&Number.isFinite(a)&&Number.isFinite(b)&&a&&b)return {lat:a,lng:b};return coords(t.o.maps&&t.o.maps.value)};
 const url=t=>{const v=(t.o.maps&&t.o.maps.value||'').trim();if(/^https?:\/\//i.test(v))return v;const k=pos(t);return k?linkDe(k):''};
@@ -304,6 +351,7 @@ async function abrirT(t,centro,tip){
  t.pend=!!t.o.pendTxt;t.firma='';pintar(t);if(t.o.alConfirmar)try{t.o.alConfirmar(r)}catch(e){}
 }
 function pintar(t){
+ if(t.v3)return pintar3(t);
  const c=t.c,k=pos(t),mv=(t.o.maps&&t.o.maps.value||'').trim();
  const dv=t.o.dir?String(t.o.dir.value||'').trim():'';
  const f=(k?fx(k.lat)+fx(k.lng):'-')+'|'+t.pend+'|'+dv+'|'+t.lin+'|'+!!c.offsetWidth;if(f===t.firma)return;t.firma=f;
