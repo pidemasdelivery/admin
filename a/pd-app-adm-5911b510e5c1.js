@@ -4056,14 +4056,14 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
       const R=await Promise.all(A.map(e=>D().rpc('empresa_resumen',{p_empresa:e.id,p_hasta:null}).then(x=>x.data||{},()=>({}))));
       return {A,R,Z:(z.data&&z.data.valor)||[],Lq:l.data||[]}},
     v(){const k='empresas',c=datos(k,this.load),f=SF[k];f.p=f.p||'lista';
-      const nuevo=()=>({id:null,nombre:'',ruc:'',contacto:'',celular:'',precio_otro:'',precios:{centro:'5',piura:'6',castilla:'6',veintiseis:'6',catacaos:'10'}});
+      const nuevo=()=>({id:null,nombre:'',ruc:'',contacto:'',celular:'',precio_otro:'',precios:{centro:'5',piura:'6',castilla:'6',veintiseis:'6',catacaos:'10',agencia:'6'}});
       let h=`<div class="seg" style="grid-template-columns:1fr 1fr">${[['lista','Empresas'],['form',f.ed&&f.ed.id?'Editar empresa':'Nueva empresa']].map(x=>`<button type="button" class="${f.p===x[0]?'on':''}" data-sa="p:${x[0]}">${x[1]}</button>`).join('')}</div>`;
       if(!c.data)return {body:h+cargando(c)};const {A,R,Z,Lq}=c.data;
       if(f.p==='form'){if(!f.ed)f.ed=nuevo();const e=f.ed;
         const inp=(lab,kk,ph,mode)=>`<div class="fld"><label>${lab}</label><input data-in="em:${kk}" value="${E(e[kk]||'')}" placeholder="${ph||''}"${mode?` inputmode="${mode}"`:''} autocomplete="off"></div>`;
         h+=`<div class="cd">${inp('Nombre de la empresa','nombre','Ej. Boutique Lúa')}${inp('RUC (opcional)','ruc','Para emitir factura','numeric')}${inp('Persona de contacto','contacto','Quien envía las entregas')}${inp('Celular de contacto','celular','9 dígitos','tel')}</div>`;
         h+=`<div class="cd"><b style="font-size:16px">Precio por zona</b><span style="font-size:14px;color:#6B5E55">Cada entrega se cobra según la zona donde se entrega. Déjalo vacío si esa zona no aplica.</span>`+
-          Z.map(z=>`<div class="row" style="align-items:center"><span style="flex:1 1 0%;font-size:15px;font-weight:700">${E(z.nombre)}</span><div class="fld" style="flex:0 0 120px"><input data-in="em:z:${E(z.id)}" value="${E(e.precios[z.id]==null?'':e.precios[z.id])}" placeholder="S/" inputmode="decimal"></div></div>`).join('')+
+          Z.concat([{id:'agencia',nombre:'Dejar en agencia'}]).map(z=>`<div class="row" style="align-items:center"><span style="flex:1 1 0%;font-size:15px;font-weight:700">${E(z.nombre)}</span><div class="fld" style="flex:0 0 120px"><input data-in="em:z:${E(z.id)}" value="${E(e.precios[z.id]==null?'':e.precios[z.id])}" placeholder="S/" inputmode="decimal"></div></div>`).join('')+
           `<div class="row" style="align-items:center"><span style="flex:1 1 0%;font-size:15px;font-weight:700">Fuera de zona<br><small style="font-weight:500;color:#6B5E55">Vacío = lo confirmas tú</small></span><div class="fld" style="flex:0 0 120px"><input data-in="em:precio_otro" value="${E(e.precio_otro==null?'':e.precio_otro)}" placeholder="S/" inputmode="decimal"></div></div></div>`;
         h+=`<div style="font-size:14px;color:#6B5E55;line-height:1.45;padding:0 4px">El punto de recojo lo marca la empresa en su enlace la primera vez y queda guardado.</div>`;
         if(e.id)h+=`<button type="button" class="b" style="height:48px;color:#B42318;border-color:#F4C7C3" data-sa="off:${E(e.id)}">Desactivar empresa y su enlace</button>`;
@@ -4073,7 +4073,7 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
         let liq='';
         if(n){liq=`<div style="border-top:1px solid #F1E4DA;padding-top:10px;display:flex;flex-direction:column;gap:6px"><div class="lbl" style="margin:0">Por liquidar · ${n} entrega${n===1?'':'s'}</div>
           <div class="row" style="justify-content:space-between"><span style="font-size:14px;color:#6B5E55">Delivery (te debe)</span><b>S/ ${r2(s.servicio).toFixed(2)}</b></div>
-          <div class="row" style="justify-content:space-between"><span style="font-size:14px;color:#6B5E55">Cobrado contra entrega (le debes)</span><b>S/ ${r2(s.contraentrega).toFixed(2)}</b></div>
+          ${+s.agencia>0?`<div class="row" style="justify-content:space-between"><span style="font-size:14px;color:#6B5E55">Envíos de agencia pagados (te debe)</span><b>S/ ${r2(s.agencia).toFixed(2)}</b></div>`:''}<div class="row" style="justify-content:space-between"><span style="font-size:14px;color:#6B5E55">Cobrado contra entrega (le debes)</span><b>S/ ${r2(s.contraentrega).toFixed(2)}</b></div>
           <div class="row" style="justify-content:space-between;padding-top:6px;border-top:1px dashed #F1E4DA"><b style="font-size:15px">${neto>0?'Le pagas a la empresa':neto<0?'La empresa te paga':'Sin saldo'}</b><b style="font-size:18px;color:${neto>0?'#B42318':'#15803D'}">S/ ${Math.abs(r2(neto)).toFixed(2)}</b></div>`;
           if(ab)liq+=`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">${EMP_MET.map(([m,t])=>`<button type="button" class="b" style="height:44px;padding:0 6px;${f.lqm===m?'border:2px solid #C4410C;background:#FFF9F5;':''}" data-sa="lqm:${m}">${t}</button>`).join('')}</div>
             <div class="fld"><input data-in="em:lqref" value="${E(f.lqref||'')}" placeholder="N.° de operación (opcional)" autocomplete="off"></div>
@@ -4102,7 +4102,7 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
         const r=await D().from('empresas').update({activo:false}).eq('id',e.id);if(r.error){mal('No se pudo desactivar: '+r.error.message);return}f.ed=null;f.p='lista';recargar(k);return}
       if(op==='cargar'){const e=emp(v);if(e)abrirEmpresa(e.token,e.nombre);return}
       if(op==='wa'){const e=emp(v);if(!e)return;const t=telW(e.celular);
-        const msg='*pidemas.pe*\n¡Hola'+(e.contacto?', '+e.contacto:'')+'!\nEste es el enlace para enviar las entregas de *'+e.nombre+'*:\n'+empUrl(e.token)+'\n\n*Cómo usarlo*\n1. Marca tu punto de recojo (solo la primera vez).\n2. Agrega cada entrega: nombre, celular y ubicación, o pega tu lista.\n3. Toca Enviar. Ahí mismo ves cómo van tus entregas.';
+        const msg='*pidemas.pe*\n¡Hola'+(e.contacto?', '+e.contacto:'')+'!\nEste es el enlace para enviar las entregas de *'+e.nombre+'*:\n'+empUrl(e.token)+'\n\n*Cómo usarlo*\n1. Marca tu punto de recojo (solo la primera vez).\n2. Agrega cada entrega: a una dirección o a una agencia, o pega tu lista.\n3. Toca Enviar. Ahí mismo ves cómo van tus entregas.\n\n*Guía paso a paso*\nhttps://pidemas.pe/guia-empresas/';
         window.open((t?'https://wa.me/'+t:'https://wa.me/')+'?text='+encodeURIComponent(msg),'_blank','noopener');return}
       if(op==='lq'){f.lq=v||null;f.lqm=f.lqm||'yape';f.lqref='';return}
       if(op==='lqm'){f.lqm=v;return}
