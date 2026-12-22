@@ -55,7 +55,7 @@
       ['Cobros y pagos',[['por cobrar a negocios','Por cobrar a negocios','cash'],['por pagar a negocios','Por pagar a negocios','wallet']]]]},
     'h:mas':{t:'Más',ic:'nvMas',k:'Más',sec:[
       ['Pedidos',[['pedido desde whatsapp','Pedido desde WhatsApp (IA)','send'],['asignación automática','Asignación automática','swap'],['calificaciones','Calificaciones','star']]],
-      ['Servicios',[['recojo y entrega','Recojo y entrega','swap'],['clientes frecuentes','Clientes frecuentes','star'],['compra','Compra','cash'],['encomienda','Encomienda','box'],['cotizar delivery','Cotizar delivery','tag'],['tarifas','Tarifas','tag'],['tarifario','Historial del tarifario','tag'],['agencias','Agencias','pin'],['lugares de compra','Lugares de compra','store']]],
+      ['Servicios',[['recojo y entrega','Recojo y entrega','swap'],['empresas','Entregas empresariales','box'],['clientes frecuentes','Clientes frecuentes','star'],['compra','Compra','cash'],['encomienda','Encomienda','box'],['cotizar delivery','Cotizar delivery','tag'],['tarifas','Tarifas','tag'],['tarifario','Historial del tarifario','tag'],['agencias','Agencias','pin'],['lugares de compra','Lugares de compra','store']]],
       ['Clientes',[['t:clientes','Clientes','group'],['en línea','En línea y hoy','group'],['registros','Registros de cuentas','user'],['libro de reclamaciones','Libro de reclamaciones','list'],['lista negra','Lista negra','x']]],
       ['Contabilidad',[['crear contadora','Crear contadora','plus'],['contabilidad','Contabilidad y contadora','list'],['facturas','Facturas para la contadora','list']]],
       ['Configuración',[['horario','Horario de Pidemás','clock'],['whatsapp con ia','WhatsApp con IA','send'],['qr yape','QR Yape','phone'],['pasarela culqi','Pasarela Culqi (Yape en línea)','cash'],['códigos de descuento','Códigos de descuento','tag']]],
@@ -388,7 +388,7 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
     if('popover' in w)w.setAttribute('popover','manual');document.body.appendChild(w);try{w.showPopover&&w.showPopover()}catch(_){}
   }
   const montoCli=o=>Math.round(((Number(o.total)||0)+agEnc(o)+(Number(o.cobro_pedido)||0)+(Number(o.compras_total)||0))*100)/100;
-  const porCobrar=o=>{if(est(o)!=='entregado')return false;/* igual que «Por cobrar (Pidemás)» */if(o.cobra)return o.cobra==='pidemas'&&!o.pidemas_cobrado_en;const tv=String(o.tipo_servicio||'').toLowerCase();if(String(o.pago_servicio_momento||'').toLowerCase()!=='al_final')return false;
+  const porCobrar=o=>{if(est(o)!=='entregado')return false;if(o.empresa_id)return false;/* igual que «Por cobrar (Pidemás)» */if(o.cobra)return o.cobra==='pidemas'&&!o.pidemas_cobrado_en;const tv=String(o.tipo_servicio||'').toLowerCase();if(String(o.pago_servicio_momento||'').toLowerCase()!=='al_final')return false;
     if(/encomienda/.test(tv))return !o.pago_agencia_cobrado_en&&o.pago_confirmado!==true;return o.pago_confirmado!==true};
   const CH=[['','Todos',()=>true],['cobrar','Por cobrar',porCobrar],['nuevo','Por atender',o=>['pendiente','confirmado','pedido_recibido','nuevo'].includes(est(o))],['reserva','Reservas',o=>!!resDe(o)],['moto','Por motorizado',o=>!!o.motorizado_id],['asignado','Asignados',o=>est(o)==='asignado'],['camino','En camino',o=>['aceptado','pedido_aceptado','en_camino','camino_recojo'].includes(est(o))],['entrega','En entrega',o=>['en_entrega','camino_entrega','confirmando_pago'].includes(est(o))],['entregado','Entregados',o=>est(o)==='entregado'],['cancelado','Cancelados',o=>['cancelado','rechazado'].includes(est(o))]];
   const fase=o=>{try{if(window.pdUDatos&&pdUDatos.fase)return pdUDatos.fase(o)}catch(e){}const s=est(o);return s==='entregado'?{n:5,txt:'Entregado',k:'ok'}:s==='cancelado'?{n:0,txt:'Cancelado',k:'no'}:{n:1,txt:typeof orderStatusLabel==='function'?orderStatusLabel(s):s,k:'new'}};
@@ -4037,6 +4037,86 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
   window.pdAbrirAgenda=abrirAgenda;
   /* tocar «Cotizar delivery» en el menú abre el cotizador directo */
   {const t=setInterval(()=>{try{if(!root||root.__pdCotz)return;root.__pdCotz=1;clearInterval(t);root.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-it="cotizar delivery"]');if(!b)return;e.stopPropagation();e.preventDefault();abrirCotizador()},true)}catch(_){}},500)}
+  /* ===== Entregas empresariales: empresas con su enlace propio (pidemas.pe/empresa), precio fijo por zona y liquidación ===== */
+  function abrirEmpresa(tok,nom){
+    if(document.querySelector('pd-empresa'))return;
+    const host=document.createElement('pd-empresa');
+    host.style.cssText='all:initial;position:fixed;inset:0;z-index:2147483646;display:block;background:#FFF9F5';
+    const r=host.attachShadow({mode:'open'});
+    r.innerHTML='<style>:host{all:initial}*{box-sizing:border-box}.v{position:absolute;inset:0;display:flex;flex-direction:column;background:#FFF9F5}.h{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;background:#FFFFFF;border-bottom:1px solid #F1E4DA}.x{flex:none;width:44px;height:44px;border-radius:14px;border:1px solid #F1E4DA;background:#fff;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}.x svg{width:22px;height:22px}.t{display:flex;flex-direction:column;font-family:Inter,system-ui,sans-serif;min-width:0}.t small{font-size:13px;font-weight:600;color:#6B5E55}.t b{font-size:20px;font-weight:800;color:#1F1A17;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.c{flex:1 1 auto;position:relative;min-height:0}iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#FFF9F5}</style><div class="v"><div class="h"><button class="x" type="button" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="#1F1A17" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><div class="t"><small>Entregas empresariales</small><b></b></div></div><div class="c"><iframe title="Entregas empresariales" allow="geolocation; clipboard-read; clipboard-write; web-share"></iframe></div></div>';
+    r.querySelector('.t b').textContent=nom||'Empresa';
+    r.querySelector('iframe').src=location.origin+'/empresa/?pd=admin&k='+encodeURIComponent(tok)+'&v='+Date.now();
+    const onPop=()=>{if(host.isConnected)cerrar0()};
+    function cerrar0(){removeEventListener('popstate',onPop);host.remove();setTimeout(()=>{window.__pdPopPropio=false},0);try{recargar('empresas');key='';pintar()}catch(_){}}
+    const cerrar=()=>{if(history.state&&history.state.pdEmpresa)history.back();else cerrar0()};
+    window.__pdPopPropio=true;try{history.pushState({pdEmpresa:1},'')}catch(_){}
+    addEventListener('popstate',onPop);r.querySelector('.x').onclick=cerrar;
+    (document.body||document.documentElement).appendChild(host);
+  }
+  const EMP_MET=[['yape','Yape'],['transferencia','Transferencia'],['efectivo','Efectivo']];
+  const empUrl=t=>'https://pidemas.pe/empresa/?k='+encodeURIComponent(t);
+  SEC['empresas']={g:'Servicios',t:'Entregas empresariales',rf:1,
+    load:async()=>{const [a,z,l]=await Promise.all([D().from('empresas').select('*').order('nombre'),D().from('ajustes_pidemas').select('valor').eq('clave','zonas_empresa').maybeSingle(),D().from('empresa_liquidaciones').select('*').order('creado_en',{ascending:false}).limit(60)]);
+      if(a.error)throw a.error;const A=a.data||[];
+      const R=await Promise.all(A.map(e=>D().rpc('empresa_resumen',{p_empresa:e.id,p_hasta:null}).then(x=>x.data||{},()=>({}))));
+      return {A,R,Z:(z.data&&z.data.valor)||[],Lq:l.data||[]}},
+    v(){const k='empresas',c=datos(k,this.load),f=SF[k];f.p=f.p||'lista';
+      const nuevo=()=>({id:null,nombre:'',ruc:'',contacto:'',celular:'',precio_otro:'',precios:{centro:'5',piura:'6',castilla:'6',veintiseis:'6',catacaos:'10'}});
+      let h=`<div class="seg" style="grid-template-columns:1fr 1fr">${[['lista','Empresas'],['form',f.ed&&f.ed.id?'Editar empresa':'Nueva empresa']].map(x=>`<button type="button" class="${f.p===x[0]?'on':''}" data-sa="p:${x[0]}">${x[1]}</button>`).join('')}</div>`;
+      if(!c.data)return {body:h+cargando(c)};const {A,R,Z,Lq}=c.data;
+      if(f.p==='form'){if(!f.ed)f.ed=nuevo();const e=f.ed;
+        const inp=(lab,kk,ph,mode)=>`<div class="fld"><label>${lab}</label><input data-in="em:${kk}" value="${E(e[kk]||'')}" placeholder="${ph||''}"${mode?` inputmode="${mode}"`:''} autocomplete="off"></div>`;
+        h+=`<div class="cd">${inp('Nombre de la empresa','nombre','Ej. Boutique Lúa')}${inp('RUC (opcional)','ruc','Para emitir factura','numeric')}${inp('Persona de contacto','contacto','Quien envía las entregas')}${inp('Celular de contacto','celular','9 dígitos','tel')}</div>`;
+        h+=`<div class="cd"><b style="font-size:16px">Precio por zona</b><span style="font-size:14px;color:#6B5E55">Cada entrega se cobra según la zona donde se entrega. Déjalo vacío si esa zona no aplica.</span>`+
+          Z.map(z=>`<div class="row" style="align-items:center"><span style="flex:1 1 0%;font-size:15px;font-weight:700">${E(z.nombre)}</span><div class="fld" style="flex:0 0 120px"><input data-in="em:z:${E(z.id)}" value="${E(e.precios[z.id]==null?'':e.precios[z.id])}" placeholder="S/" inputmode="decimal"></div></div>`).join('')+
+          `<div class="row" style="align-items:center"><span style="flex:1 1 0%;font-size:15px;font-weight:700">Fuera de zona<br><small style="font-weight:500;color:#6B5E55">Vacío = lo confirmas tú</small></span><div class="fld" style="flex:0 0 120px"><input data-in="em:precio_otro" value="${E(e.precio_otro==null?'':e.precio_otro)}" placeholder="S/" inputmode="decimal"></div></div></div>`;
+        h+=`<div style="font-size:14px;color:#6B5E55;line-height:1.45;padding:0 4px">El punto de recojo lo marca la empresa en su enlace la primera vez y queda guardado.</div>`;
+        if(e.id)h+=`<button type="button" class="b" style="height:48px;color:#B42318;border-color:#F4C7C3" data-sa="off:${E(e.id)}">Desactivar empresa y su enlace</button>`;
+        return {body:h,foot:`<button type="button" class="b o" style="height:54px;font-size:16px" data-sa="guardar">${e.id?'Guardar cambios':'Crear empresa'}</button>`}}
+      const act=A.filter(x=>x.activo!==false);
+      h+=act.length?act.map(e=>{const s=R[A.indexOf(e)]||{},n=+s.entregas||0,neto=+s.neto||0,ab=f.lq===e.id,ul=Lq.find(x=>x.empresa_id===e.id);
+        let liq='';
+        if(n){liq=`<div style="border-top:1px solid #F1E4DA;padding-top:10px;display:flex;flex-direction:column;gap:6px"><div class="lbl" style="margin:0">Por liquidar · ${n} entrega${n===1?'':'s'}</div>
+          <div class="row" style="justify-content:space-between"><span style="font-size:14px;color:#6B5E55">Delivery (te debe)</span><b>S/ ${r2(s.servicio).toFixed(2)}</b></div>
+          <div class="row" style="justify-content:space-between"><span style="font-size:14px;color:#6B5E55">Cobrado contra entrega (le debes)</span><b>S/ ${r2(s.contraentrega).toFixed(2)}</b></div>
+          <div class="row" style="justify-content:space-between;padding-top:6px;border-top:1px dashed #F1E4DA"><b style="font-size:15px">${neto>0?'Le pagas a la empresa':neto<0?'La empresa te paga':'Sin saldo'}</b><b style="font-size:18px;color:${neto>0?'#B42318':'#15803D'}">S/ ${Math.abs(r2(neto)).toFixed(2)}</b></div>`;
+          if(ab)liq+=`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">${EMP_MET.map(([m,t])=>`<button type="button" class="b" style="height:44px;padding:0 6px;${f.lqm===m?'border:2px solid #C4410C;background:#FFF9F5;':''}" data-sa="lqm:${m}">${t}</button>`).join('')}</div>
+            <div class="fld"><input data-in="em:lqref" value="${E(f.lqref||'')}" placeholder="N.° de operación (opcional)" autocomplete="off"></div>
+            <div class="row"><button type="button" class="b" style="flex:1;height:48px" data-sa="lq:">Cancelar</button><button type="button" class="b o" style="flex:1.6;height:48px" data-sa="lqok:${E(e.id)}">Marcar liquidado</button></div>`;
+          else liq+=`<button type="button" class="b" style="height:46px" data-sa="lq:${E(e.id)}">Liquidar</button>`;
+          liq+='</div>'}
+        else liq=`<div style="font-size:14px;color:#6B5E55;border-top:1px solid #F1E4DA;padding-top:10px">Nada por liquidar.</div>`;
+        if(ul)liq+=`<div class="row" style="align-items:center"><span style="flex:1 1 0%;font-size:13px;color:#6B5E55">Última liquidación: ${E(fch(ul.creado_en))} · ${ul.entregas} entregas · ${ul.neto>0?'pagaste':ul.neto<0?'cobraste':'saldo'} S/ ${Math.abs(r2(ul.neto)).toFixed(2)}</span><button type="button" class="b" style="height:36px;padding:0 10px;font-size:13px" data-sa="lqx:${E(ul.id)}">Deshacer</button></div>`;
+        return `<div class="cd"><div class="row" style="justify-content:space-between;align-items:flex-start"><span style="min-width:0"><b style="font-size:17px;overflow-wrap:anywhere">${E(e.nombre)}</b><br><span style="font-size:14px;color:#6B5E55">${E([e.contacto,e.celular].filter(Boolean).join(' · ')||'Sin contacto')}${e.rec_lat==null?' · <b style="color:#B42318">sin punto de recojo</b>':''}</span></span><button type="button" class="b" style="flex:none;height:38px;padding:0 12px" data-sa="ed:${E(e.id)}">Editar</button></div>
+          <div class="row"><button type="button" class="b o" style="flex:1;height:48px" data-sa="cargar:${E(e.id)}">Cargar entregas</button><button type="button" class="b" style="flex:1;height:48px;background:#15803D;border-color:#15803D;color:#FFFFFF" data-sa="wa:${E(e.id)}">Enviar enlace</button></div>${liq}</div>`}).join('')
+        :vacio('Todavía no hay empresas. Registra la primera en «Nueva empresa».');
+      return {body:h}},
+    async a(arg){const k='empresas',f=SF[k],c=datos(k,this.load),A=(c.data&&c.data.A)||[];const i=arg.indexOf(':'),op=i<0?arg:arg.slice(0,i),v=i<0?'':arg.slice(i+1);
+      const emp=id=>A.find(x=>String(x.id)===String(id));
+      if(op==='p'){f.p=v;if(v==='form'&&!(f.ed&&f.ed.id))f.ed=null;if(v==='lista')f.ed=null;return}
+      if(op==='ed'){const e=emp(v);if(!e)return;f.ed={id:e.id,nombre:e.nombre||'',ruc:e.ruc||'',contacto:e.contacto||'',celular:e.celular||'',precio_otro:e.precio_otro==null?'':String(e.precio_otro),precios:Object.assign({},e.precios||{})};f.p='form';return}
+      if(op==='guardar'){const e=f.ed;if(!e)return;const nom=String(e.nombre||'').trim();if(nom.length<2){mal('Escribe el nombre de la empresa.');return}
+        const cel=dig(e.celular).replace(/^51(?=9\d{8}$)/,'');if(cel&&!/^9\d{8}$/.test(cel)){mal('Revisa el celular de contacto.');return}
+        const ruc=dig(e.ruc);if(ruc&&!/^(10|15|17|20)\d{9}$/.test(ruc)){mal('Revisa el RUC (11 dígitos).');return}
+        const pr={};for(const [kk,vv] of Object.entries(e.precios||{})){const n=Number(String(vv).replace(',','.'));if(String(vv).trim()!==''&&n>=0&&n<=200)pr[kk]=r2(n)}
+        const po=String(e.precio_otro).trim()===''?null:r2(Number(String(e.precio_otro).replace(',','.')));if(po!=null&&!(po>=0&&po<=200)){mal('Revisa el precio fuera de zona.');return}
+        const row={nombre:nom,ruc:ruc||null,contacto:String(e.contacto||'').trim()||null,celular:cel||null,precios:pr,precio_otro:po};
+        const r=e.id?await D().from('empresas').update(row).eq('id',e.id):await D().from('empresas').insert(row);if(r.error){mal('No se pudo guardar: '+r.error.message);return}
+        ok(e.id?'Cambios guardados':'Empresa creada. Envíale su enlace.');f.ed=null;f.p='lista';recargar(k);return}
+      if(op==='off'){const e=emp(v);if(!e)return;if(!await conf('Desactivar '+e.nombre+'\nSu enlace dejará de funcionar. Sus entregas y liquidaciones se conservan.'))return;
+        const r=await D().from('empresas').update({activo:false}).eq('id',e.id);if(r.error){mal('No se pudo desactivar: '+r.error.message);return}f.ed=null;f.p='lista';recargar(k);return}
+      if(op==='cargar'){const e=emp(v);if(e)abrirEmpresa(e.token,e.nombre);return}
+      if(op==='wa'){const e=emp(v);if(!e)return;const t=telW(e.celular);
+        const msg='*pidemas.pe*\n¡Hola'+(e.contacto?', '+e.contacto:'')+'!\nEste es el enlace para enviar las entregas de *'+e.nombre+'*:\n'+empUrl(e.token)+'\n\n*Cómo usarlo*\n1. Marca tu punto de recojo (solo la primera vez).\n2. Agrega cada entrega: nombre, celular y ubicación, o pega tu lista.\n3. Toca Enviar. Ahí mismo ves cómo van tus entregas.';
+        window.open((t?'https://wa.me/'+t:'https://wa.me/')+'?text='+encodeURIComponent(msg),'_blank','noopener');return}
+      if(op==='lq'){f.lq=v||null;f.lqm=f.lqm||'yape';f.lqref='';return}
+      if(op==='lqm'){f.lqm=v;return}
+      if(op==='lqok'){const e=emp(v);if(!e)return;const hoy=new Date().toLocaleDateString('en-CA',{timeZone:'America/Lima'});
+        const r=await D().rpc('empresa_liquidar',{p_empresa:e.id,p_hasta:hoy,p_metodo:f.lqm||'yape',p_ref:f.lqref||''});if(r.error){mal('No se pudo liquidar: '+r.error.message);return}
+        ok('Liquidación registrada');f.lq=null;f.lqref='';recargar(k);return}
+      if(op==='lqx'){if(!await conf('Deshacer la última liquidación\nSus entregas vuelven a quedar por liquidar.'))return;
+        const r=await D().rpc('empresa_liq_deshacer',{p_liq:v});if(r.error){mal('No se pudo deshacer: '+r.error.message);return}recargar(k);return}
+    }};
   SEC['cotizar delivery']={g:'Servicios',t:'Cotizar delivery',
     v(){
       return {body:U.note('Marca el punto de recojo y el de entrega: sale la tarifa con la distancia y el detalle, igual que en pidemas.pe/tarifario.')+`<button type="button" class="b o" style="height:54px;font-size:16px" data-sa="abrir">Abrir el cotizador</button>`}},
@@ -4885,8 +4965,8 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
   const pcMet={yape:'Yape',efectivo:'Efectivo',transferencia:'Transferencia',otro:'Otro',anterior:'Antes del cambio'};
   SEC['por cobrar pidemas']={g:'Control de caja y sueldos',t:'Por cobrar (Pidemás)',rf:1,
     load:async()=>{const C='id,tipo_servicio,estado,nombre_cliente,nombre_remitente,telefono_cliente,telefono_remitente,negocio_id,cliente_id,total,subtotal,costo_delivery,compras_total,metodo_pago,pago_servicio_momento,tipo_pago_encomienda,monto_pagado_agencia,pago_agencia_cobrado_en,creado_en,entregado_en,pidemas_cobrado_en,pidemas_cobro_metodo,pidemas_cobro_ref';
-      const [a,b]=await Promise.all([D().from('pedidos').select(C).eq('cobra','pidemas').is('pidemas_cobrado_en',null).not('estado','in','(cancelado,rechazado)').order('creado_en',{ascending:false}).limit(500),
-        D().from('pedidos').select(C).eq('cobra','pidemas').gte('pidemas_cobrado_en',new Date(Date.now()-14*864e5).toISOString()).order('pidemas_cobrado_en',{ascending:false}).limit(300)]);
+      const [a,b]=await Promise.all([D().from('pedidos').select(C).eq('cobra','pidemas').is('empresa_id',null).is('pidemas_cobrado_en',null).not('estado','in','(cancelado,rechazado)').order('creado_en',{ascending:false}).limit(500),
+        D().from('pedidos').select(C).eq('cobra','pidemas').is('empresa_id',null).gte('pidemas_cobrado_en',new Date(Date.now()-14*864e5).toISOString()).order('pidemas_cobrado_en',{ascending:false}).limit(300)]);
       if(a.error)throw a.error;return {P:a.data||[],H:(b.data||[]).filter(p=>p.pidemas_cobro_metodo!=='anterior')}},
     v(){const k='por cobrar pidemas',c=datos(k,this.load),f=SF[k]=SF[k]||{};f.f=f.f||'pend';f.ab=f.ab||{};f.met=f.met||{};if(!c.data)return {body:cargando(c)};const {P,H}=c.data;
       const G=new Map();P.forEach(p=>{const q=pcKey(p);if(!G.has(q))G.set(q,{k:q,nom:pcNom(p),tel:pcTel(p),L:[]});G.get(q).L.push(p)});
@@ -5294,6 +5374,7 @@ nav.ab .nw .c svg{transform:rotate(45deg)}
       if(p[0]==='cxpi'&&f.e){const fl=el.files&&el.files[0];el.value='';if(!fl)return;if(fl.size>15*1024*1024){mal('La imagen pesa demasiado (máximo 15 MB).');return}prepImg(fl,1000).then(r=>{f.e.file=r.file;f.e.prev=r.prev;f.e.quitar=false;key='';pintar()},()=>mal(IMG_MAL));return}
       if(p[0]==='cxf'){const fl=el.files&&el.files[0];el.value='';if(!fl)return;if(fl.size>15*1024*1024){mal('La imagen pesa demasiado (máximo 15 MB).');return}prepImg(fl,p[1]==='portada'?1600:800).then(r=>cxSubirNeg(f,p[1],r.file),()=>mal(IMG_MAL));return}
       return}
+    if(k.startsWith('em:')&&SF['empresas']){const f=SF['empresas'],p=k.split(':');if(p[1]==='z'){if(f.ed)f.ed.precios[p[2]]=el.value}else if(p[1]==='lqref')f.lqref=el.value;else if(f.ed)f.ed[p[1]]=el.value;return}
     if(k.startsWith('ag:')&&SF['agencias']){const f=SF['agencias'],p=k.split(':');if(p[1]==='n')f.nuevo.nombre=el.value;else if(p[1]==='d')f.nuevo.ds[+p[2]]=el.value;else if(p[1]==='nd')f.nd[p.slice(2).join(':')]=el.value;return}
     if(k.startsWith('tf:')&&SF['tarifas']&&SF['tarifas'].C){const f=SF['tarifas'],C=f.C,p=k.slice(3).split('.');const v=el.type==='time'?el.value:el.value;
       if(p[0]==='cp'){C.compra=C.compra||{};C.compra[p[1]]=tNum(v);return}
