@@ -364,7 +364,7 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
   /* Yape de Pidemás para los mensajes de cobro */
   function yapeTxt(){const y=yapeCfg(),n=String(y.numero||'986233533').replace(/\D/g,'').replace(/^(\d{3})(\d{3})(\d{3})$/,'$1 $2 $3');return ['Yape: *'+n+'*'+(y.titular?' · '+y.titular:'')]}
   function alertaCobro(o){
-    const c=cobroPend(o),nom=String(o.nombre_cliente||o.nombre_remitente||'').trim(),n1=nom.split(/\s+/)[0]||'',svc=/encomienda/i.test(o.tipo_servicio||'')?'Encomienda':/compra/i.test(o.tipo_servicio||'')?'Compra':'Recojo y entrega';
+    const c=cobroPend(o),nom=pcNom(o)==='Cliente'?'':pcNom(o),n1=nom.split(/\s+/)[0]||'',svc=/encomienda/i.test(o.tipo_servicio||'')?'Encomienda':/compra/i.test(o.tipo_servicio||'')?'Compra':'Recojo y entrega';
     const d=Math.floor((Date.now()-new Date(o.entregado_en||o.creado_en).getTime())/864e5);
     const cerrar=()=>{const x=document.getElementById('pdAlertaCobro');if(x){try{x.hidePopover&&x.hidePopover()}catch(_){}x.remove()}};cerrar();
     const btn=(k,t,prim)=>`<button type="button" data-k="${k}" style="height:${prim?58:48}px;border:${prim?0:'1.5px solid #F1E4DA'};border-radius:${prim?16:14}px;background:${prim?'#C4410C':'#FFFFFF'};color:${prim?'#FFFFFF':'#1F1A17'};font:${prim?800:700} ${prim?17:15}px PdInter,Inter,system-ui,sans-serif;cursor:pointer">${t}</button>`;
@@ -374,12 +374,12 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
       <span style="font-size:12.5px;font-weight:800;letter-spacing:.04em;color:#9A330A">Cobro pendiente</span>
       <b id="pdAcT" style="font-size:34px;line-height:1.1;color:#1F1A17">${M(c.pend)}</b>
       <span style="font-size:16.5px;line-height:1.4;color:#1F1A17;font-weight:700">¿${E(nom||'El cliente')} ya pagó el servicio?</span>
-      <span style="font-size:14.5px;line-height:1.45;color:#6B5E55">${E(svc)} ${E(ref(o.id))}${d>=1?' · debe hace '+d+' día'+(d===1?'':'s'):''}. Confirma solo si el pago ya te llegó.</span>
+      <span style="font-size:14.5px;line-height:1.45;color:#6B5E55">${E(svc)} ${E(ref(o.id))}${pcRecibe(o)?' · paga quien recibe':''}${d>=1?' · debe hace '+d+' día'+(d===1?'':'s'):''}. Confirma solo si el pago ya te llegó.</span>
       <div style="display:flex;flex-direction:column;gap:8px;margin-top:2px">${btn('si','Sí, ya pagó',1)}${1?`<button type="button" data-k="wa" style="height:48px;border:0;border-radius:14px;background:#15803D;color:#FFFFFF;font:700 15px PdInter,Inter,system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.4-.3z"/></svg>Recordar pago por WhatsApp</button>`:''}${btn('luego','Pagará después · ver el detalle')}</div>
       <span data-err style="display:none;font-size:14px;color:#B42318"></span></div>`;
     w.addEventListener('click',async ev=>{const b=ev.target.closest('[data-k]');if(!b||b.disabled)return;
       if(b.dataset.k==='luego'){cerrar();abrirPedido(o.id);return}
-      if(b.dataset.k==='wa'){const w2=telW(o.telefono_cliente||o.telefono_remitente||o.telefono_receptor);
+      if(b.dataset.k==='wa'){const w2=telW(pcTel(o));
         const msg=['*pidemas.pe*','Hola'+(n1?' '+n1:'')+', tienes un pago pendiente de *'+M(c.pend)+'* ('+svc+' '+ref(o.id)+').',...yapeTxt(),'Envíanos la captura por aquí. ¡Gracias!'].join('\n');
         window.open('https://wa.me/'+(w2||'')+'?text='+encodeURIComponent(msg),'_blank','noopener');return}
       const op='',er=w.querySelector('[data-err]');er.style.display='none';
@@ -4979,12 +4979,14 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
   /* --- Por cobrar (Pidemás): pedidos que el motorizado no cobra (Yape o al final) --- */
   const pcMonto=p=>r2((Number(p.total)||0)+(/recojo/i.test(p.tipo_servicio||'')?Number(p.compras_total)||0:0)+(/encomienda/i.test(p.tipo_servicio||'')&&!p.pago_agencia_cobrado_en&&p.tipo_pago_encomienda==='pago_en_agencia'?Number(p.monto_pagado_agencia)||0:0));
   const pcSvc=p=>{const t=String(p.tipo_servicio||'').toLowerCase();return t.includes('compra')?'Compra':t.includes('encomienda')?'Encomienda':t.includes('recojo')?'Recojo y entrega':'Pedido de tienda'};
-  const pcNom=p=>String(p.nombre_cliente||p.nombre_remitente||'Cliente').trim();
-  const pcTel=p=>dig(p.telefono_cliente||p.telefono_remitente||'').replace(/^51(?=9\d{8}$)/,'');
-  const pcKey=p=>p.negocio_id?'n:'+p.negocio_id:p.cliente_id?'c:'+p.cliente_id:pcTel(p)?'t:'+pcTel(p):'x:'+pcNom(p).toLowerCase();
+  /* quién paga: lo que se eligió al crear el pedido (quien envía o quien recibe) */
+  const pcRecibe=p=>String(p.quien_paga||'').toLowerCase()==='recibe'&&!!(p.nombre_receptor||p.telefono_receptor);
+  const pcNom=p=>String((pcRecibe(p)?p.nombre_receptor:'')||p.nombre_cliente||p.nombre_remitente||'Cliente').trim();
+  const pcTel=p=>dig((pcRecibe(p)?p.telefono_receptor:'')||p.telefono_cliente||p.telefono_remitente||p.telefono_receptor||'').replace(/^51(?=9\d{8}$)/,'');
+  const pcKey=p=>p.negocio_id?'n:'+p.negocio_id:p.cliente_id&&!pcRecibe(p)?'c:'+p.cliente_id:pcTel(p)?'t:'+pcTel(p):'x:'+pcNom(p).toLowerCase();
   const pcMet={yape:'Yape',efectivo:'Efectivo',transferencia:'Transferencia',otro:'Otro',anterior:'Antes del cambio'};
   SEC['por cobrar pidemas']={g:'Control de caja y sueldos',t:'Por cobrar (Pidemás)',rf:1,
-    load:async()=>{const C='id,tipo_servicio,estado,nombre_cliente,nombre_remitente,telefono_cliente,telefono_remitente,negocio_id,cliente_id,total,subtotal,costo_delivery,compras_total,metodo_pago,pago_servicio_momento,tipo_pago_encomienda,monto_pagado_agencia,pago_agencia_cobrado_en,creado_en,entregado_en,pidemas_cobrado_en,pidemas_cobro_metodo,pidemas_cobro_ref';
+    load:async()=>{const C='id,tipo_servicio,estado,nombre_cliente,nombre_remitente,telefono_cliente,telefono_remitente,quien_paga,nombre_receptor,telefono_receptor,negocio_id,cliente_id,total,subtotal,costo_delivery,compras_total,metodo_pago,pago_servicio_momento,tipo_pago_encomienda,monto_pagado_agencia,pago_agencia_cobrado_en,creado_en,entregado_en,pidemas_cobrado_en,pidemas_cobro_metodo,pidemas_cobro_ref';
       const [a,b]=await Promise.all([D().from('pedidos').select(C).eq('cobra','pidemas').is('empresa_id',null).is('pidemas_cobrado_en',null).not('estado','in','(cancelado,rechazado)').order('creado_en',{ascending:false}).limit(500),
         D().from('pedidos').select(C).eq('cobra','pidemas').is('empresa_id',null).gte('pidemas_cobrado_en',new Date(Date.now()-14*864e5).toISOString()).order('pidemas_cobrado_en',{ascending:false}).limit(300)]);
       if(a.error)throw a.error;return {P:a.data||[],H:(b.data||[]).filter(p=>p.pidemas_cobro_metodo!=='anterior')}},
