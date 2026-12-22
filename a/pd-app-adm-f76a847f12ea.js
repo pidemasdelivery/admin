@@ -362,7 +362,7 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
     if(enc)return {pend:Math.round((agEnc(o)+(o.pago_confirmado===true?0:Number(o.total)||0))*100)/100,cr:0,enc};
     const cr=cmp?0:Math.max(0,Number(o.compras_total)||0);return {pend:Math.round(((Number(o.total)||0)+cr)*100)/100,cr,enc}}
   /* Yape de Pidemás para los mensajes de cobro */
-  function yapeTxt(){const y=yapeCfg(),n=String(y.numero||'986233533').replace(/\D/g,'').replace(/^(\d{3})(\d{3})(\d{3})$/,'$1 $2 $3');return ['*Yape de Pidemás*','Número: *'+n+'*',y.titular?'Titular: '+y.titular:''].filter(Boolean)}
+  function yapeTxt(){const y=yapeCfg(),n=String(y.numero||'986233533').replace(/\D/g,'').replace(/^(\d{3})(\d{3})(\d{3})$/,'$1 $2 $3');return ['Yape: *'+n+'*'+(y.titular?' · '+y.titular:'')]}
   function alertaCobro(o){
     const c=cobroPend(o),nom=String(o.nombre_cliente||o.nombre_remitente||'').trim(),n1=nom.split(/\s+/)[0]||'',svc=/encomienda/i.test(o.tipo_servicio||'')?'Encomienda':/compra/i.test(o.tipo_servicio||'')?'Compra':'Recojo y entrega';
     const d=Math.floor((Date.now()-new Date(o.entregado_en||o.creado_en).getTime())/864e5);
@@ -380,7 +380,7 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
     w.addEventListener('click',async ev=>{const b=ev.target.closest('[data-k]');if(!b||b.disabled)return;
       if(b.dataset.k==='luego'){cerrar();abrirPedido(o.id);return}
       if(b.dataset.k==='wa'){const w2=telW(o.telefono_cliente||o.telefono_remitente||o.telefono_receptor);
-        const msg=['*Pidemás · Pago pendiente*','Hola'+(n1?' '+n1:'')+', te escribimos de *pidemas.pe*.','Tienes un servicio por pagar:','• '+svc+' '+ref(o.id)+' · '+fch(o.entregado_en||o.creado_en),'','*Total: '+M(c.pend)+'*','',...yapeTxt(),'','Envíanos la captura por aquí. ¡Gracias!'].join('\n');
+        const msg=['*pidemas.pe*','Hola'+(n1?' '+n1:'')+', tienes un pago pendiente de *'+M(c.pend)+'* ('+svc+' '+ref(o.id)+').',...yapeTxt(),'Envíanos la captura por aquí. ¡Gracias!'].join('\n');
         window.open('https://wa.me/'+(w2||'')+'?text='+encodeURIComponent(msg),'_blank','noopener');return}
       const op='',er=w.querySelector('[data-err]');er.style.display='none';
       b.disabled=true;const t0=b.textContent;b.textContent='Guardando…';
@@ -4998,7 +4998,7 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
       if(f.f==='hist'){h+=H.length?`<div class="cd">${H.map(p=>`<div class="rowb" style="cursor:default"><span class="tx"><b>${E(pcNom(p))} · ${E(ref(p.id))}</b><span>${E(pcSvc(p))} · ${E(pcMet[p.pidemas_cobro_metodo]||p.pidemas_cobro_metodo||'')}${p.pidemas_cobro_ref?' · '+E(p.pidemas_cobro_ref):''} · ${E(fecha(p.pidemas_cobrado_en))}</span></span><b style="white-space:nowrap">${M(pcMonto(p))}</b><button type="button" class="b" style="height:36px;width:auto;padding:0 10px;font-size:13px" data-sa="undo:${E(p.id)}">Deshacer</button></div>`).join('')}</div>`:vacio('Todavía no hay cobros registrados aquí.');return {body:h}}
       if(!GS.length)return {body:h+vacio('No hay nada por cobrar. Todo al día.')};
       h+=GS.map(g=>{const ab=!!f.ab[g.k],w=telW(g.tel),met=f.met[g.k]||'yape';
-        const msg=['*Pidemás · Pagos pendientes*','Hola'+(g.nom?' '+g.nom.split(' ')[0]:'')+', te escribimos de *pidemas.pe*.','Tienes '+g.L.length+' servicio'+(g.L.length===1?'':'s')+' por pagar:',...g.L.map(p=>'• '+pcSvc(p)+' '+ref(p.id)+' · '+fch(p.entregado_en||p.creado_en)+' · '+M(pcMonto(p))),'','*Total: '+M(g.tot)+'*','',...yapeTxt(),'','Envíanos la captura por aquí. ¡Gracias!'].join('\n');
+        const msg=['*pidemas.pe*','Hola'+(g.nom?' '+g.nom.split(' ')[0]:'')+', tienes '+(g.L.length===1?'un pago pendiente':g.L.length+' pagos pendientes')+':',...g.L.map(p=>'• '+pcSvc(p)+' '+ref(p.id)+' · '+M(pcMonto(p))),'*Total: '+M(g.tot)+'*',...yapeTxt(),'Envíanos la captura por aquí. ¡Gracias!'].join('\n');
         return `<div class="cd"><button type="button" class="rowb" data-sa="ab:${E(g.k)}" style="border:0;background:none;padding:0;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer"><span class="tx"><b>${E(g.nom)}</b><span>${g.L.length} pedido${g.L.length===1?'':'s'}${g.ent<g.L.length?' · '+(g.L.length-g.ent)+' en curso':''}${g.tel?' · '+E(g.tel):''}</span></span><b style="font-size:17px;white-space:nowrap">${M(g.tot)}</b></button>
           ${ab?`<div>${g.L.map(p=>`<div class="rowb" style="cursor:default"><span class="tx"><b>${E(pcSvc(p))} · ${E(ref(p.id))}</b><span>${E(fch(p.entregado_en||p.creado_en))} · ${est(p)==='entregado'?'Entregado':'En curso'} · ${String(p.pago_servicio_momento||'')==='al_final'?'Al final':'Yape'}</span></span><b style="white-space:nowrap">${M(pcMonto(p))}</b><button type="button" class="b" style="height:36px;width:auto;padding:0 10px;font-size:13px" data-sa="uno:${E(g.k)}:${E(p.id)}">Cobrado</button></div>`).join('')}</div>
             <div class="lbl" style="margin:6px 0 -2px">¿Cómo te pagó?</div><div class="chips" style="flex-wrap:wrap">${['yape','efectivo','transferencia'].map(m=>`<button type="button" class="${met===m?'on':''}" data-sa="met:${E(g.k)}:${m}">${pcMet[m]}</button>`).join('')}</div>
