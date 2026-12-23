@@ -829,9 +829,8 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
      Yape: se sube la captura. Efectivo: el motorizado confirma en su app que lo recibió. */
   const SL_MET=['Efectivo','Yape'];
   function slMetodo(){const m=SL.met||'',dig=m&&m!=='Efectivo',c=SL.cap;
-    return `<div class="fld"><label>¿Cómo le pagaste?</label><div class="chips" style="flex-wrap:wrap">${SL_MET.map(x=>`<button type="button" data-sx="met:${x}" class="${m===x?'on':''}">${x}</button>`).join('')}</div></div>`
-      +(m?`<div style="font-size:13px;color:#6B5E55;line-height:1.4">El motorizado recibirá un aviso para <b>confirmar en su app</b> que recibió el ${m==='Yape'?'Yape':'efectivo'}. Así queda la constancia.</div>`:'')
-      +`<div class="fld"><label for="slN">Detalle (opcional)</label><input id="slN" value="${E(SL.nota)}" data-in="sln" maxlength="200" placeholder="${dig?'Ej. N.° de operación':'Ej. Le entregué en la oficina'}"></div>`}
+    return `<div class="fld"><label>¿Cómo le pagaste?</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:#F4EEE9">${SL_MET.map(x=>`<button type="button" data-sx="met:${x}" aria-pressed="${m===x}" style="height:46px;border:0;border-radius:11px;background:${m===x?'#FFFFFF':'transparent'};box-shadow:${m===x?'0 1px 4px rgba(31,26,23,.15)':'none'};color:${m===x?'#1F1A17':'#6B5E55'};font:800 15px PdInter,Inter,system-ui,sans-serif;cursor:pointer">${x}</button>`).join('')}</div></div>`
+      +(m?`<div style="font-size:13px;color:#6B5E55;line-height:1.4">El motorizado recibirá un aviso para <b>confirmar en su app</b> que recibió el ${m==='Yape'?'Yape':'efectivo'}. Así queda la constancia.</div>`:'')}
   async function slSubirCap(row,fl){const ext=/pdf/.test(fl.type)?'pdf':fl.type==='image/png'?'png':fl.type==='image/webp'?'webp':'jpg';
     const path='boletas/'+row.motorizado_id+'/pago-'+row.id+'-'+Date.now().toString(36)+'.'+ext;
     const up=await D().storage.from('docs-motorizados').upload(path,fl,{contentType:fl.type});if(up.error)throw up.error;
