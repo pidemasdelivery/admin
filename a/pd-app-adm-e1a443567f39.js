@@ -47,15 +47,15 @@
   const HUBS={
     'inicio':{t:'Pedidos',ic:'nvPed'},
     'h:moto':{t:'Motorizados',ic:'nvMoto',k:'Motorizados',sec:[
-      ['Motorizados',[['motorizados / gps','Motorizados y GPS','pin'],['perfil del motorizado','Editar perfil','list'],['crear motorizado','Crear motorizado','plus'],['suspender / reactivar cuentas','Suspender o reactivar','shield'],['ver panel del motorizado','Ver su panel','list'],['motorizados en línea','Motorizados en línea','pin'],['alertas a motorizados','Alertas a motorizados','alert'],['postulantes motorizados','Postulantes a motorizado','user']]],
+      ['Motorizados',[['motorizados / gps','Motorizados y GPS','pin'],['perfil del motorizado','Editar perfil','list'],['crear motorizado','Crear motorizado','plus'],['suspender / reactivar cuentas','Suspender o reactivar','shield'],['alertas a motorizados','Alertas a motorizados','alert'],['postulantes motorizados','Postulantes a motorizado','user']]],
       ['Caja y sueldos',[['t:caja','Caja','cash'],['t:sueldo','Sueldos','wallet']]],
       ['Documentos',[['contratos','Contratos','list']]]]},
     'h:neg':{t:'Negocios',ic:'nvNeg',k:'Negocios',sec:[
-      ['Negocios',[['configurar negocios','Configurar negocios','store'],['crear negocio','Crear negocio','plus'],['solicitudes de afiliación','Solicitudes de afiliación','tag'],['invitación a negocios','Invitación a negocios','send'],['avisos a negocios','Avisos a negocios','send'],['negocios en línea','Negocios en línea','store'],['delivery por local','Delivery por local','cash']]],
+      ['Negocios',[['configurar negocios','Configurar negocios','store'],['crear negocio','Crear negocio','plus'],['solicitudes de afiliación','Solicitudes de afiliación','tag'],['avisos a negocios','Avisos a negocios','send'],['negocios en línea','Negocios en línea','store']]],
       ['Cobros y pagos',[['por cobrar a negocios','Por cobrar a negocios','cash'],['por pagar a negocios','Por pagar a negocios','wallet']]]]},
     'h:mas':{t:'Más',ic:'nvMas',k:'Más',sec:[
-      ['Pedidos',[['pedido desde whatsapp','Pedido desde WhatsApp (IA)','send'],['asignación automática','Asignación automática','swap'],['calificaciones','Calificaciones','star']]],
-      ['Servicios',[['recojo y entrega','Recojo y entrega','swap'],['empresas','Entregas empresariales','box'],['clientes frecuentes','Clientes frecuentes','star'],['compra','Compra','cash'],['encomienda','Encomienda','box'],['cotizar delivery','Cotizar delivery','tag'],['cotizaciones','Cotizaciones','list'],['tarifas','Tarifas','tag'],['tarifario','Historial del tarifario','tag'],['agencias','Agencias','pin'],['lugares de compra','Lugares de compra','store']]],
+      ['Pedidos',[['pedido desde whatsapp','Pedido desde WhatsApp (IA)','send'],['asignación automática','Asignación automática','swap']]],
+      ['Servicios',[['recojo y entrega','Recojo y entrega','swap'],['empresas','Entregas empresariales','box'],['clientes frecuentes','Clientes frecuentes','star'],['compra','Compra','cash'],['encomienda','Encomienda','box'],['cotizar delivery','Cotizar delivery','tag'],['tarifas','Tarifas','tag'],['agencias','Agencias','pin'],['lugares de compra','Lugares de compra','store']]],
       ['Clientes',[['t:clientes','Clientes','group'],['en línea','En línea y hoy','group'],['registros','Registros de cuentas','user'],['libro de reclamaciones','Libro de reclamaciones','list'],['lista negra','Lista negra','x']]],
       ['Contabilidad',[['crear contadora','Crear contadora','plus'],['contabilidad','Contabilidad y contadora','list'],['facturas','Facturas para la contadora','list']]],
       ['Configuración',[['horario','Horario de Pidemás','clock'],['whatsapp con ia','WhatsApp con IA','send'],['qr yape','QR Yape','phone'],['pasarela culqi','Pasarela Culqi (Yape en línea)','cash'],['códigos de descuento','Códigos de descuento','tag']]],
@@ -438,7 +438,7 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
       h+=`<div class="mt" role="button" tabindex="0" data-it="deliverys del día" data-gk="Pedidos" style="width:100%;position:relative${oc?';min-height:64px;justify-content:center':''}"><span>Deliverys de hoy</span>${oc?'':`<b>${M(th)}</b><small>${Lh.length} ${Lh.length===1?'delivery':'deliverys'}${ph>0?' · Pidemás '+M(ph)+' · Motorizados '+M(r2(th-ph)):''}</small>`}<button type="button" data-ddojo="1" aria-label="${oc?'Mostrar montos':'Ocultar montos'}" style="position:absolute;top:8px;right:8px;width:48px;height:48px;border:0;background:transparent;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#6B5E55;cursor:pointer">${ddOjo(oc)}</button></div>`}}
     h+=`<div class="cols2"><button type="button" class="mt" data-t="sueldo"><span>Sueldos</span><b>${E(kp[1]||'—')}</b></button><button type="button" class="mt" data-t="caja"><span>Cajas</span><b>${E(kp[2]||'—')}</b></button></div>`;
     h+=`<div class="fld"><label for="aQ" style="position:absolute;width:1px;height:1px;overflow:hidden">Buscar pedido</label><input id="aQ" type="search" placeholder="N.º de pedido, cliente o teléfono" value="${E(q)}" data-in="q"></div>`;
-    {const AT=[['asignación automática','Asignación automática',IC.swap],['calificaciones','Calificaciones',IC.star]];
+    {const AT=[['asignación automática','Asignación automática',IC.swap]];
      h+=`<div class="atj">${AT.map(([k,n,ic])=>{const x=bdOf(k);return `<button type="button" data-it="${E(k)}" data-gk="Pedidos">${ic}${E(n)}${x?`<span class="bd">${x}</span>`:''}</button>`}).join('')}</div>`}
     h+=`<div class="chW"><div class="chips">${CH.map((c,i)=>`<button type="button" data-c="${c[0]}" class="${chip===c[0]?'on':''}">${c[1]}${cnt[i]?' · '+cnt[i]:''}</button>`).join('')}</div></div>`;
     if(chip==='moto'){const MS=MOTOS().map(mo=>({id:String(mo.id),n:mo.nombre_completo||'Motorizado',c:todos.filter(o=>String(o.motorizado_id)===String(mo.id)).length})).filter(x=>x.c).sort((a,b)=>b.c-a.c);
@@ -2435,19 +2435,6 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
         if(quien!=='admin'){const r=await D().from('movimientos_caja').insert(L2.map(y=>({motorizado_id:quien,pedido_id:y.id,tipo:'retiro',monto:r2(y.subtotal),descripcion:'PAGO A NEGOCIO · '+(n.nombre||'Negocio')+' · Pedido '+ref(y.id)})));if(r.error){mal('No se pudo registrar en la caja: '+r.error.message);return}}
         ok('Pago al negocio registrado');recargar(k)}}};
 
-  /* --- Calificaciones --- */
-  SEC['calificaciones']={g:'Control de pedidos',t:'Calificaciones',rf:1,
-    load:async()=>{const b=await baseCtl();const {data,error}=await D().from('calificaciones').select('*').order('creado_en',{ascending:false}).limit(500);if(error)throw error;return {b,C:data||[]}},
-    v(){const c=datos('calificaciones',this.load);if(!c.data)return {body:cargando(c)};const {b,C}=c.data;
-      const prom=(k,kk)=>{const g=new Map();C.forEach(x=>{const id=x[kk],v=Number(x[k]);if(!id||!v)return;const y=g.get(String(id))||{s:0,n:0};y.s+=v;y.n++;g.set(String(id),y)});return [...g].map(([id,y])=>({id,p:y.s/y.n,n:y.n})).sort((a,b2)=>b2.p-a.p)};
-      const st=v=>'★'.repeat(Math.round(v))+'☆'.repeat(5-Math.round(v));const pm=prom('estrellas_motorizado','motorizado_id'),pn=prom('estrellas_negocio','negocio_id');
-      const malas=C.filter(x=>Math.min(x.estrellas_negocio||5,x.estrellas_motorizado||5)<=2||x.comentario).slice(0,25);
-      const lista=(L2,nom)=>L2.length?L2.map(x=>fila(E(nom(x.id)),x.n+' calificación'+(x.n===1?'':'es'),`<span style="white-space:nowrap"><span class="stars">${st(x.p)}</span> <b>${x.p.toFixed(1)}</b></span>`)).join(''):'<div style="color:#6B5E55;font-size:15px">Aún no hay.</div>';
-      let h=`<div class="amt"><div class="k">Calificaciones recibidas</div><div class="n">${C.length}</div><div class="pill">Últimas 500</div></div>`;
-      h+=`<div class="cd"><div class="lbl">Motorizados</div>${lista(pm,id=>mN(b,id))}</div><div class="cd"><div class="lbl">Negocios</div>${lista(pn,id=>(b.negs.find(n=>String(n.id)===id)||{}).nombre||'Negocio')}</div>`;
-      h+=`<div class="cd"><div class="lbl">Comentarios y calificaciones bajas</div>${malas.length?malas.map(x=>fila(E(ref(x.pedido_id))+' · negocio '+(x.estrellas_negocio||'—')+'★ · motorizado '+(x.estrellas_motorizado||'—')+'★',E(x.comentario||'Sin comentario')+' · '+E(fecha(x.creado_en)))).join(''):'<div style="color:#6B5E55;font-size:15px">Sin comentarios.</div>'}</div>`;
-      return {body:h}}};
-
   /* --- Asignación automática --- */
   SEC['asignación automática']={g:'Control de pedidos',t:'Asignación automática',
     load:async()=>{const r=await D().from('ajustes').select('valor').eq('clave','auto_asignar').maybeSingle();return Object.assign({on:false,min:3},(r.data&&r.data.valor)||{})},
@@ -2846,34 +2833,6 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
       return {body:h}},
     async a(x){const k='negocios en línea';if(String(x).startsWith('dia:')){const d=String(x).slice(4);SF[k].dia=d===dmHoy()?null:d;SF[k]._rl=Date.now();recargar(k)}}};
   /* --- Motorizados conectados (app del motorizado abierta) --- */
-  SEC['motorizados en línea']={g:'Motorizados',t:'Motorizados en línea',rf:1,
-    load:async()=>{const r=await D().rpc('admin_presencia_motorizados');if(r.error)throw r.error;return r.data||[]},
-    v(){const k='motorizados en línea',c=datos(k,this.load),f=SF[k];if(!c.data)return {body:cargando(c)};
-      if(Date.now()-(f._rl||0)>30000){f._rl=Date.now();if(c.t&&Date.now()-c.t>25000)setTimeout(()=>recargar(k),0)}
-      const L2=c.data,on=L2.filter(x=>x.en_linea),hoy=L2.filter(x=>!x.en_linea&&x.ultima),nun=L2.filter(x=>!x.en_linea&&!x.ultima);
-      const D2='display:block;font-size:13.5px;color:#6B5E55;line-height:1.35;overflow-wrap:anywhere';
-      const chip=(t,co,bg)=>`<span style="display:inline-block;font-size:12px;font-weight:700;color:${co};background:${bg};border-radius:999px;padding:2px 8px">${t}</span>`;
-      const hh=t=>{if(!t)return '';const [H,M]=String(t).split(':').map(Number);const d=new Date();d.setHours(H,M||0,0,0);return d.toLocaleTimeString('es-PE',{hour:'numeric',minute:'2-digit'}).replace(/\s?a\.\s?m\./,' am').replace(/\s?p\.\s?m\./,' pm')};
-      const fil=x=>{const t=String(x.telefono||'').replace(/\D/g,'').slice(-9),ini=String(x.nombre||'M').trim().charAt(0).toUpperCase();
-        const est=x.en_descanso?chip('En descanso'+(x.en_descanso_desde?' desde las '+hora(new Date(x.en_descanso_desde)):''),'#B45309','#FEF3C7'):x.disponible?chip('Disponible','#15803D','#E6F4EA'):chip('No disponible','#6B5E55','#F3ECE6');
-        const gps=x.ultima_ubicacion?(Date.now()-new Date(x.ultima_ubicacion).getTime()<5*60e3?chip('GPS activo','#1D4ED8','#E0EAFF'):chip('GPS: '+fecha(x.ultima_ubicacion),'#6B5E55','#F3ECE6')):chip('Sin GPS','#B42318','#FDECEC');
-        const cuando=x.en_linea?'Conectado desde las '+hora(new Date(x.primera)):x.ultima?'Hoy de '+hora(new Date(x.primera))+' a '+hora(new Date(x.ultima)):x.ultima_vez?'Última vez: '+fecha(x.ultima_vez):'Todavía no abre su app';
-        return `<div style="display:flex;gap:12px;align-items:flex-start;padding:12px 0 12px 10px;border-left:4px solid ${x.en_linea?'#15803D':x.ultima?'#E3CFC2':'#F1E4DA'};border-bottom:1px solid #F1E4DA">
-          <span style="position:relative;flex:0 0 44px;width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#FDEBDF;color:#C4410C;font-weight:800;font-size:17px">${E(ini)}${x.en_linea?'<span style="position:absolute;right:-3px;bottom:-3px;width:14px;height:14px;border-radius:50%;background:#16A34A;border:2px solid #fff"></span>':''}</span>
-          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
-            <b style="display:block;font-size:16px;overflow-wrap:anywhere">${E(x.nombre||'Motorizado')}</b>
-            ${x.placa||x.horario_inicio?`<span style="${D2}">${x.placa?'Placa '+E(x.placa):''}${x.placa&&x.horario_inicio?' · ':''}${x.horario_inicio?'Horario '+E(hh(x.horario_inicio))+' a '+E(hh(x.horario_fin)):''}</span>`:''}
-            <div style="display:flex;flex-wrap:wrap;gap:6px">${x.en_linea?chip('En línea','#15803D','#E6F4EA'):''}${est}${gps}${x.pedidos_en_curso?chip(x.pedidos_en_curso+(x.pedidos_en_curso>1?' pedidos':' pedido')+' en curso','#C4410C','#FDEBDF'):''}${x.ultima?chip(x.app?'App instalada':'Desde el navegador','#4A3F38','#F3ECE6'):''}</div>
-            <span style="${D2}">${E(cuando)}</span>
-            ${x.ultima?`<span style="${D2}">⏱️ Unos ${Math.max(1,x.minutos||1)} min con la app abierta hoy</span>`:''}
-            ${t&&/^9/.test(t)?`<div style="display:flex;gap:8px;margin-top:4px"><a class="b" style="height:38px;padding:0 14px;font-size:14px" href="tel:+51${t}">Llamar</a><a class="b" style="height:38px;padding:0 14px;font-size:14px;color:#15803D" href="https://wa.me/51${t}" target="_blank" rel="noopener">WhatsApp</a></div>`:''}
-          </div></div>`};
-      let h=`<div class="cd"><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div style="border-radius:14px;background:#E6F4EA;padding:10px 12px"><div style="font-size:24px;font-weight:800;color:#15803D">${on.length}</div><div style="font-size:13px;color:#4A3F38;font-weight:600">En línea ahora</div></div><div style="border-radius:14px;background:#FDEBDF;padding:10px 12px"><div style="font-size:24px;font-weight:800;color:#C4410C">${on.length+hoy.length}</div><div style="font-size:13px;color:#4A3F38;font-weight:600">Entraron hoy</div></div><div style="border-radius:14px;background:#F3ECE6;padding:10px 12px"><div style="font-size:24px;font-weight:800;color:#4A3F38">${nun.length}</div><div style="font-size:13px;color:#4A3F38;font-weight:600">Sin entrar hoy</div></div></div><span style="font-size:14px;color:#6B5E55">Un motorizado está en línea cuando tiene su app abierta. Se actualiza solo cada 30 segundos.</span></div>`;
-      h+=`<div class="lbl" style="margin:6px 4px 0">En línea ahora</div>`+(on.length?`<div class="cd">${on.map(fil).join('')}</div>`:vacio('Ningún motorizado tiene su app abierta en este momento.'));
-      h+=`<div class="lbl" style="margin:6px 4px 0">Entraron hoy</div>`+(hoy.length?`<div class="cd">${hoy.map(fil).join('')}</div>`:vacio('Todavía no entró ningún otro motorizado hoy.'));
-      h+=`<div class="lbl" style="margin:6px 4px 0">Sin entrar hoy</div>`+(nun.length?`<div class="cd">${nun.map(fil).join('')}</div>`:vacio('Todos los motorizados entraron hoy.'));
-      return {body:h}},
-    async a(){}};
   /* --- Documentos de motorizados: boletas de pago y contratos --- */
   const DM_B='docs-motorizados';
   const dmMES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -3292,81 +3251,12 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
         const r=await D().rpc('pd_avisar_negocios',{p_items:ids.map(n=>({negocio_id:n.negocio_id,titulo:avTxt(f.tit,n),mensaje:avTxt(f.msg,n)}))});
         if(r.error)throw r.error;
         f.sel={};if(c)c.t=0;ok('Aviso enviado a '+ids.length+' negocio'+(ids.length===1?'':'s')+'.')}}};
-  SEC['invitación a negocios']={g:'Negocios',t:'Invitación a negocios',rf:0,
-    load:async()=>{let fe='';try{const a=await D().from('ajustes_pidemas').select('valor').eq('clave','firma_empresa').maybeSingle();const p=a&&a.data&&a.data.valor&&a.data.valor.path;
-        if(p){const G=window.__pdFeCache||(window.__pdFeCache={});if(G[p])fe=G[p];else{const r=await D().storage.from('docs-motorizados').createSignedUrl(p,3600);const u=r.data&&r.data.signedUrl;if(u){const b=await (await fetch(u)).blob();fe=await new Promise((ok2,ko)=>{const rd=new FileReader();rd.onload=()=>ok2(rd.result);rd.onerror=ko;rd.readAsDataURL(b)});G[p]=fe}}}}catch(_){}return {fe}},
-    v(){const k='invitación a negocios',c=datos(k,this.load),f=SF[k];const fe=c.data&&c.data.fe||'';
-      let h=U.note('Carta para invitar a un negocio a Pidemás, con los beneficios que obtiene. Escribe el nombre del negocio y descárgala en PDF: el archivo lleva el nombre del negocio, listo para enviarlo por WhatsApp o imprimirlo.');
-      h+=`<div class="cd"><div class="fld"><label for="ivN">Nombre del negocio</label><input id="ivN" value="${E(f.neg||'')}" placeholder="Ej. Pollería El Chalán" data-in="iv:neg" autocomplete="off" maxlength="80"></div>
-        <div class="fld"><label for="ivT">Tipo de negocio</label><select id="ivT" data-in="iv:tipo">${IV_GR.map(g=>`<optgroup label="${E(g[1])}">${g[2].map(t=>`<option${(f.tipo||'Restaurantes')===t?' selected':''}>${E(t)}</option>`).join('')}</optgroup>`).join('')}</select><span style="font-size:13px;color:#6B5E55">La carta habla de «${E(ivT(f.tipo||'Restaurantes').lista)}» según el tipo.</span></div>
-        <div class="fld"><label for="ivA">Dirigida a (opcional)</label><input id="ivA" value="${E(f.at||'')}" placeholder="Ej. Sr. Juan Pérez, dueño" data-in="iv:at" autocomplete="off" maxlength="80"></div>
-        <button type="button" class="b o" data-sa="pdf"${String(f.neg||'').trim()?'':' disabled'} id="ivB">Descargar PDF</button>${navigator.share?`<button type="button" class="b" data-sa="share"${String(f.neg||'').trim()?'':' disabled'} id="ivS">Compartir</button>`:''}</div>`;
-      h+=`<div class="lbl" style="margin:6px 4px 0">Vista previa</div><div class="cd" id="ivPrev" style="font-size:14.5px;line-height:1.5;gap:6px">${ivHtml(f.neg,f.at,fe,f.tipo).replace('<div class="firmas">','<div class="firmas" style="margin-top:6px;text-align:center">').replace(/<img class="im"/,'<img class="im" style="max-height:70px;display:block;margin:0 auto"')}</div>`;
-      return {body:h}},
-    async a(x){const k='invitación a negocios',f=SF[k],c=C2['s:'+k],fe=c&&c.data&&c.data.fe||'';const neg=String(f.neg||'').trim();if(!neg){mal('Escribe el nombre del negocio.');return}
-      const nom='Invitacion-Pidemas-'+neg.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'');
-      const html=ivHtml(neg,f.at,fe,f.tipo),tit='Invitación a '+neg;
-      if(x==='pdf'){try{await window.pdDescargarPdf(tit,html,nom);ok('Listo: se descargó «'+nom+'.pdf».')}catch(e){mal('No se pudo crear el PDF: '+String(e&&e.message||e))}return}
-      if(x==='share'){try{const b=await window.pdPdf(tit,html);const fl=new File([b],nom+'.pdf',{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[fl]}))await navigator.share({files:[fl],title:tit,text:'Invitación para que '+neg+' sea parte de pidemas.pe. Afíliate en pidemas.pe/inscripcion'});else{await window.pdDescargarPdf(tit,html,nom);ok('Tu celular no deja compartir el archivo directamente; se descargó «'+nom+'.pdf».')}}catch(e){if(!/abort/i.test(String(e&&e.name||e)))mal('No se pudo compartir: '+String(e&&e.message||e))}return}}};
   window.__pdIvPrev=()=>{const f=SF['invitación a negocios']||{},c=C2['s:invitación a negocios'],fe=c&&c.data&&c.data.fe||'',r=root&&root.getElementById('ivPrev');if(r)r.innerHTML=ivHtml(f.neg,f.at,fe,f.tipo).replace('<div class="firmas">','<div class="firmas" style="margin-top:6px;text-align:center">').replace(/<img class="im"/,'<img class="im" style="max-height:70px;display:block;margin:0 auto"');const on=!!String(f.neg||'').trim();['ivB','ivS'].forEach(i=>{const b=root&&root.getElementById(i);if(b)b.disabled=!on})};
   /* --- Delivery por local (solo admin): cuánto deja en delivery cada local, de tienda o de servicios (recojo, compra, encomienda) --- */
   const dlDia=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'America/Lima'});
   const dlN=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
   const dlParte=t=>{const s=String(t||'').trim(),m=s.match(/^(.*?)\s*\(([^)]*)\)\s*$/);return m?{b:m[1].trim(),s:m[2].trim()}:{b:s,s:''}};
   const dlTipo=o=>o.tipo_servicio==='recojo_entrega'?'Recojo y entrega':o.tipo_servicio==='compra'?'Compra':o.tipo_servicio==='encomienda'?'Encomienda':o.negocio_id?'Tienda':(o.tipo_servicio?String(o.tipo_servicio).replace(/_/g,' '):'Otro');
-  SEC['delivery por local']={g:'Negocios',t:'Delivery por local',rf:1,
-    load:async()=>{const desde=new Date(Date.now()-120*864e5).toISOString();
-      const [p,n]=await Promise.all([
-        D().from('pedidos').select('id,negocio_id,tipo_servicio,costo_delivery,cobro_pedido,entregado_en,nombre_remitente,nombre_cliente,nombre_receptor,direccion_recojo,direccion_entrega,lugar_compra').eq('estado','entregado').gte('entregado_en',desde).order('entregado_en',{ascending:false}).limit(8000),
-        D().from('negocios').select('id,nombre,logo_url').limit(2000)]);
-      if(p.error)throw p.error;if(n.error)throw n.error;return {P:p.data||[],N:new Map((n.data||[]).map(x=>[x.id,x.nombre])),LG:new Map((n.data||[]).map(x=>[x.id,x.logo_url]))}},
-    v(){const k='delivery por local',c=datos(k,this.load),f=SF[k];
-      if(!c.data)return {body:cargando(c)};
-      const hoy=dlDia(Date.now()),{P,N,LG}=c.data;f.per=f.per||'mes';
-      const sum=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.toLocaleDateString('en-CA')};
-      const mes=hoy.slice(0,7),mp=(()=>{const x=new Date(hoy.slice(0,7)+'-15T12:00:00');x.setMonth(x.getMonth()-1);return x.toLocaleDateString('en-CA').slice(0,7)})();
-      const PER=[['hoy','Hoy',d=>d===hoy],['7','7 días',d=>d>sum(hoy,-7)],['mes','Este mes',d=>d.slice(0,7)===mes],['mp','Mes pasado',d=>d.slice(0,7)===mp],['90','90 días',d=>d>sum(hoy,-90)]];
-      const per=PER.find(x=>x[0]===f.per)||PER[2],L0=P.filter(o=>o.entregado_en&&per[2](dlDia(o.entregado_en)));
-      /* agrupar: tienda por negocio; servicios por nombre del local (y su sede). Si un pedido no dice la sede, se toma por la dirección de recojo */
-      const sedes=new Map();
-      P.forEach(o=>{if(o.negocio_id&&!o.tipo_servicio)return;const r=dlParte(o.nombre_remitente||o.nombre_cliente);if(!r.s)return;const b=dlN(r.b),s=dlN(r.s);if(!b)return;
-        if(!sedes.has(b))sedes.set(b,new Map());const m=sedes.get(b);if(!m.has(s))m.set(s,new Set());const dr=dlN(o.direccion_recojo);if(dr&&o.tipo_servicio!=='compra')m.get(s).add(dr)});
-      const G=new Map();
-      L0.forEach(o=>{let key,nom,sub='';
-        if(o.negocio_id&&!o.tipo_servicio){key='n:'+o.negocio_id;nom=N.get(o.negocio_id)||'Negocio';sub='Tienda'}
-        else{const r=dlParte(o.nombre_remitente||o.nombre_cliente);let b=dlN(r.b),s=dlN(r.s),sd=r.s;
-          if(!b||b==='cliente'){key='s:';nom='Sin nombre'}
-          else{if(!s&&sedes.has(b)){const dr=dlN(o.direccion_recojo);for(const [ss,dd] of sedes.get(b))if(dr&&dd.has(dr)){s=ss;break}
-              if(s){const o2=P.find(z=>{const q=dlParte(z.nombre_remitente||z.nombre_cliente);return dlN(q.b)===b&&dlN(q.s)===s});sd=o2?dlParte(o2.nombre_remitente||o2.nombre_cliente).s:s}}
-            key='s:'+b+'|'+s;nom=r.b+(sd?' ('+sd+')':'')}}
-        if(!G.has(key))G.set(key,{key,nom,sub,logo:o.negocio_id&&!o.tipo_servicio?LG.get(o.negocio_id):null,L:[],t:0,T:{},cp:0});const g=G.get(key),v=Number(o.costo_delivery)||0,tp=dlTipo(o);
-        g.L.push(o);g.t+=v;g.cp+=Number(o.cobro_pedido)||0;g.T[tp]=g.T[tp]||{n:0,t:0};g.T[tp].n++;g.T[tp].t+=v});
-      const R=[...G.values()].sort((a,b)=>b.t-a.t||b.L.length-a.L.length),tot=R.reduce((a,x)=>a+x.t,0);
-      const CH=(t,co,bg)=>`<span style="display:inline-block;font-size:12px;font-weight:700;color:${co};background:${bg};border-radius:999px;padding:3px 9px;white-space:nowrap">${t}</span>`;
-      const D2='display:block;font-size:13.5px;color:#6B5E55;line-height:1.35;overflow-wrap:anywhere';
-      let h=`<div style="display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px;scrollbar-width:none">${PER.map(x=>{const on=f.per===x[0];return `<button type="button" data-sa="per:${x[0]}" style="flex:0 0 auto;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;border:1px solid ${on?'#C4410C':'#E3CFC2'};background:${on?'#C4410C':'#fff'};color:${on?'#fff':'#4A3F38'}">${x[1]}</button>`}).join('')}</div>`;
-      const cpT=R.reduce((a,x)=>a+x.cp,0);
-      h+=`<div class="amt"><div class="k">Delivery cobrado · ${E(per[1].toLowerCase())}</div><div class="n">${M(r2(tot))}</div><div class="pill">${L0.length} ${L0.length===1?'entrega':'entregas'} · ${R.length} ${R.length===1?'local':'locales'}</div></div>`;
-      if(cpT>0.004)h+=`<div class="sum"><div class="li t"><span>Pedidos cobrados para los locales</span><b>${M(r2(cpT))}</b></div><span style="${D2}">Es dinero de los locales, no es delivery.</span></div>`;
-      h+=U.note('Solo el delivery de pedidos <b>entregados</b>, agrupado por negocio de la tienda o por local y sede que pide el servicio.');
-      if(!R.length)h+=`<div class="cd" style="text-align:center;color:#6B5E55">No hay entregas en este periodo.</div>`;
-      else h+=`<div class="cd">`+R.map((g,i)=>{const ab=f.open===g.key,pc=tot>0?Math.round(g.t*100/tot):0,ini=String(g.nom||'L').trim().charAt(0).toUpperCase();
-        const ava=g.logo?`<img src="${E(g.logo)}" alt="" style="width:44px;height:44px;border-radius:14px;object-fit:cover;background:#fff;border:1px solid #F1E4DA">`:`<span style="width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#FDEBDF;color:#C4410C;font-weight:800;font-size:17px">${E(ini)}</span>`;
-        return `<div style="padding:12px 0;${i?'border-top:1px solid #F1E4DA':''}"><button type="button" data-sa="ab:${E(g.key)}" aria-expanded="${ab}" style="all:unset;display:flex;gap:12px;align-items:flex-start;width:100%;cursor:pointer;box-sizing:border-box">
-          <span style="flex:0 0 44px">${ava}</span>
-          <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:5px">
-            <span style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><b style="font-size:16px;overflow-wrap:anywhere;min-width:0">${E(g.nom)}</b><b style="font-size:17px;white-space:nowrap">${M(r2(g.t))}</b></span>
-            <span style="${D2}">${g.L.length} ${g.L.length===1?'entrega':'entregas'} · ${pc}% del total</span>
-            <span style="display:block;height:6px;background:#F3ECE6;border-radius:99px;overflow:hidden"><span style="display:block;height:100%;width:${Math.max(pc,2)}%;background:#C4410C;border-radius:99px"></span></span>
-            <span style="display:flex;flex-wrap:wrap;gap:6px">${g.sub?CH(E(g.sub),'#C4410C','#FDEBDF'):''}${Object.entries(g.T).filter(([t])=>!(g.sub&&t==='Tienda')).map(([t,x])=>CH(E(t)+' · '+x.n,'#4A3F38','#F3ECE6')).join('')}${g.cp>0.004?CH('Pedidos cobrados '+M(r2(g.cp)),'#B45309','#FEF3C7'):''}</span>
-            <span style="font-size:14px;font-weight:700;color:#C4410C">${ab?'Ocultar pedidos':'Ver pedidos'}</span>
-          </span></button>
-          ${ab?`<div class="sum" style="margin:10px 0 0">`+g.L.map(o=>`<button type="button" class="li" data-sa="ped:${E(o.id)}" style="width:100%;background:transparent;border:0;padding:8px 0;font:inherit;color:inherit;cursor:pointer;text-align:left;align-items:flex-start"><span style="min-width:0">#${E(String(o.id).slice(0,8).toUpperCase())} · ${E(dlTipo(o))}<small style="${D2};font-size:12.5px">${E(new Date(o.entregado_en).toLocaleString('es-PE',{timeZone:'America/Lima',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}${o.lugar_compra?' · '+E(o.lugar_compra):''}${(o.nombre_receptor||o.direccion_entrega)?' · para '+E(o.nombre_receptor||o.direccion_entrega):''}</small></span><b style="white-space:nowrap;text-align:right">${M(Number(o.costo_delivery)||0)}${Number(o.cobro_pedido)>0?`<small style="display:block;font-size:11.5px;color:#B45309;font-weight:700">+ pedido ${M(o.cobro_pedido)}</small>`:''}</b></button>`).join('')+`</div>`:''}</div>`}).join('')+`</div>`;
-      return {body:h}},
-    async a(x){const f=SF['delivery por local'],i=x.indexOf(':'),p0=x.slice(0,i),v=x.slice(i+1);
-      if(p0==='per'){f.per=v;f.open=null;return}
-      if(p0==='ab'){f.open=f.open===v?null:v;return}
-      if(p0==='ped'){if(typeof window.pdAbrirPedidoAdmin==='function')window.pdAbrirPedidoAdmin(v);return}}};
   SEC['crear contadora']={g:'Contabilidad',t:'Crear contadora',
     v(){const k='crear contadora',f=SF[k];f.p=f.p||'nuevo';f.paso=f.paso||0;
       let h=`<div class="seg" style="grid-template-columns:1fr 1fr">${[['nuevo','Nueva contadora'],['cuentas','Cuentas de acceso']].map(x=>`<button type="button" class="${f.p===x[0]?'on':''}" data-sa="p:${x[0]}">${x[1]}</button>`).join('')}</div>`;
@@ -3582,13 +3472,6 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
         const cx=C2['s:'+k];((cx&&cx.data)||[]).forEach(y=>{if(String(y.id)===String(l.id)){y.latitud=r.lat;y.longitud=r.lng;if(!y.direccion)y.direccion=dir}});recargar(k);ok('Ubicación guardada')}}};
 
   /* --- Ver el panel de un motorizado (solo lectura, con la sesión de Pidemás) --- */
-  SEC['ver panel del motorizado']={g:'Motorizados',t:'Ver su panel',rf:1,
-    load:async()=>{const r=await D().from('motorizados').select('id,nombre_completo,telefono,activo').order('nombre_completo',{ascending:true});if(r.error)throw r.error;return r.data||[]},
-    v(){const c=datos('ver panel del motorizado',this.load);if(!c.data)return {body:cargando(c)};
-      let h=U.note('Abre la app del motorizado tal como la ve él, <b>solo para mirar</b>: no puedes avanzar pedidos ni tocar su caja, y él no pierde su sesión. Necesitas haber entrado al admin en este mismo teléfono.');
-      h+=c.data.length?`<div class="cd">${c.data.map(m=>{const ac=m.activo!==false;return `<div class="mv"><span class="ic" style="background:${ac?'#FDEBDF':'#F6EFE9'};color:${ac?'#C4410C':'#6B5E55'};font-weight:800;font-size:14px">${iniN(m.nombre_completo)}</span><span class="tx"><b>${E(m.nombre_completo||'Motorizado')}</b><span>${ac?'Activo':'Suspendido'}${m.telefono?' · '+E(m.telefono):''}</span></span><a class="b" style="height:38px;padding:0 12px;text-decoration:none" target="_blank" rel="noopener" href="${E(location.origin+'/motorizado/?ver='+m.id)}">Ver su panel</a></div>`}).join('')}</div>`:vacio('No hay motorizados.');
-      return {body:h}}};
-
   /* --- Suspender / reactivar cuentas --- */
   SEC['suspender / reactivar cuentas']={g:'Motorizados',t:'Suspender o reactivar',rf:1,
     load:async()=>{const r=await D().from('motorizados').select('id,nombre_completo,telefono,activo').order('nombre_completo',{ascending:true});if(r.error)throw r.error;return r.data||[]},
@@ -4150,95 +4033,10 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
         const r=await D().rpc('empresa_liq_deshacer',{p_liq:v});if(r.error){mal('No se pudo deshacer: '+r.error.message);return}recargar(k);return}
     }};
   /* ===== Cotizaciones hechas (admin y web): de una cotización se crea el pedido con las ubicaciones ya puestas ===== */
-  SEC['cotizaciones']={g:'Servicios',t:'Cotizaciones',rf:1,
-    load:async()=>{const r=await D().from('cotizaciones_delivery').select('id,creado_en,origen,estado,recojo_lat,recojo_lng,recojo_txt,entrega_lat,entrega_lng,entrega_txt,km,tarifa,pedido_id').not('entrega_lat','is',null).gte('creado_en',new Date(Date.now()-30*864e5).toISOString()).order('creado_en',{ascending:false}).limit(150);if(r.error)throw r.error;return r.data||[]},
-    v(){const k='cotizaciones',c=datos(k,this.load),f=SF[k];f.f=f.f||'mias';
-      const mia=x=>String(x.origen||'')==='admin';
-      let h='';if(!c.data)return {body:h+cargando(c)};
-      const L=c.data,nM=L.filter(mia).length,nW=L.length-nM;
-      h+=`<div class="chips"><button type="button" class="${f.f==='mias'?'on':''}" data-sa="f:mias">Mías · ${nM}</button><button type="button" class="${f.f==='web'?'on':''}" data-sa="f:web">De la web · ${nW}</button></div>`;
-      const LL=L.filter(x=>f.f==='mias'?mia(x):!mia(x));
-      const org=x=>{const o=String(x.origen||'');return o==='admin'?'':o.startsWith('negocio:')?'Negocio '+o.slice(8):o==='enlace'?'Enlace compartido':'pidemas.pe'};
-      const cor=t=>E(String(t||'Punto marcado en el mapa').split(',').slice(0,2).join(','));
-      h+=LL.length?LL.map(x=>`<div class="cd" style="gap:8px"><div class="row" style="justify-content:space-between;align-items:flex-start"><span style="font-size:13px;color:#6B5E55">${E(fch(x.creado_en))}${org(x)?' · '+E(org(x)):''}${x.km!=null?' · '+Number(x.km).toFixed(1)+' km':''}</span><b style="font-size:18px">${x.tarifa!=null?M(Number(x.tarifa)):''}</b></div>
-        <div style="display:flex;flex-direction:column;gap:4px;font-size:14.5px;line-height:1.35"><div><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#C4410C;margin-right:8px"></span>${cor(x.recojo_txt)}</div><div><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#1F1A17;margin-right:8px"></span>${cor(x.entrega_txt)}</div></div>
-        ${x.pedido_id?`<button type="button" class="b" style="height:44px;color:#15803D;border-color:#BFE3CB" data-sa="ver:${E(x.pedido_id)}">Pedido creado · ${E(ref(x.pedido_id))}</button>`:`<button type="button" class="b o" style="height:48px" data-sa="crear:${E(x.id)}">Crear pedido con esta ruta</button>`}</div>`).join('')
-        :vacio(f.f==='mias'?'Aún no hay cotizaciones tuyas. Las que hagas en «Cotizar delivery» aparecerán aquí.':'No hay cotizaciones de la web en los últimos 30 días.');
-      return {body:h}},
-    async a(arg){const k='cotizaciones',f=SF[k],c=datos(k,this.load);const i=arg.indexOf(':'),op=arg.slice(0,i),v=arg.slice(i+1);
-      if(op==='f'){f.f=v;return}
-      if(op==='ver'){try{abrirPedido(v)}catch(_){}return}
-      if(op==='crear'){const x=(c.data||[]).find(y=>String(y.id)===v);if(!x)return;
-        abrirWebSvc('recojo',{cot:{id:x.id,rlat:x.recojo_lat,rlng:x.recojo_lng,rtxt:x.recojo_txt,elat:x.entrega_lat,elng:x.entrega_lng,etxt:x.entrega_txt,tarifa:x.tarifa}});return}
-    }};
   SEC['cotizar delivery']={g:'Servicios',t:'Cotizar delivery',
     v(){
       return {body:U.note('Marca el punto de recojo y el de entrega: sale la tarifa con la distancia y el detalle, igual que en pidemas.pe/tarifario.')+`<button type="button" class="b o" style="height:54px;font-size:16px" data-sa="abrir">Abrir el cotizador</button>`}},
     async a(x){if(x==='abrir')abrirCotizador()}};
-  SEC['tarifario']={g:'Servicios',t:'Historial del tarifario',rf:1,
-    load:async()=>{const [r,bq,vs]=await Promise.all([D().from('cotizaciones_delivery').select('id,nombre,recojo_lat,recojo_lng,recojo_txt,entrega_lat,entrega_lng,entrega_txt,km,tarifa,estado,origen,creado_en,respondido_en,dispositivo,ip,pidio_en').order('creado_en',{ascending:false}).limit(2000),D().from('tarifario_bloqueos').select('*').eq('activo',true),D().from('tarifario_visitas').select('id,creado_en,dispositivo,lat,lng,origen').order('creado_en',{ascending:false}).limit(3000)]);if(r.error)throw r.error;const L=r.data||[];L.bloq=(bq&&bq.data)||[];L.vis=(vs&&vs.data)||[];L.visErr=vs&&vs.error?String(vs.error.message||vs.error):'';return L},
-    v(){const k='tarifario',c=datos(k,this.load),f=SF[k];if(!c.data)return {body:cargando(c)};f.fl=f.fl||'todo';
-      const L=c.data,hoyK=new Date().toLocaleDateString('es-PE',{timeZone:'America/Lima'}),esHoy=x=>new Date(x.creado_en).toLocaleDateString('es-PE',{timeZone:'America/Lima'})===hoyK;
-      const H=L.filter(esHoy),nC=H.filter(x=>x.estado==='consulta').length,nE=H.filter(x=>x.estado!=='consulta').length,nA=H.filter(x=>x.estado==='aceptada').length;
-      const st=x=>`<div style="display:flex;flex-direction:column;align-items:center;gap:2px;flex:1 1 0%"><b style="font-size:24px">${x[0]}</b><span style="font-size:13px;color:#6B5E55;text-align:center">${x[1]}</span></div>`;
-      let h=U.note('Cada vez que alguien calcula un precio en pidemas.pe/tarifario queda aquí, y también los enlaces que se envían a clientes con su respuesta.');
-      h+=`<div class="cd"><div class="lbl">Hoy</div><div style="display:flex;gap:8px">${[[nC,'Consultas de precio'],[nE,'Enlaces enviados'],[nA,'Aceptadas']].map(st).join('')}</div></div>`;
-      h+=`<div class="seg" style="grid-template-columns:repeat(5,minmax(0,1fr))">${[['todo','Todo'],['mapa','Mapa'],['enlace','Enlaces'],['consulta','Consultas'],['quien','Quién']].map(x=>`<button type="button" class="${f.fl===x[0]?'on':''}" data-sa="fl:${x[0]}">${x[1]}</button>`).join('')}</div>`;
-      if(f.fl==='mapa'){f.per=f.per||'7';
-        const VS=L.vis||[],ks=[...new Set(L.map(x=>x.dispositivo).concat(VS.map(x=>x.dispositivo)).filter(Boolean))],nom=new Map();L.forEach(x=>{if(x.dispositivo&&x.nombre&&!nom.has(x.dispositivo))nom.set(x.dispositivo,x.nombre)});
-        const lim=f.per==='hoy'||f.per==='todo'?0:Date.now()-Number(f.per)*864e5;
-        const V=VS.filter(x=>(f.per==='hoy'?esHoy(x):!lim||new Date(x.creado_en).getTime()>=lim)&&(!f.disp||x.dispositivo===f.disp));
-        f._mapV=V.map(x=>({p:[x.lat,x.lng],quien:nom.get(x.dispositivo)||(String(x.origen||'').startsWith('negocio:')?'Enlace del negocio '+String(x.origen).slice(8):x.dispositivo?'Teléfono '+(ks.indexOf(x.dispositivo)+1):'Sin identificar'),cuando:new Date(x.creado_en).toLocaleString('es-PE',{timeZone:'America/Lima',dateStyle:'short',timeStyle:'short'})}));
-        h+=`<div class="chips" style="flex-wrap:wrap">${[['hoy','Hoy'],['7','7 días'],['30','30 días'],['todo','Todo']].map(x=>`<button type="button" class="${f.per===x[0]?'on':''}" data-sa="per:${x[0]}">${x[1]}</button>`).join('')}</div>`;
-        if(f.disp)h+=`<div class="cd" style="flex-direction:row;align-items:center;gap:10px;border-color:#EBB896"><span style="flex:1 1 0%;font-size:14px">Solo <b>${E(nom.get(f.disp)||('Teléfono '+(ks.indexOf(f.disp)+1)))}</b></span><button type="button" class="b" style="height:38px;padding:0 12px" data-sa="disp:">Ver todos</button></div>`;
-        h+=`<div class="cd" style="padding:0;overflow:hidden"><div id="tqMapHost" style="height:440px;width:100%"></div></div>`;
-        h+=`<div class="cd" style="gap:4px"><span style="font-size:15px;color:#1F1A17"><b>${V.length}</b> ${V.length===1?'persona abrió':'veces abrieron'} el tarifario</span><span style="font-size:13px;color:#6B5E55;line-height:1.45">Cada punto es el lugar desde donde abrieron pidemas.pe/tarifario. Solo aparecen quienes aceptaron compartir su ubicación. Toca un punto para ver quién y cuándo.</span>${L.visErr?`<div class="err">No se pudieron leer las visitas: ${E(L.visErr)}</div>`:''}</div>`;
-        setTimeout(()=>this.mapa(),30);return {body:h}}
-      if(f.fl==='quien'){const B=L.bloq||[],G=new Map();
-        L.forEach(x=>{const key=x.dispositivo||(x.ip?'ip:'+x.ip:'');if(!key)return;if(!G.has(key))G.set(key,{key,disp:x.dispositivo||null,ips:new Set(),nombres:new Set(),c:0,e:0,a:0,p:0,ult:x.creado_en});const g=G.get(key);
-          if(x.ip)g.ips.add(x.ip);if(x.nombre)g.nombres.add(x.nombre);if(x.estado==='consulta')g.c++;else g.e++;if(x.estado==='aceptada')g.a++;if(x.pidio_en)g.p++;});
-        const bloq=g=>B.find(b=>(g.disp&&b.dispositivo===g.disp)||(b.ip&&[...g.ips].includes(b.ip)));
-        const sosp=g=>(g.c+g.e)>=5&&g.p===0;
-        const LG=[...G.values()].sort((x,y)=>(sosp(y)-sosp(x))||((y.c+y.e)-(x.c+x.e)));
-        h+=U.note('Cada teléfono que usa el tarifario aparece aquí. «Cotiza mucho y no pide» = 5 o más cotizaciones y ninguna vez tocó «Pedir a Pidemás». Si lo bloqueas, ese teléfono ya no puede cotizar y le sale un botón para escribirte por WhatsApp.');
-        if(!LG.length)return {body:h+U.note('Todavía no hay teléfonos registrados. Se cuentan desde ahora.')};
-        h+=LG.map((g,i)=>{const b=bloq(g),nm=[...g.nombres].join(', ');
-          return `<div class="cd" style="gap:6px"><div class="row" style="align-items:center"><b style="font-size:16px;flex:1 1 0%;min-width:0;overflow-wrap:anywhere">${nm?E(nm):'Teléfono '+(i+1)}</b>${b?'<span class="pl" style="background:#FDECEC;color:#B42318;font-weight:800">Bloqueado</span>':sosp(g)?'<span class="pl" style="background:#FDECEC;color:#B42318;font-weight:800">Cotiza mucho y no pide</span>':''}</div>
-            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center">${[[g.c,'Consultas'],[g.e,'Enlaces'],[g.p,'Pidió a Pidemás']].map(x=>`<div style="border:1px solid #F1E4DA;border-radius:12px;padding:8px 4px"><b style="font-size:20px;display:block">${x[0]}</b><span style="font-size:12.5px;color:#6B5E55">${x[1]}</span></div>`).join('')}</div>
-            <span style="font-size:13px;color:#6B5E55">Última vez: ${E(new Date(g.ult).toLocaleString('es-PE',{timeZone:'America/Lima',dateStyle:'short',timeStyle:'short'}))}${g.a?' · '+g.a+' aceptada'+(g.a>1?'s':''):''}</span>
-            <button type="button" class="b" style="height:44px" data-sa="vermapa:${i}">Ver en el mapa</button>
-            ${b?`<button type="button" class="b" style="height:44px" data-sa="desbloq:${E(b.id)}">Desbloquear</button>`:`<button type="button" class="b" style="height:44px;color:#B42318;border-color:#F4C7C3" data-sa="bloq:${i}">Bloquear este teléfono</button>`}</div>`}).join('');
-        f._LG=LG;return {body:h}}
-      const V=L.filter(x=>f.fl==='todo'||(f.fl==='consulta'?x.estado==='consulta':x.estado!=='consulta'));
-      if(!V.length)return {body:h+U.note('Todavía no hay registros.')};
-      const EST={consulta:['Consulta de precio','#6B5E55','#F4EFEA'],esperando:['Enlace · esperando al cliente','#9A330A','#FDEBDF'],cotizada:['Enlace · el cliente la vio','#9A330A','#FDEBDF'],aceptada:['Enlace · aceptada','#15803D','#E9F6EE'],rechazada:['Enlace · rechazada','#B42318','#FDECEC']};
-      const hora=t=>new Date(t).toLocaleTimeString('es-PE',{timeZone:'America/Lima',hour:'numeric',minute:'2-digit'});
-      const ruta=x=>x.entrega_lat!=null?'https://www.google.com/maps/dir/'+x.recojo_lat+','+x.recojo_lng+'/'+x.entrega_lat+','+x.entrega_lng:'https://www.google.com/maps?q='+x.recojo_lat+','+x.recojo_lng;
-      const de=x=>{const o=String(x.origen||'');return o.startsWith('negocio:')?'Enlace del negocio '+o.slice(8):x.nombre?x.nombre:''};
-      h+=porDiaA(V,x=>x.creado_en,x=>{const e=EST[x.estado]||[x.estado,'#6B5E55','#F4EFEA'];
-        return `<div class="cd" style="gap:6px"><div class="row" style="align-items:center"><span style="font-size:13px;font-weight:700;color:#6B5E55;flex:1 1 0%">${hora(x.creado_en)}${de(x)?' · '+E(de(x)):''}</span><span class="pl" style="background:${e[2]};color:${e[1]};font-weight:800">${e[0]}</span></div>
-          <div style="display:flex;gap:8px;align-items:flex-start"><span style="width:10px;height:10px;border-radius:50%;background:#C4410C;margin-top:6px;flex:none"></span><span style="font-size:15px;min-width:0;overflow-wrap:anywhere"><span style="color:#6B5E55">Recojo · </span>${E(x.recojo_txt||'Punto marcado en el mapa')}</span></div>
-          <div style="display:flex;gap:8px;align-items:flex-start"><span style="width:10px;height:10px;border-radius:50%;background:#1F1A17;margin-top:6px;flex:none"></span><span style="font-size:15px;min-width:0;overflow-wrap:anywhere"><span style="color:#6B5E55">Entrega · </span>${x.entrega_lat!=null?E(x.entrega_txt||'Punto marcado en el mapa'):'El cliente todavía no la marca'}</span></div>
-          <div class="row" style="align-items:center;margin-top:2px"><b style="font-size:22px;flex:1 1 0%">${x.tarifa!=null?M(Number(x.tarifa)):'—'}</b>${x.km!=null?`<span style="font-size:13px;color:#6B5E55">${Number(x.km).toFixed(1)} km</span>`:''}<a href="${ruta(x)}" target="_blank" rel="noopener" class="b" style="height:40px;padding:0 12px;display:inline-flex;align-items:center;text-decoration:none;color:#1F1A17">Ver en el mapa</a></div></div>`});
-      return {body:h}},
-    mapa(){const el=root&&root.getElementById('tqMapHost'),LF=window.L,f=SF['tarifario'];if(!el||!LF)return;
-      if(!root.getElementById('lfcss')){const l=document.createElement('link');l.id='lfcss';l.rel='stylesheet';l.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';root.appendChild(l)}
-      if(!this._box){this._box=document.createElement('div');this._box.style.cssText='width:100%;height:100%'}
-      if(this._box.parentNode!==el){el.appendChild(this._box);if(this._m)setTimeout(()=>{try{this._m.invalidateSize()}catch(_){}},60)}
-      if(!this._m){this._m=LF.map(this._box,{zoomControl:true}).setView([-5.1945,-80.6328],13);LF.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(this._m)}
-      const V=f._mapV||[],sig=JSON.stringify(V.map(v=>v.p));if(sig===this._sig)return;this._sig=sig;
-      if(this._lay)this._m.removeLayer(this._lay);const g=this._lay=LF.featureGroup().addTo(this._m);
-      V.forEach(v=>LF.circleMarker(v.p,{radius:8,color:'#FFFFFF',weight:2,fillColor:'#C4410C',fillOpacity:.95}).bindPopup(`<div style="font:14px PdInter,Inter,sans-serif;line-height:1.4"><b style="font-size:15px">${E(v.quien)}</b><br>${E(v.cuando)}</div>`).addTo(g));
-      if(V.length)try{this._m.fitBounds(g.getBounds(),{padding:[30,30],maxZoom:16})}catch(_){}
-      setTimeout(()=>{try{this._m.invalidateSize()}catch(_){}},80)},
-    async a(x){const f=SF['tarifario'],[op,arg]=x.split(':');if(op==='fl'){f.fl=arg;return}
-      if(op==='per'){f.per=arg;return}
-      if(op==='disp'){f.disp=arg||'';return}
-      if(op==='vermapa'){const g=(f._LG||[])[+arg];if(!g)return;f.disp=g.key;f.per='todo';f.fl='mapa';return}
-      if(op==='bloq'){const g=(f._LG||[])[+arg];if(!g)return;if(!(await conf('¿Bloquear este teléfono? Ya no podrá cotizar en el tarifario.')))return;
-        const r=await D().from('tarifario_bloqueos').insert({dispositivo:g.disp,ip:g.disp?null:[...g.ips][0]||null,motivo:'Cotiza sin pedir a Pidemás'});if(r.error){mal('No se pudo bloquear.');return}recargar('tarifario');return}
-      if(op==='desbloq'){if(!(await conf('¿Desbloquear este teléfono?')))return;const r=await D().from('tarifario_bloqueos').update({activo:false}).eq('id',arg);if(r.error){mal('No se pudo desbloquear.');return}recargar('tarifario');return}}};
-
   SEC['agencias']={g:'Servicios',t:'Agencias',rf:1,
     load:async()=>{const [a,d,u,S0]=await Promise.all([D().from('agencias').select('id,nombre,activo').order('nombre'),D().from('agencia_destinos').select('id,agencia_id,destino_final,activo').order('destino_final'),agUbis(),D().from('agencia_sedes').select('*').eq('activo',true).order('provincia').order('nombre')]);if(a.error)throw a.error;
       return {A:(a.data||[]).filter(x=>x.activo!==false),Ds:(d.data||[]).filter(x=>x.activo!==false),U:u,S:(S0&&S0.data)||[]}},
