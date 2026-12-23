@@ -418,14 +418,15 @@
       const ls=ob.split('\n').map(x=>x.trim()).filter(Boolean);const pide=(ls.find(x=>/^Pide:/.test(x))||'').replace(/^Pide:\s*/,'').replace(/^⚠️\s*/,'');
       const av=ls.filter(x=>/^⚠️/.test(x)),fa=ls.filter(x=>/^Falta:/.test(x)).map(x=>x.replace(/^Falta:\s*/,'')).join(' · ').split(' · ').map(x=>x.trim()).filter(Boolean);
       ls.filter(x=>/^✏️ Actualizado/.test(x)).forEach(x=>{const m=x.match(/Falta:\s*(.*)$/);if(m)m[1].split(' · ').forEach(y=>{y=y.trim();if(y&&!fa.includes(y)&&!av.includes(y))(/^⚠️/.test(y)?av:fa).push(y)})});
-      const neg=(ls.find(x=>/^🍽️/.test(x))||'');
+      const neg=(ls.find(x=>/^🍽️/.test(x))||'');const sinPrecio=!(Number(o.costo_delivery)>0);
+      if(!av.length&&!fa.length&&!pide&&!neg&&!sinPrecio)return '';
       return `<div style="border-radius:16px;padding:14px;border:1.5px solid ${av.length?'#F4C7C3':'#F1E4DA'};background:${av.length?'#FEF3F2':'#FFF9F5'};display:flex;flex-direction:column;gap:8px">
         <b style="font-size:15px;color:${av.length?'#B42318':'#1F1A17'}">${av.length?'Revisa antes de asignar':'Pedido armado por la IA de WhatsApp'}</b>
         ${pide?`<div style="font-size:14.5px;color:#1F1A17;line-height:1.45">${E(pide)}</div>`:''}
         ${av.map(x=>`<div style="font-size:14.5px;font-weight:700;color:#B42318;line-height:1.4">${E(x)}</div>`).join('')}
         ${fa.length?`<div style="font-size:14px;color:#6B5E55;line-height:1.45"><b style="color:#1F1A17">Falta:</b> ${E(fa.join(' · '))}</div>`:''}
         ${neg?`<div style="font-size:14px;color:#1F1A17">${E(neg)}</div>`:''}
-        <div style="font-size:13px;color:#6B5E55">Pon el precio y revisa los datos antes de asignar.</div></div>`})();
+        ${sinPrecio?'<div style="font-size:13px;color:#6B5E55">Pon el precio y revisa los datos antes de asignar.</div>':''}</div>`})();
     const aNom=t!=='compra'?(o.recojo_a_nombre||campo(o,'Pedido a nombre de')):'';
     const subQ=(base)=>E(base)+(aNom?`<div style="margin-top:2px">A nombre de <b style="color:#1F1A17">${E(aNom)}</b></div>`:'');
     /* Cada paso muestra solo lo de su etapa (mismo diseño que el motorizado): nada se repite */
@@ -719,7 +720,7 @@
         if(m.acts){m.acts.edMano=()=>{if(window.pdAdmEditarPedido)window.pdAdmEditarPedido(o.id)};m.acts.edIA=()=>{if(window.pdAdmCorregirIA)window.pdAdmCorregirIA(o.id)}}}}
     if(o.ia_revision&&e!==4){const k0=Math.max(0,steps.findIndex(x=>x.state==='active'));
       if(steps[k0])steps[k0].body=`<div class="sum" style="border:1.5px solid #F4D38B;background:#FFF8E6"><div class="lbl">Nota de la IA · solo la ves tú</div>${txt(String(o.ia_revision||'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]\uFE0F?\s?/gu,''))}<button type="button" class="b" style="margin-top:10px;width:100%" data-act="iaOk">Ya lo revisé</button></div>`+(steps[k0].body||'');
-      if(m.acts)m.acts.iaOk=async b=>{if(b.disabled)return;b.disabled=true;const {error:er}=await D().from('pedidos').update({ia_revision:null}).eq('id',o.id);if(er){error='No se pudo guardar: '+er.message}else{o.ia_revision=null;try{const L=window.allOrders||[];const x=L.find(y=>String(y.id)===String(o.id));if(x)x.ia_revision=null}catch(_){}}PdPasos.render()}}
+      if(m.acts)m.acts.iaOk=async b=>{if(b.disabled)return;b.disabled=true;let er=null;for(let i=0;i<3;i++){try{const r=await D().from('pedidos').update({ia_revision:null}).eq('id',o.id);er=r.error;}catch(x){er=x}if(!er||!/fetch|network|internet/i.test(String(er.message||er)))break;await new Promise(z=>setTimeout(z,1500))}if(er){error=/fetch|network/i.test(String(er.message||er))?'Sin conexión. Revisa tu internet e inténtalo otra vez.':'No se pudo guardar: '+er.message}else{o.ia_revision=null;try{const L=window.allOrders||[];const x=L.find(y=>String(y.id)===String(o.id));if(x)x.ia_revision=null}catch(_){}}PdPasos.render()}}
     if(pdPend&&e===4){const k=steps.length-1;steps[k].state='active';delete m.fin;m.title='Entregado · falta autorizar el pago';}
     avanzarMoto(o,m,'svc');
     return m;
