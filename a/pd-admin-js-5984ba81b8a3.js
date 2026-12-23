@@ -139,45 +139,6 @@ return {BASE,baseFor,isParcial,horasDe,horasTurno,SBM,DAY8,GAS,GAS_CAP,GAS_Q,FIX
 })();
 }catch(e){console.error("[pd-sueldo-calc]",e)}
 
-/* ===== pidemas-admin-calificaciones ===== */
-try{
-(function(){
-const cache=new Map();let lastFetch=0,loading=false;
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const stars=n=>n?'★'.repeat(n)+'☆'.repeat(5-n):'—';
-function paint(){
-document.querySelectorAll('#orderList [data-order-id]').forEach(row=>{
-if(!row.classList.contains('adminOrderCard'))return;
-const c=cache.get(String(row.getAttribute('data-order-id')));
-row.querySelector('.pdRateAdmin')?.remove();
-if(!c)return;
-const box=`<div class="pdRateAdmin"><span class="k">Calificación del cliente</span>${c.estrellas_negocio?`<div class="l"><span>Negocio</span><span class="s">${stars(c.estrellas_negocio)}</span></div>`:''}${c.estrellas_motorizado?`<div class="l"><span>Motorizado</span><span class="s">${stars(c.estrellas_motorizado)}</span></div>`:''}${c.comentario?`<div class="c">“${esc(c.comentario)}”</div>`:''}</div>`;
-const pay=row.querySelector('.pdRoutePay');
-if(pay)pay.insertAdjacentHTML('beforebegin',box);
-});
-}
-async function load(){
-if(loading||!window.db)return;
-const ids=[...document.querySelectorAll('#orderList .adminOrderCard[data-order-id]')].map(r=>r.getAttribute('data-order-id')).filter(Boolean);
-if(!ids.length)return;
-if(Date.now()-lastFetch<60000&&ids.every(id=>cache.has(id)||cache.has('none:'+id))){paint();return}
-loading=true;
-try{
-const {data,error}=await window.db.from('calificaciones').select('pedido_id,estrellas_negocio,estrellas_motorizado,comentario').in('pedido_id',ids.slice(0,300));
-if(!error&&Array.isArray(data)){
-ids.forEach(id=>cache.set('none:'+id,true));
-data.forEach(x=>cache.set(String(x.pedido_id),x));
-lastFetch=Date.now();
-}
-}catch(e){}
-loading=false;paint();
-}
-if(typeof window.renderOrders==='function'){
-const _ro=window.renderOrders;
-window.renderOrders=function(){const out=_ro.apply(this,arguments);try{paint();setTimeout(load,50)}catch(e){}return out};
-}
-})();
-}catch(e){console.error("[pidemas-admin-calificaciones]",e)}
 
 /* ===== pd-caja-lib ===== */
 try{
