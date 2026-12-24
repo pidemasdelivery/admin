@@ -54,7 +54,7 @@
       ['Negocios',[['configurar negocios','Configurar negocios','store'],['crear negocio','Crear negocio','plus'],['solicitudes de afiliación','Solicitudes de afiliación','tag'],['avisos a negocios','Avisos a negocios','send'],['negocios en línea','Negocios en línea','store']]],
       ['Cobros y pagos',[['por cobrar a negocios','Por cobrar a negocios','cash'],['por pagar a negocios','Por pagar a negocios','wallet']]]]},
     'h:mas':{t:'Más',ic:'nvMas',k:'Más',sec:[
-      ['Pedidos',[['pedido desde whatsapp','Pedido desde WhatsApp (IA)','send'],['asignación automática','Asignación automática','swap']]],
+      ['Pedidos',[['pedido desde whatsapp','Pedido desde WhatsApp (IA)','send'],['yapes recibidos','Yapes recibidos','cash'],['asignación automática','Asignación automática','swap']]],
       ['Servicios',[['recojo y entrega','Recojo y entrega','swap'],['empresas','Entregas empresariales','box'],['clientes frecuentes','Clientes frecuentes','star'],['compra','Compra','cash'],['encomienda','Encomienda','box'],['cotizar delivery','Cotizar delivery','tag'],['cotizaciones','Cotizaciones','list'],['tarifas','Tarifas','tag'],['agencias','Agencias','pin'],['lugares de compra','Lugares de compra','store']]],
       ['Clientes',[['t:clientes','Clientes','group'],['en línea','En línea y hoy','group'],['registros','Registros de cuentas','user'],['libro de reclamaciones','Libro de reclamaciones','list'],['lista negra','Lista negra','x']]],
       ['Contabilidad',[['crear contadora','Crear contadora','plus'],['contabilidad','Contabilidad y contadora','list'],['facturas','Facturas para la contadora','list']]],
@@ -3948,6 +3948,59 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
   }
   const EMP_MET=[['yape','Yape'],['transferencia','Transferencia'],['efectivo','Efectivo']];
   const empUrl=t=>'https://pidemas.pe/empresa/?k='+encodeURIComponent(t);
+  /* Yapes recibidos: el celular de Pidemás reenvía cada notificación de Yape; si hay un solo pedido con ese monto y ese nombre queda cobrado solo */
+  const YP_URL='https://escxesvzndmyfuteawey.supabase.co/rest/v1/rpc/yape_aviso',YP_KEY='sb_publishable_pCP210JJcN3NP3a6Y2c--w_c7C0PjaU';
+  SEC['yapes recibidos']={g:'Pedidos',t:'Yapes recibidos',rf:1,
+    load:async()=>{const [a,b]=await Promise.all([D().from('yape_recibidos').select('*').gte('recibido_en',new Date(Date.now()-7*864e5).toISOString()).order('recibido_en',{ascending:false}).limit(120),D().from('yape_lector_cfg').select('*').eq('id',1).maybeSingle()]);
+      if(a.error)throw a.error;const L=a.data||[];const cand={};
+      await Promise.all(L.filter(x=>x.estado==='nuevo').slice(0,15).map(async x=>{try{const r=await D().rpc('pd_yape_candidatos',{p_monto:x.monto});cand[x.id]=(r.data||[]).slice(0,4)}catch(_){cand[x.id]=[]}}));
+      return {L,cand,cfg:b.data||null}},
+    v(){const k='yapes recibidos',c=datos(k,this.load),f=SF[k];f.f=f.f||'pend';
+      if(!c.data)return {body:cargando(c)};
+      const {L,cand,cfg}=c.data;let h='';
+      const hm=t=>{if(!t)return '';const m=Math.round((Date.now()-new Date(t).getTime())/60000);return m<1?'hace un momento':m<60?'hace '+m+' min':m<1440?'hace '+Math.round(m/60)+' h':'el '+fch(t)};
+      const on=cfg&&cfg.activo;
+      h+=`<div class="cd" style="gap:10px"><div class="row" style="justify-content:space-between;align-items:center;gap:10px"><div style="display:flex;flex-direction:column;gap:2px"><b style="font-size:16px">Lector del celular</b><span style="font-size:13.5px;color:#6B5E55">${!cfg?'Sin configurar':on?(cfg.ultimo_aviso?'Último aviso '+hm(cfg.ultimo_aviso):'Aún no llega ningún aviso'):'Pausado: los Yapes no se registran'}</span></div><button type="button" class="b" style="height:42px;padding:0 14px;flex:none;${on?'color:#15803D;border-color:#BFE3CB':''}" data-sa="act">${on?'Activo':'Pausado'}</button></div>
+        <button type="button" class="b" style="height:44px" data-sa="guia">${f.guia?'Ocultar los pasos':'Cómo configurar el celular'}</button>`;
+      if(f.guia&&cfg){const cuerpo='{"p_token":"'+cfg.token+'","p_texto":"[not_title] [notification]"}';
+        const cp=(lab,val,key)=>`<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:700;color:#6B5E55">${lab}</span><div style="display:flex;gap:8px;align-items:center"><code style="flex:1;min-width:0;font-size:12.5px;background:#F6F1EC;border-radius:10px;padding:9px 10px;overflow-wrap:anywhere">${E(val)}</code><button type="button" class="b" style="height:40px;padding:0 12px;flex:none" data-sa="cp:${key}">Copiar</button></div></div>`;
+        h+=`<div style="display:flex;flex-direction:column;gap:12px;font-size:14.5px;line-height:1.45">
+          <div><b>1.</b> En el celular que tiene el Yape de Pidemás instala <b>MacroDroid</b> (Play Store, gratis).</div>
+          <div><b>2.</b> Crea una macro. <b>Disparador:</b> Notificación recibida → aplicación <b>Yape</b> → cualquier contenido.</div>
+          <div><b>3.</b> <b>Acción:</b> Conectividad → Solicitud HTTP → método <b>POST</b>. Copia y pega:</div>
+          ${cp('Dirección (URL)',YP_URL,'url')}
+          ${cp('Encabezado apikey',YP_KEY,'key')}
+          <div style="font-size:13.5px;color:#6B5E55">Agrega también el encabezado <b>Content-Type</b> con el valor <b>application/json</b>.</div>
+          ${cp('Cuerpo (contenido)',cuerpo,'body')}
+          <div><b>4.</b> Dale a MacroDroid el permiso de <b>acceso a notificaciones</b> y quítale el <b>ahorro de batería</b>.</div>
+          <div><b>5.</b> Pide un Yape de prueba: arriba debe decir «Último aviso hace un momento».</div>
+          <div style="font-size:13px;color:#6B5E55">El cuerpo lleva una clave propia de Pidemás: no la compartas. Si se filtra, toca «Cambiar la clave» y vuelve a copiar el cuerpo.</div>
+          <button type="button" class="b" style="height:42px" data-sa="token">Cambiar la clave</button></div>`}
+      h+=`</div>`;
+      const nP=L.filter(x=>x.estado==='nuevo').length;
+      h+=`<div class="chips"><button type="button" class="${f.f==='pend'?'on':''}" data-sa="f:pend">Por asignar · ${nP}</button><button type="button" class="${f.f==='todos'?'on':''}" data-sa="f:todos">Todos · ${L.length}</button></div>`;
+      const LL=f.f==='pend'?L.filter(x=>x.estado==='nuevo'):L;
+      h+=LL.length?LL.map(x=>{const cs=cand[x.id]||[];
+        const est=x.estado==='asignado'?`<button type="button" class="b" style="height:42px;color:#15803D;border-color:#BFE3CB" data-sa="ver:${E(x.pedido_id||'')}">${x.auto?'Cobrado solo':'Asignado'} · pedido ${E(ref(x.pedido_id||''))}</button>`
+          :x.estado==='ignorado'?`<span style="font-size:13.5px;color:#6B5E55">No es de un pedido</span>`
+          :(cs.length?`<span style="font-size:13px;font-weight:700;color:#6B5E55">Pedidos con ese monto</span>`+cs.map(p=>`<button type="button" class="b" style="height:auto;min-height:46px;padding:8px 12px;justify-content:space-between;text-align:left;gap:10px" data-sa="asig:${x.id}:${E(p.id)}"><span style="display:flex;flex-direction:column;gap:1px;min-width:0"><b style="font-size:14.5px">Pedido ${E(ref(p.id))}</b><span style="font-size:13px;color:#6B5E55;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${E(String(p.nombres||'').split('|').filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(' · ')||'Sin nombre')}</span></span><span style="color:#C4410C;font-weight:800;flex:none">Es este</span></button>`).join('')
+            :`<span style="font-size:13.5px;color:#6B5E55">No hay pedidos por cobrar con ese monto.</span>`)+`<button type="button" class="b" style="height:42px" data-sa="ign:${x.id}">No es de un pedido</button>`;
+        return `<div class="cd" style="gap:8px"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px"><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><b style="font-size:16px">${E(x.nombre||'Yape recibido')}</b><span style="font-size:13px;color:#6B5E55">${E(fch(x.recibido_en))} · ${E(hora(x.recibido_en))}${x.codigo?' · cód. '+E(x.codigo):''}</span></div><b style="font-size:20px;color:#15803D;flex:none">${M(Number(x.monto)||0)}</b></div>${est}</div>`}).join('')
+        :vacio(f.f==='pend'?'No hay Yapes por asignar.':'Aún no llegan Yapes. Configura el celular con los pasos de arriba.');
+      return {body:h}},
+    async a(arg){const k='yapes recibidos',f=SF[k],c=datos(k,this.load);const p=arg.split(':'),op=p[0];
+      if(op==='f'){f.f=p[1];return}
+      if(op==='guia'){f.guia=!f.guia;return}
+      if(op==='ver'){if(p[1])try{abrirPedido(p.slice(1).join(':'))}catch(_){}return}
+      const cfg=c.data&&c.data.cfg;
+      if(op==='cp'){const v=p[1]==='url'?YP_URL:p[1]==='key'?YP_KEY:'{"p_token":"'+(cfg&&cfg.token)+'","p_texto":"[not_title] [notification]"}';try{await navigator.clipboard.writeText(v);ok('Copiado')}catch(_){mal('No se pudo copiar. Mantén presionado el texto para copiarlo.')}return}
+      if(op==='act'){const q=await D().from('yape_lector_cfg').update({activo:!(cfg&&cfg.activo)}).eq('id',1);if(q.error){mal('No se pudo guardar: '+q.error.message);return}recargar(k);return}
+      if(op==='token'){if(!(await pregunta('¿Cambiar la clave?\nTendrás que volver a copiar el cuerpo en MacroDroid.')))return;const t=Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>b.toString(16).padStart(2,'0')).join('');const q=await D().from('yape_lector_cfg').update({token:t}).eq('id',1);if(q.error){mal('No se pudo guardar: '+q.error.message);return}ok('Clave cambiada. Copia el cuerpo otra vez.');recargar(k);return}
+      if(op==='asig'||op==='ign'){const id=+p[1],ped=op==='asig'?p.slice(2).join(':'):null;
+        if(ped&&!(await pregunta('¿Este Yape es del pedido '+ref(ped)+'?\nEl pedido queda cobrado por Yape.')))return;
+        const r=await D().rpc('yape_asignar',{p_id:id,p_pedido:ped});if(r.error){mal('No se pudo guardar: '+r.error.message);return}
+        ok(ped?(r.data==='ya_cobrado'?'Asignado. Ese pedido ya estaba cobrado.':'Pedido '+ref(ped)+' cobrado'):'Listo');recargar(k);try{window.loadOrders&&window.loadOrders().catch(()=>{})}catch(_){}return}
+    }};
   SEC['cotizaciones']={g:'Servicios',t:'Cotizaciones',rf:1,
     load:async()=>{const r=await D().from('cotizaciones_delivery').select('id,creado_en,origen,estado,recojo_lat,recojo_lng,recojo_txt,entrega_lat,entrega_lng,entrega_txt,km,tarifa,pedido_id').not('entrega_lat','is',null).gte('creado_en',new Date(Date.now()-30*864e5).toISOString()).order('creado_en',{ascending:false}).limit(150);if(r.error)throw r.error;return r.data||[]},
     v(){const k='cotizaciones',c=datos(k,this.load),f=SF[k];f.f=f.f||'mias';
