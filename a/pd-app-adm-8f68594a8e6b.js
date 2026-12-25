@@ -51,7 +51,7 @@
       ['Caja y sueldos',[['t:caja','Caja','cash'],['t:sueldo','Sueldos','wallet']]],
       ['Documentos',[['contratos','Contratos','list']]]]},
     'h:neg':{t:'Negocios',ic:'nvNeg',k:'Negocios',sec:[
-      ['Negocios',[['configurar negocios','Configurar negocios','store'],['crear negocio','Crear negocio','plus'],['solicitudes de afiliación','Solicitudes de afiliación','tag'],['avisos a negocios','Avisos a negocios','send'],['negocios en línea','Negocios en línea','store']]],
+      ['Negocios',[['configurar negocios','Configurar negocios','store'],['crear negocio','Crear negocio','plus'],['solicitudes de afiliación','Solicitudes de afiliación','tag'],['avisos a negocios','Avisos a negocios','send'],['negocios en línea','Negocios en línea','store'],['pagina elixir','Página de Élixir','store']]],
       ['Cobros y pagos',[['por cobrar a negocios','Por cobrar a negocios','cash'],['por pagar a negocios','Por pagar a negocios','wallet']]]]},
     'h:mas':{t:'Más',ic:'nvMas',k:'Más',sec:[
       ['Pedidos',[['pedido desde whatsapp','Pedido desde WhatsApp (IA)','send'],['yapes recibidos','Yapes recibidos','cash'],['asignación automática','Asignación automática','swap']]],
@@ -3583,6 +3583,59 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
       c.data=d;f.file=null;f.prev='';ok('Listo: los motorizados ya ven este QR')}};
 
 
+  /* ===== Página de Élixir (pidemas.pe/elixir): portada, textos y banners entre categorías ===== */
+  const PGM_NEG='0c04314d-4681-4053-a151-a98f5c8fce77';
+  SEC['pagina elixir']={g:'Negocios',t:'Página de Élixir',
+    load:async()=>{const [p,b,c]=await Promise.all([D().from('pagina_marca').select('*').eq('negocio_id',PGM_NEG).maybeSingle(),D().from('pagina_marca_banners').select('*').eq('negocio_id',PGM_NEG).order('orden').order('creado_en'),D().from('categorias_negocio').select('id,nombre,orden').eq('negocio_id',PGM_NEG).eq('activo',true).order('orden')]);
+      if(p.error)throw p.error;if(b.error)throw b.error;return {P:p.data||{},B:b.data||[],C:c.data||[]}},
+    v(){const k='pagina elixir',c=datos(k,this.load),f=SF[k];if(!c.data)return {body:cargando(c)};const {P,B,C}=c.data;
+      if(!f.ed){f.ed={etiqueta:P.etiqueta||'',titulo:P.titulo||'',subtitulo:P.subtitulo||''};f.bn={};B.forEach(x=>{f.bn[x.id]={despues_de:x.despues_de,enlace:x.enlace||'',activo:x.activo!==false}});f.nuevos=f.nuevos||[]}
+      const pos=[['ofertas','Ofertas']].concat(C.map(x=>[x.id,x.nombre]));
+      const sel=(val,dk)=>`<select data-in="${dk}" style="height:46px;border:1px solid #E6D9CE;border-radius:12px;padding:0 10px;font:600 15px Inter,sans-serif;background:#FFFFFF;width:100%">${pos.map(([v,t])=>`<option value="${E(v)}"${String(v)===String(val)?' selected':''}>Después de ${E(t)}</option>`).join('')}</select>`;
+      const pu=f.portPrev||P.portada_url||'/elixir/fondo1.webp';
+      let h=U.note('Lo que cambies aquí se ve en pidemas.pe/elixir. Toca «Guardar cambios» al final.')+FC_CSS;
+      h+=`<div class="cd"><div class="lbl">Portada</div>${fc(pu,{r:'16/10',al:'Cambiar foto de portada',inp:'<input type="file" accept="image/*" data-in="pgm:portada" style="display:none">'})}
+        <span style="font-size:13.5px;color:#6B5E55">Mejor una foto horizontal. Encima se pone el texto en blanco.</span>
+        ${(P.portada_url||f.portFile)?`<button type="button" class="b" style="height:44px" data-sa="pquitar">Volver a la foto original</button>`:''}
+        <div class="fld"><label>Texto pequeño</label><input data-in="pgm:etiqueta" value="${E(f.ed.etiqueta)}" placeholder="LICORERÍA PREMIUM" maxlength="40" autocomplete="off"></div>
+        <div class="fld"><label>Título</label><textarea data-in="pgm:titulo" rows="2" placeholder="Brinda&#10;con todo." maxlength="60" style="font:inherit">${E(f.ed.titulo)}</textarea></div>
+        <div class="fld"><label>Texto</label><textarea data-in="pgm:subtitulo" rows="2" placeholder="Whisky, ron, espumantes y cervezas con delivery en Piura." maxlength="140" style="font:inherit">${E(f.ed.subtitulo)}</textarea></div>
+        <span style="font-size:13.5px;color:#6B5E55">Si dejas un texto vacío, sale el texto de siempre.</span></div>`;
+      h+=`<div class="cd"><div class="lbl">Banners entre categorías</div><span style="font-size:13.5px;color:#6B5E55">Publicidad que sale entre los carruseles. Mejor horizontal (por ejemplo 1200 × 500).</span>`;
+      B.forEach(x=>{const e=f.bn[x.id];if(!e||e.borrar)return;h+=`<div style="border-top:1px solid #F1E4DA;padding-top:12px;display:flex;flex-direction:column;gap:10px;${e.activo?'':'opacity:.55'}"><img src="${E(x.imagen_url)}" alt="" style="width:100%;border-radius:12px;display:block">${sel(e.despues_de,'pgm:bpos:'+x.id)}
+        <div class="fld"><input data-in="pgm:blink:${E(x.id)}" value="${E(e.enlace)}" placeholder="Enlace al tocar (opcional)" autocomplete="off"></div>
+        <div class="row"><button type="button" class="b" style="flex:1;height:44px" data-sa="bon:${E(x.id)}">${e.activo?'Ocultar':'Mostrar'}</button><button type="button" class="b" style="flex:1;height:44px;color:#B42318" data-sa="bdel:${E(x.id)}">Eliminar</button></div></div>`});
+      f.nuevos.forEach((n,i)=>{h+=`<div style="border-top:1px solid #F1E4DA;padding-top:12px;display:flex;flex-direction:column;gap:10px"><img src="${n.prev}" alt="" style="width:100%;border-radius:12px;display:block">${sel(n.despues_de,'pgm:npos:'+i)}
+        <div class="fld"><input data-in="pgm:nlink:${i}" value="${E(n.enlace||'')}" placeholder="Enlace al tocar (opcional)" autocomplete="off"></div>
+        <button type="button" class="b" style="height:44px" data-sa="nquitar:${i}">Quitar</button></div>`});
+      h+=`<label class="b soft" style="height:50px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer">${IC.plus}Agregar banner<input type="file" accept="image/*" data-in="pgm:nuevo" style="display:none"></label></div>`;
+      return {body:h,foot:`<button type="button" class="b o" style="height:54px;font-size:16px" data-sa="guardar">Guardar cambios</button>`}},
+    async a(arg){const k='pagina elixir',f=SF[k],c=C2['s:'+k];if(!c||!c.data)return;const i=arg.indexOf(':'),op=i<0?arg:arg.slice(0,i),v=i<0?'':arg.slice(i+1);
+      if(op==='bon'){const e=f.bn[v];if(e)e.activo=!e.activo;return}
+      if(op==='bdel'){if(!(await conf('¿Eliminar este banner? Se quita al guardar.')))return;const e=f.bn[v];if(e)e.borrar=true;return}
+      if(op==='nquitar'){f.nuevos.splice(+v,1);return}
+      if(op==='pquitar'){f.portFile=null;f.portPrev='';f.portQuitar=true;c.data.P.portada_url=null;return}
+      if(op!=='guardar')return;
+      const sube=async(fl,pre)=>{const path='paginas/'+PGM_NEG+'/'+pre+'-'+Date.now()+'.'+(fl.type==='image/webp'?'webp':'jpg');const up=await stR().upload(path,fl,{contentType:fl.type,cacheControl:'31536000'});if(up.error)throw up.error;return stR().getPublicUrl(path).data.publicUrl};
+      try{
+        const row={negocio_id:PGM_NEG,etiqueta:f.ed.etiqueta.trim()||null,titulo:f.ed.titulo.trim()||null,subtitulo:f.ed.subtitulo.trim()||null,actualizado_en:new Date().toISOString()};
+        if(f.portFile)row.portada_url=await sube(f.portFile,'portada');else if(f.portQuitar)row.portada_url=null;
+        const r=await D().from('pagina_marca').upsert(row);if(r.error)throw r.error;
+        for(const x of c.data.B){const e=f.bn[x.id];if(!e)continue;if(e.borrar){const d=await D().from('pagina_marca_banners').delete().eq('id',x.id);if(d.error)throw d.error;continue}
+          if(e.despues_de!==x.despues_de||(e.enlace||'')!==(x.enlace||'')||e.activo!==(x.activo!==false)){const u=await D().from('pagina_marca_banners').update({despues_de:e.despues_de,enlace:e.enlace.trim()||null,activo:e.activo}).eq('id',x.id);if(u.error)throw u.error}}
+        let o=c.data.B.length;for(const n of f.nuevos){const url=await sube(n.file,'banner');const ins=await D().from('pagina_marca_banners').insert({negocio_id:PGM_NEG,imagen_url:url,despues_de:n.despues_de,enlace:(n.enlace||'').trim()||null,orden:o++});if(ins.error)throw ins.error}
+      }catch(e){mal('No se pudo guardar: '+(e.message||e));return}
+      f.ed=null;f.nuevos=[];f.portFile=null;f.portPrev='';f.portQuitar=false;recargar(k);ok('Listo: ya se ve en pidemas.pe/elixir')}};
+  async function pgmInput(k,el){const f=SF['pagina elixir'];if(!f)return;const p=k.split(':');
+    if(p[1]==='portada'||p[1]==='nuevo'){const fl=el.files&&el.files[0];el.value='';if(!fl)return;let r;try{r=await prepImg(fl,p[1]==='portada'?1600:1400)}catch(_){mal(IMG_MAL);return}
+      if(p[1]==='portada'){f.portFile=r.file;f.portPrev=r.prev;f.portQuitar=false}else{const c=C2['s:pagina elixir'];f.nuevos=f.nuevos||[];f.nuevos.push({file:r.file,prev:r.prev,despues_de:(c&&c.data&&c.data.C[0]&&c.data.C[0].id)||'ofertas',enlace:''})}key='';pintar();return}
+    if(!f.ed)return;
+    if(p[1]==='etiqueta'||p[1]==='titulo'||p[1]==='subtitulo'){f.ed[p[1]]=el.value;return}
+    if(p[1]==='bpos'&&f.bn[p[2]]){f.bn[p[2]].despues_de=el.value;return}
+    if(p[1]==='blink'&&f.bn[p[2]]){f.bn[p[2]].enlace=el.value;return}
+    if(p[1]==='npos'&&f.nuevos[+p[2]]){f.nuevos[+p[2]].despues_de=el.value;return}
+    if(p[1]==='nlink'&&f.nuevos[+p[2]]){f.nuevos[+p[2]].enlace=el.value;return}}
+
   /* --- Tarifas --- */
   const tSw=(on,sa,lbl)=>`<button type="button" role="switch" aria-checked="${!!on}" aria-label="${E(lbl)}" data-sa="${sa}" style="position:relative;flex:0 0 52px;width:52px;height:32px;border-radius:999px;border:0;background:${on?'#C4410C':'#EADFD6'};cursor:pointer"><span style="position:absolute;top:3px;left:${on?23:3}px;width:26px;height:26px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 3px rgba(31,26,23,.25)"></span></button>`;
   const tNum=v=>{const n=Number(String(v??'').replace(',','.'));return Number.isFinite(n)?n:0};
@@ -5321,6 +5374,7 @@ nav.ab .nw .c svg{transform:rotate(45deg)}
       C[p[0]]=tNum(v);return}
     if(k.startsWith('av:')&&SF['avisos a negocios']){const f=SF['avisos a negocios'],c=k.slice(3);f[c]=el.value;if(c==='tpl'){const T=AV_TPL[el.value];if(T){f.tit=T.t;f.msg=T.m;f.auto=1}key='';pintar()}return}
     if(k.startsWith('pf:')&&SF[secK]){SF[secK].pf=el.value;return}if(k.startsWith('pm:')&&SF[secK]){const f=SF[secK],c=k.slice(3);if(c==='mid'){f.mid=el.value;f.e=null;key='';pintar();return}if(f.e)f.e[c]=el.value;return}if(k==='np:dia'&&SF['negocios en línea']){if(/^\d{4}-\d{2}-\d{2}$/.test(el.value)){const f=SF['negocios en línea'];f.dia=el.value===dmHoy()?null:el.value;f._rl=Date.now();recargar('negocios en línea');key='';pintar()}return}if(k==='dd:dia'&&SF['deliverys del día']){if(/^\d{4}-\d{2}-\d{2}$/.test(el.value)){SF['deliverys del día'].dia=el.value;SF['deliverys del día'].lim=30;key='';pintar()}return}if(k==='gn:dia'&&SF['ganancia por motorizado']){if(/^\d{4}-\d{2}-\d{2}$/.test(el.value)){SF['ganancia por motorizado'].dia=el.value;key='';pintar()}return}if(k.startsWith('fx:')&&SF[secK]){const f=SF[secK],n=k.slice(3);if(el.type==='file'){let fl=el.files&&el.files[0];el.value='';if(!fl)return;const ok2=/\.(pdf|jpe?g|png|webp|xml|zip)$/i.test(fl.name||'')||/^(application\/(pdf|xml|zip)|image\/(jpeg|png|webp)|text\/xml)$/.test(fl.type||'');if(!ok2||fl.size>15*1024*1024){mal('Elige un PDF, foto, XML o ZIP de menos de 15 MB.');return}pdFijar(fl).then(x=>{f.file=x;key='';pintar()},e=>mal('No se pudo leer el archivo: '+String(e&&e.message||e)));return}f[n]=el.value;if(n==='ver'||n==='mes'){key='';pintar()}return}if(k.startsWith('dm:')){const f=SF[secK]||(SF[secK]={});if(el.type==='file'){let fl=el.files&&el.files[0];el.value='';if(!fl)return;{const ex=(String(fl.name||'').match(/\.([a-z0-9]+)$/i)||[])[1],mt={pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp'}[String(ex||'').toLowerCase()];if(mt&&(!fl.type||!/^(application\/pdf|image\/(jpeg|png|webp))$/.test(fl.type))){try{fl=new File([fl],fl.name,{type:mt})}catch(_){}}if(!mt&&/^image\/(heic|heif)$/i.test(fl.type)){mal('Esa foto está en formato HEIC. Haz una captura de pantalla o súbela como JPG.');return}}if(!/^(application\/pdf|image\/(jpeg|png|webp))$/.test(fl.type)||fl.size>10*1024*1024){mal('Elige un PDF o una foto (JPG o PNG) de menos de 10 MB.');return}if(k.startsWith('dm:up:')&&SEC[secK].subir){const sk=secK;SEC[sk].subir(k.slice(6),fl).then(()=>{key='';pintar()});return}f.file=fl;key='';pintar();return}f[k.slice(3)]=el.value;key='';pintar();return}if(k==='lpimg'){const fs=[...(el.files||[])];el.value='';lpAgregar(fs);return}if(k.startsWith('cq:')){const C=(SF['pasarela culqi']||{}).C;if(C)C[k.slice(3)]=el.value;return}if(k.startsWith('sf:')&&secK==='alertas a motorizados'){SF[secK][k.slice(3)]=el.value;if(el.tagName==='SELECT'){key='';pintar()}return}if(k==='sf:nom'){const bx=root.getElementById('lpNomSug');if(bx){SF[secK].nomOk=false;clearTimeout(entrada.tn);entrada.tn=setTimeout(()=>{bx.innerHTML=lpSug(el.value)},150)}}if(k.startsWith('sf:')){SF[secK][k.slice(3)]=el.value;const vv=el.dataset.vivo;if(vv&&SEC[secK].lista){clearTimeout(entrada.t);entrada.t=setTimeout(()=>{const b=root.getElementById(vv);if(b)b.innerHTML=SEC[secK].lista()},250)}return}
+    if(k.startsWith('pgm:')){pgmInput(k,el);return}
     if(k==='qrfile'){const fl=el.files&&el.files[0];el.value='';if(!fl)return;if(!/^image\//.test(fl.type)||fl.size>5*1024*1024){mal('Elige una imagen (PNG o JPG) de menos de 5 MB.');return}SF['qr yape'].file=fl;SF['qr yape'].prev=URL.createObjectURL(fl);key='';pintar();return}
     if(k==='pfoto'){const fl=el.files&&el.files[0];el.value='';if(!fl)return;const f=SF['__perfil'],c=C2['s:__perfil'],d=c&&c.data;if(!f||!d||!d.uid)return;
       if(!/^image\/(jpeg|png|webp)$/i.test(fl.type)||fl.size>5*1024*1024){mal('La foto debe ser JPG, PNG o WEBP y pesar máximo 5 MB.');return}
