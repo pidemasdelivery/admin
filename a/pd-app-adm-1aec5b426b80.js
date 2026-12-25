@@ -3320,14 +3320,14 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
     load:async()=>{const r=await D().from('libro_reclamaciones').select('*').order('creado_en',{ascending:false});if(r.error)throw r.error;return r.data||[]},
     v(){const k='libro de reclamaciones',c=datos(k,this.load),f=SF[k];f.p=f.p||'pendiente';if(!c.data)return {body:cargando(c)};
       const L2=c.data,np=L2.filter(x=>x.estado!=='respondido').length;
-      let h=U.note('Lo que los clientes registran en pidemas.pe/reclamaciones. Por ley debes responder en un máximo de 15 días hábiles.');
+      let h=U.note('Lo que los clientes registran en pidemas.pe/reclamaciones y en la página de Élixir (marcados «Élixir»). Por ley debes responder en un máximo de 15 días hábiles.');
       h+=`<div class="seg" style="grid-template-columns:1fr 1fr">${[['pendiente','Por responder · '+np],['respondido','Respondidos · '+(L2.length-np)]].map(x=>`<button type="button" class="${f.p===x[0]?'on':''}" data-sa="p:${x[0]}">${x[1]}</button>`).join('')}</div>`;
       const R=L2.filter(x=>(x.estado==='respondido')===(f.p==='respondido'));
       if(!R.length)return {body:h+vacio(f.p==='respondido'?'Aún no hay respondidos.':'No hay reclamos por responder.')};
       const D2='display:block;font-size:14px;color:#4A3F38;line-height:1.45;overflow-wrap:anywhere';
       h+=R.map(x=>{const d=lrDias(x.creado_en),rest=15-d,col=x.estado==='respondido'?'#15803D':rest<=3?'#B42318':'#C4410C',t=String(x.telefono||'').replace(/\D/g,'').slice(-9);
         return `<div class="cd" style="border-left:4px solid ${col};gap:6px">
-          <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:16px">N.° ${E(x.numero)}</b><span style="font-size:12px;font-weight:800;color:${col};background:${x.estado==='respondido'?'#E6F4EA':'#FDEBDF'};border-radius:999px;padding:3px 9px">${x.estado==='respondido'?'Respondido':rest>=0?'Quedan '+rest+' días hábiles':'Vencido'}</span></div>
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:16px">N.° ${E(x.numero)}${x.negocio_id==='0c04314d-4681-4053-a151-a98f5c8fce77'?' · Élixir':''}</b><span style="font-size:12px;font-weight:800;color:${col};background:${x.estado==='respondido'?'#E6F4EA':'#FDEBDF'};border-radius:999px;padding:3px 9px">${x.estado==='respondido'?'Respondido':rest>=0?'Quedan '+rest+' días hábiles':'Vencido'}</span></div>
           <span style="${D2}"><b>${x.tipo==='queja'?'Queja':'Reclamo'}</b> · ${E(fecha(x.creado_en))}</span>
           <span style="${D2}">${E(x.nombre)} · ${E(x.doc_tipo)} ${E(x.documento)}${x.menor?' · menor (apoderado: '+E(x.apoderado||'')+')':''}</span>
           <span style="${D2}">${E(x.telefono)} · ${E(x.correo)}</span>
@@ -3626,7 +3626,28 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
     y+=60;x.fillStyle=gr;x.fillRect(0,y,W,10);y+=10;
     x.fillStyle='#FFFFFF';x.font='800 44px Inter,Arial,sans-serif';x.textAlign='center';x.fillText('Pide en pidemas.pe/elixir',W/2,y+78);x.fillStyle='#C9D1E2';x.font='500 32px Inter,Arial,sans-serif';x.fillText('Delivery en Piura · WhatsApp 972 208 405',W/2,y+130);x.textAlign='left';
     return c.toDataURL('image/jpeg',.9)}
-  function pgmTabs(f,c){const n=(c.data.S||[]).length;return `<div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:4px">${[['pag','Página'],['bol','Boletín'],['sus','Suscriptores'+(n?' ('+n+')':'')]].map(t=>`<button type="button" class="${(f.tab||'pag')===t[0]?'on':''}" data-sa="tab:${t[0]}">${t[1]}</button>`).join('')}</div>`}
+  const PGM_TX=[['nosotros','Sobre nosotros'],['delivery','Delivery a domicilio'],['terminos','Términos y condiciones'],['privacidad','Política de privacidad'],['cambios','Cambios y devoluciones']];
+  function pgmTxt(c,f){const P=c.data.P||{};if(!f.tx){const X=JSON.parse(JSON.stringify(P.textos||{}));X.faq=Array.isArray(X.faq)?X.faq:[];f.tx=X;f.em=Object.assign({razon_social:'',ruc:'',direccion:''},P.empresa||{})}
+    const X=f.tx,M=f.em;let h=PGM_CSS+pgmTabs(f,c)+U.note('Son las páginas del pie de pidemas.pe/elixir. Usa «## » al inicio de una línea para un subtítulo y «- » para una viñeta.');
+    h+=`<div class="cd"><div class="lbl">Datos de la empresa</div><span class="pgm-h">Salen en el Libro de reclamaciones y en Información de la tienda.</span>
+      <label class="pgm-l">Razón social</label><input class="pgm-in" data-in="pgm:em:razon_social" value="${E(M.razon_social||'')}" placeholder="Ej. ÉLIXIR LICORERÍA S.A.C." maxlength="120" autocomplete="off">
+      <label class="pgm-l">RUC</label><input class="pgm-in" data-in="pgm:em:ruc" value="${E(M.ruc||'')}" placeholder="11 dígitos" inputmode="numeric" maxlength="11" autocomplete="off">
+      <label class="pgm-l">Dirección fiscal</label><input class="pgm-in" data-in="pgm:em:direccion" value="${E(M.direccion||'')}" placeholder="Vacío = la dirección del negocio" maxlength="200" autocomplete="off"></div>`;
+    PGM_TX.forEach(([k,t])=>{h+=`<div class="cd"><div class="lbl">${t}</div><textarea class="pgm-in" data-in="pgm:tx:${k}" rows="9" style="height:auto;padding:12px 14px;resize:vertical;line-height:1.5">${E(X[k]||'')}</textarea></div>`});
+    h+=`<div class="cd"><div class="lbl">Preguntas frecuentes</div>`+X.faq.map((q,i)=>`<div style="border-top:1px solid #F1E4DA;padding-top:10px;display:flex;flex-direction:column;gap:8px"><input class="pgm-in" style="font-weight:700" data-in="pgm:fq:p:${i}" value="${E(q.p||'')}" placeholder="Pregunta" maxlength="140" autocomplete="off"><textarea class="pgm-in" data-in="pgm:fq:r:${i}" rows="2" style="height:auto;padding:10px 14px;resize:vertical" placeholder="Respuesta" maxlength="600">${E(q.r||'')}</textarea><div class="pgm-a"><button type="button" data-sa="fqup:${i}"${i?'':' disabled'}>Subir</button><button type="button" style="color:#B42318" data-sa="fqdel:${i}">Quitar</button></div></div>`).join('')+
+      `<button type="button" class="b soft" style="height:48px" data-sa="fqadd">Agregar pregunta</button></div>`;
+    return {body:h,foot:`<button type="button" class="b o" style="height:54px;font-size:16px" data-sa="txsave">Guardar textos</button>`}}
+  async function pgmTxtA(op,v,c,f){if(!f.tx)return false;
+    if(op==='fqadd'){f.tx.faq.push({p:'',r:''});return true}
+    if(op==='fqdel'){f.tx.faq.splice(+v,1);return true}
+    if(op==='fqup'){const i=+v;if(i>0){const a=f.tx.faq;[a[i-1],a[i]]=[a[i],a[i-1]]}return true}
+    if(op==='txsave'){const ruc=String(f.em.ruc||'').replace(/\D/g,'');if(ruc&&ruc.length!==11){mal('El RUC debe tener 11 dígitos.');return true}
+      const tx=Object.assign({},f.tx,{faq:f.tx.faq.map(q=>({p:String(q.p||'').trim(),r:String(q.r||'').trim()})).filter(q=>q.p&&q.r)});
+      const em={razon_social:String(f.em.razon_social||'').trim(),ruc,direccion:String(f.em.direccion||'').trim()};
+      const r=await D().from('pagina_marca').upsert({negocio_id:PGM_NEG,textos:tx,empresa:em,actualizado_en:new Date().toISOString()});if(r.error){mal('No se pudo guardar: '+r.error.message);return true}
+      c.data.P.textos=tx;c.data.P.empresa=em;f.tx=null;ok('Listo: textos guardados');return true}
+    return false}
+  function pgmTabs(f,c){const n=(c.data.S||[]).length;return `<div class="seg" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:4px;font-size:13.5px">${[['pag','Página'],['txt','Textos'],['bol','Boletín'],['sus','Suscriptores'+(n?' ('+n+')':'')]].map(t=>`<button type="button" class="${(f.tab||'pag')===t[0]?'on':''}" data-sa="tab:${t[0]}">${t[1]}</button>`).join('')}</div>`}
   function pgmBol(c,f){const {B,Pr,Bo}=c.data;f.bol=f.bol||{titulo:'',texto:'',foto:'',sel:[]};const b=f.bol;
     let h=PGM_CSS+FC_CSS+pgmTabs(f,c);
     if(b.img){const prods=b.sel.map(id=>Pr.find(p=>p.id===id)).filter(Boolean);
@@ -3680,7 +3701,7 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
   SEC['pagina elixir']={g:'Negocios',t:'Página de Élixir',
     load:async()=>{const [p,b,c,s,pr,bo,ng]=await Promise.all([D().from('pagina_marca').select('*').eq('negocio_id',PGM_NEG).maybeSingle(),D().from('pagina_marca_banners').select('*').eq('negocio_id',PGM_NEG).order('orden').order('creado_en'),D().from('categorias_negocio').select('id,nombre,orden').eq('negocio_id',PGM_NEG).eq('activo',true).order('orden'),D().from('suscriptores_ofertas').select('*').eq('negocio_id',PGM_NEG).order('creado_en',{ascending:false}),D().from('productos_negocio').select('id,nombre,presentacion,precio,precio_antes,imagen_url').eq('negocio_id',PGM_NEG).eq('disponible',true).order('nombre'),D().from('boletines_marca').select('*').eq('negocio_id',PGM_NEG).order('creado_en',{ascending:false}).limit(8),D().from('negocios').select('imagen_url').eq('id',PGM_NEG).maybeSingle()]);
       if(p.error)throw p.error;if(b.error)throw b.error;return {P:p.data||{},B:b.data||[],C:c.data||[],S:(s.data)||[],Pr:(pr.data)||[],Bo:(bo.data)||[],logo:ng.data&&ng.data.imagen_url||''}},
-    v(){const k='pagina elixir',c=datos(k,this.load),f=SF[k];if(!c.data)return {body:cargando(c)};const {P,B,C}=c.data;if(f.tab==='bol')return pgmBol(c,f);if(f.tab==='sus')return pgmSus(c,f);
+    v(){const k='pagina elixir',c=datos(k,this.load),f=SF[k];if(!c.data)return {body:cargando(c)};const {P,B,C}=c.data;if(f.tab==='txt')return pgmTxt(c,f);if(f.tab==='bol')return pgmBol(c,f);if(f.tab==='sus')return pgmSus(c,f);
       if(!f.ed){f.ed={etiqueta:P.etiqueta||'',titulo:P.titulo||'',subtitulo:P.subtitulo||''};f.bn={};B.forEach(x=>{f.bn[x.id]={despues_de:x.despues_de,enlace:x.enlace||'',activo:x.activo!==false,ancho:x.ancho||'completo'}});f.nuevos=f.nuevos||[]}
       const pos=[['ofertas','Ofertas']].concat(C.map(x=>[x.id,x.nombre]));
       const sel=(val,dk)=>`<select class="pgm-in" style="height:42px;font-size:14.5px;padding:0 10px" data-in="${dk}">${pos.map(([v,t])=>`<option value="${E(v)}"${String(v)===String(val)?' selected':''}>Después de ${E(t)}</option>`).join('')}</select>`;
@@ -3701,7 +3722,7 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
       h+=`<label class="b soft" style="height:50px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer">${IC.plus}Agregar banners<input type="file" accept="image/*" multiple data-in="pgm:nuevo" style="display:none"></label></div>`;
       return {body:h,foot:`<button type="button" class="b o" style="height:54px;font-size:16px" data-sa="guardar">Guardar cambios</button>`}},
     async a(arg){const k='pagina elixir',f=SF[k],c=C2['s:'+k];if(!c||!c.data)return;const p=arg.split(':'),op=p[0],v=p[1]||'';
-      if(op==='tab'){f.tab=v;return}if(await pgmBolA(op,v,c,f))return;
+      if(op==='tab'){f.tab=v;return}if(await pgmTxtA(op,v,c,f))return;if(await pgmBolA(op,v,c,f))return;
       if(op==='bon'){const e=f.bn[v];if(e)e.activo=!e.activo;return}
       if(op==='bw'){const e=f.bn[v];if(e)e.ancho=p[2];return}
       if(op==='nw'){const e=f.nuevos[+v];if(e)e.ancho=p[2];return}
@@ -3725,6 +3746,9 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
       for(const fl of fls){try{const r=await prepImg(fl,1400);f.nuevos.push({file:r.file,prev:r.prev,despues_de:pos0,enlace:'',ancho:an,activo:true})}catch(_){malas++}}
       if(malas)mal(malas===1?IMG_MAL:'No se pudieron leer '+malas+' fotos.');key='';pintar();return}
     if(p[1]==='bfoto'){const fl=el.files&&el.files[0];el.value='';if(!fl)return;let r;try{r=await prepImg(fl,1400)}catch(_){mal(IMG_MAL);return}f.bol=f.bol||{titulo:'',texto:'',foto:'',sel:[]};f.bol.foto=r.prev;key='';pintar();return}
+    if(p[1]==='em'&&f.em){f.em[p[2]]=el.value;return}
+    if(p[1]==='tx'&&f.tx){f.tx[p[2]]=el.value;return}
+    if(p[1]==='fq'&&f.tx&&f.tx.faq[+p[3]]){f.tx.faq[+p[3]][p[2]]=el.value;return}
     if(p[1]==='btit'||p[1]==='btxt'){f.bol=f.bol||{titulo:'',texto:'',foto:'',sel:[]};f.bol[p[1]==='btit'?'titulo':'texto']=el.value;return}
     if(!f.ed)return;
     if(p[1]==='etiqueta'||p[1]==='titulo'||p[1]==='subtitulo'){f.ed[p[1]]=el.value;return}
