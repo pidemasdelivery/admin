@@ -3591,16 +3591,102 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
 .pgm-b .c{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}.pgm-w{display:grid;grid-template-columns:1fr 1fr;border:1px solid #E6D9CE;border-radius:12px;overflow:hidden}
 .pgm-w button{height:40px;border:0;background:#FFFFFF;font:600 14px Inter,sans-serif;color:#6B5E55;cursor:pointer}.pgm-w button.on{background:#C4410C;color:#FFFFFF}
 .pgm-a{display:flex;gap:8px}.pgm-a button{flex:1;height:40px;border:1px solid #E6D9CE;border-radius:12px;background:#FFFFFF;font:600 14px Inter,sans-serif;color:#1F1A17;cursor:pointer}</style>`;
+  /* Boletines y suscriptores de la página de Élixir (se envían a mano por WhatsApp: sin costo) */
+  const BOL_URL='https://pidemas.pe/elixir/';
+  const bolS=v=>'S/ '+Number(v||0).toFixed(2);
+  function bolTexto(b,prods){const L=['*ÉLIXIR · Licorería premium*','','*'+(b.titulo||'').trim()+'*'];if((b.texto||'').trim())L.push((b.texto||'').trim());
+    if(prods.length){L.push('');prods.forEach(p=>L.push('• '+p.nombre+(p.presentacion?' '+p.presentacion:'')+' — *'+bolS(p.precio)+'*'+(Number(p.precio_antes)>Number(p.precio)?' (antes '+bolS(p.precio_antes)+')':'')))}
+    L.push('','Pide aquí: '+BOL_URL,'Delivery en Piura con pidemas.pe');return L.join('\n')}
+  const bolImg=src=>new Promise(res=>{if(!src)return res(null);const i=new Image();if(!/^data:|^blob:/.test(src))i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src});
+  function bolLogo(im){try{const w=im.naturalWidth,h=im.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,w,h).data;let a=w,b=h,e=-1,f=-1;
+    for(let y=0;y<h;y++)for(let i=0;i<w;i++){const k=(y*w+i)*4;if(d[k+3]>40&&d[k]+d[k+1]+d[k+2]<600){if(i<a)a=i;if(i>e)e=i;if(y<b)b=y;if(y>f)f=y}}if(e<0)return null;
+    const c2=document.createElement('canvas');c2.width=e-a+1;c2.height=f-b+1;const x2=c2.getContext('2d');x2.drawImage(c,a,b,c2.width,c2.height,0,0,c2.width,c2.height);const dd=x2.getImageData(0,0,c2.width,c2.height),q=dd.data;
+    for(let n=0;n<q.length;n+=4){const l=(q[n]+q[n+1]+q[n+2])/3;q[n+3]=Math.round((255-l)*q[n+3]/255);q[n]=q[n+1]=q[n+2]=255}x2.putImageData(dd,0,0);return c2}catch(_){return null}}
+  function bolLineas(x,t,max){const out=[];String(t||'').split('\n').forEach(par=>{let l='';par.split(/\s+/).forEach(w=>{const p=l?l+' '+w:w;if(x.measureText(p).width>max&&l){out.push(l);l=w}else l=p});if(l)out.push(l)});return out}
+  async function bolArmar(b,prods,logoUrl){const W=1080,P=64;
+    const [foto,logoIm,...pIm]=await Promise.all([bolImg(b.foto),bolImg(logoUrl),...prods.map(p=>bolImg(p.imagen_url))]);const logo=logoIm&&bolLogo(logoIm);
+    const m=document.createElement('canvas').getContext('2d');
+    m.font='800 74px Inter,Arial,sans-serif';const tl=bolLineas(m,b.titulo,W-2*P).slice(0,3);m.font='500 38px Inter,Arial,sans-serif';const xl=bolLineas(m,b.texto,W-2*P).slice(0,4);
+    const fotoH=foto?Math.min(760,Math.round(W*foto.naturalHeight/foto.naturalWidth)):0,head=140;
+    let H=head+(fotoH?fotoH+50:10)+tl.length*86+(xl.length?20+xl.length*52:0)+(prods.length?50+prods.length*196:0)+230;
+    const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+    x.fillStyle='#141C2E';x.fillRect(0,0,W,H);
+    if(logo){const lh=86,lw=Math.min(W-2*P,lh*logo.width/logo.height);x.drawImage(logo,(W-lw)/2,(head-lh)/2,lw,lw*logo.height/logo.width)}else{x.fillStyle='#FFFFFF';x.font='900 64px Inter,Arial,sans-serif';x.textAlign='center';x.fillText('ÉLIXIR',W/2,96);x.textAlign='left'}
+    let y=head;
+    if(foto){const r=foto.naturalWidth/foto.naturalHeight,dw=W,dh=fotoH;let sw=foto.naturalWidth,sh=foto.naturalHeight,sx=0,sy=0;if(r<dw/dh){sh=sw*dh/dw;sy=(foto.naturalHeight-sh)/2}else{sw=sh*dw/dh;sx=(foto.naturalWidth-sw)/2}x.drawImage(foto,sx,sy,sw,sh,0,y,dw,dh);y+=fotoH+50}else y+=10;
+    const gr=x.createLinearGradient(0,0,W,0);gr.addColorStop(0,'#1E2A44');gr.addColorStop(.45,'#B4632A');gr.addColorStop(.65,'#F5B800');gr.addColorStop(1,'#1E2A44');
+    x.fillStyle='#FFFFFF';x.font='800 74px Inter,Arial,sans-serif';tl.forEach(l=>{y+=74;x.fillText(l,P,y);y+=12});
+    if(xl.length){y+=20;x.fillStyle='#C9D1E2';x.font='500 38px Inter,Arial,sans-serif';xl.forEach(l=>{y+=40;x.fillText(l,P,y);y+=12})}
+    if(prods.length){y+=50;prods.forEach((p,i)=>{const bx=P,bw=W-2*P,bh=172;x.fillStyle='#FFFFFF';x.beginPath();x.roundRect?x.roundRect(bx,y,bw,bh,24):x.rect(bx,y,bw,bh);x.fill();
+      const im=pIm[i];if(im){const s=Math.min(140/im.naturalWidth,140/im.naturalHeight);const iw=im.naturalWidth*s,ih=im.naturalHeight*s;x.drawImage(im,bx+16+(140-iw)/2,y+16+(140-ih)/2,iw,ih)}
+      const tx=bx+180,tw=bw-200;x.fillStyle='#1F1A17';x.font='700 36px Inter,Arial,sans-serif';const nl=bolLineas(x,p.nombre+(p.presentacion?' '+p.presentacion:''),tw).slice(0,2);nl.forEach((l,k)=>x.fillText(l,tx,y+52+k*42));
+      const py=y+52+nl.length*42+16;x.fillStyle='#1E2A44';x.font='800 44px Inter,Arial,sans-serif';const pt=bolS(p.precio);x.fillText(pt,tx,py);
+      if(Number(p.precio_antes)>Number(p.precio)){const pw=x.measureText(pt).width;x.fillStyle='#9A4F1E';x.font='600 30px Inter,Arial,sans-serif';const at=bolS(p.precio_antes);x.fillText(at,tx+pw+20,py);const aw=x.measureText(at).width;x.fillRect(tx+pw+20,py-11,aw,3)}
+      y+=bh+24});y-=24}
+    y+=60;x.fillStyle=gr;x.fillRect(0,y,W,10);y+=10;
+    x.fillStyle='#FFFFFF';x.font='800 44px Inter,Arial,sans-serif';x.textAlign='center';x.fillText('Pide en pidemas.pe/elixir',W/2,y+78);x.fillStyle='#C9D1E2';x.font='500 32px Inter,Arial,sans-serif';x.fillText('Delivery en Piura · WhatsApp 972 208 405',W/2,y+130);x.textAlign='left';
+    return c.toDataURL('image/jpeg',.9)}
+  function pgmTabs(f,c){const n=(c.data.S||[]).length;return `<div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:4px">${[['pag','Página'],['bol','Boletín'],['sus','Suscriptores'+(n?' ('+n+')':'')]].map(t=>`<button type="button" class="${(f.tab||'pag')===t[0]?'on':''}" data-sa="tab:${t[0]}">${t[1]}</button>`).join('')}</div>`}
+  function pgmBol(c,f){const {B,Pr,Bo}=c.data;f.bol=f.bol||{titulo:'',texto:'',foto:'',sel:[]};const b=f.bol;
+    let h=PGM_CSS+FC_CSS+pgmTabs(f,c);
+    if(b.img){const prods=b.sel.map(id=>Pr.find(p=>p.id===id)).filter(Boolean);
+      h+=`<div class="cd"><div class="lbl">Tu boletín</div><img src="${b.img}" alt="Boletín" style="width:100%;border-radius:14px;display:block">
+        <button type="button" class="b o" style="height:52px" data-sa="bshare">Compartir imagen por WhatsApp</button>
+        <div class="pgm-a"><button type="button" data-sa="bdesc">Descargar imagen</button><button type="button" data-sa="bcopy">Copiar texto</button></div>
+        <span class="pgm-h">Desde WhatsApp puedes mandarlo a una lista de difusión o a tu estado.</span>
+        <button type="button" class="b" style="height:44px" data-sa="bedit">Cambiar algo</button></div>`;
+      const S=c.data.S||[],env=new Set(b.enviados||[]);
+      h+=`<div class="cd"><div class="lbl">Enviar a suscriptores · ${env.size} de ${S.length}</div><span class="pgm-h">Toca «Enviar» en cada número: se abre WhatsApp con el texto listo. Para mandar la imagen, adjúntala en el chat.</span>`+
+        (S.length?S.map(s=>`<div class="row" style="align-items:center;border-top:1px solid #F1E4DA;padding-top:10px"><span style="flex:1;font-weight:700;font-size:15px">${E(s.telefono.replace(/(\d{3})(\d{3})(\d{3})/,'$1 $2 $3'))}</span>${env.has(s.telefono)?'<span style="font-size:13.5px;color:#15803D;font-weight:700;margin-right:8px">Enviado</span>':''}<button type="button" class="b" style="height:40px;padding:0 16px;${env.has(s.telefono)?'':'background:#15803D;border-color:#15803D;color:#FFFFFF'}" data-sa="benv:${E(s.telefono)}">${env.has(s.telefono)?'Otra vez':'Enviar'}</button></div>`).join(''):'<span class="pgm-h">Todavía no hay suscriptores.</span>')+'</div>';
+      return {body:h}}
+    const fu=b.foto;
+    h+=`<div class="cd"><div class="lbl">Nuevo boletín</div>${fc(fu,{r:'16/10',ph:'Foto principal (opcional)',al:fu?'Cambiar foto':'Subir foto',inp:'<input type="file" accept="image/*" data-in="pgm:bfoto" style="display:none">'})}`+
+      (B.length?`<span class="pgm-h">O usa uno de tus banners:</span><div style="display:flex;gap:8px;overflow-x:auto">${B.map(x=>`<button type="button" data-sa="bfoto:${E(x.id)}" style="flex:none;padding:0;border:${b.foto===x.imagen_url?'3px solid #C4410C':'1px solid #E6D9CE'};border-radius:10px;background:none;cursor:pointer"><img src="${E(x.imagen_url)}" alt="" style="height:64px;display:block;border-radius:8px"></button>`).join('')}</div>`:'')+
+      `<label class="pgm-l">Título</label><input class="pgm-in" data-in="pgm:btit" value="${E(b.titulo)}" placeholder="Ofertas de fin de año" maxlength="60" autocomplete="off">
+      <label class="pgm-l">Mensaje</label><textarea class="pgm-in" data-in="pgm:btxt" rows="3" style="height:auto;padding:12px 14px;resize:vertical" placeholder="Brinda con lo mejor. Delivery en 20 a 30 minutos." maxlength="220">${E(b.texto)}</textarea></div>`;
+    const of=Pr.filter(p=>Number(p.precio_antes)>Number(p.precio)),otros=Pr.filter(p=>!(Number(p.precio_antes)>Number(p.precio)));
+    const pr=p=>{const on=b.sel.includes(p.id);return `<button type="button" data-sa="bp:${E(p.id)}" style="display:flex;align-items:center;gap:10px;width:100%;padding:8px;border:${on?'2px solid #C4410C':'1px solid #E6D9CE'};border-radius:12px;background:${on?'#FFF9F5':'#FFFFFF'};cursor:pointer;text-align:left"><img src="${E(p.imagen_url||'')}" alt="" style="width:44px;height:44px;object-fit:contain;flex:none"><span style="flex:1;min-width:0;font-size:14.5px;font-weight:600;color:#1F1A17">${E(p.nombre)}<br><b style="color:#C4410C">${bolS(p.precio)}</b>${Number(p.precio_antes)>Number(p.precio)?` <s style="color:#6B5E55;font-weight:500">${bolS(p.precio_antes)}</s>`:''}</span><span style="font-size:13px;font-weight:700;color:${on?'#C4410C':'#6B5E55'}">${on?'Elegido':'Elegir'}</span></button>`};
+    h+=`<div class="cd"><div class="lbl">Productos · ${b.sel.length} de 4</div><span class="pgm-h">Elige hasta 4. Salen con su foto y precio.</span>${of.length?'<b style="font-size:14px">En oferta</b>'+of.map(pr).join(''):''}${otros.length?'<b style="font-size:14px">Otros productos</b>'+otros.map(pr).join(''):''}</div>`;
+    if(Bo&&Bo.length)h+=`<div class="cd"><div class="lbl">Boletines anteriores</div>${Bo.map(o=>`<div class="row" style="align-items:center;border-top:1px solid #F1E4DA;padding-top:10px"><span style="flex:1;min-width:0"><b style="font-size:15px">${E(o.titulo)}</b><br><span style="font-size:13px;color:#6B5E55">${E(fch(o.creado_en))} · enviado a ${(o.enviados||[]).length}</span></span><button type="button" class="b" style="height:40px;padding:0 14px" data-sa="busar:${E(o.id)}">Usar</button></div>`).join('')}</div>`;
+    return {body:h,foot:`<button type="button" class="b o" style="height:54px;font-size:16px" data-sa="barmar">Armar boletín</button>`}}
+  function pgmSus(c,f){const S=c.data.S||[];let h=PGM_CSS+pgmTabs(f,c);
+    h+=`<div class="cd"><div class="lbl">${S.length} suscriptor${S.length===1?'':'es'}</div><span class="pgm-h">Se inscriben al final de pidemas.pe/elixir con su celular.</span>${S.length?`<button type="button" class="b" style="height:46px" data-sa="scopy">Copiar todos los números</button>`:''}`+
+      (S.length?S.map(s=>`<div class="row" style="align-items:center;border-top:1px solid #F1E4DA;padding-top:10px"><span style="flex:1;min-width:0"><b style="font-size:15px">${E(s.telefono.replace(/(\d{3})(\d{3})(\d{3})/,'$1 $2 $3'))}</b><br><span style="font-size:13px;color:#6B5E55">${E(fch(s.creado_en))}</span></span><button type="button" class="b" style="height:40px;padding:0 14px;background:#15803D;border-color:#15803D;color:#FFFFFF" data-sa="swa:${E(s.telefono)}">WhatsApp</button><button type="button" class="b" style="height:40px;padding:0 12px;color:#B42318;margin-left:6px" data-sa="sdel:${E(s.id)}">Quitar</button></div>`).join(''):'<span class="pgm-h">Todavía no hay suscriptores.</span>')+'</div>';
+    return {body:h}}
+  async function pgmBolA(op,v,c,f){const b=f.bol||(f.bol={titulo:'',texto:'',foto:'',sel:[]}),Pr=c.data.Pr||[];
+    const prods=()=>b.sel.map(id=>Pr.find(p=>p.id===id)).filter(Boolean);
+    if(op==='bp'){const i=b.sel.indexOf(v);if(i>=0)b.sel.splice(i,1);else if(b.sel.length<4)b.sel.push(v);else mal('Máximo 4 productos.');return true}
+    if(op==='bfoto'){const x=c.data.B.find(y=>y.id===v);if(x)b.foto=b.foto===x.imagen_url?'':x.imagen_url;return true}
+    if(op==='bedit'){b.img=null;b.id=null;return true}
+    if(op==='busar'){const o=(c.data.Bo||[]).find(y=>y.id===v);if(o)f.bol={titulo:o.titulo,texto:o.texto||'',foto:o.imagen_url||'',sel:(o.productos||[]).filter(id=>Pr.some(p=>p.id===id))};return true}
+    if(op==='barmar'){if(!b.titulo.trim()){mal('Escribe el título del boletín.');return true}
+      try{b.img=await bolArmar(b,prods(),c.data.logo)}catch(e){mal('No se pudo armar la imagen: '+(e.message||e));return true}
+      b.txt=bolTexto(b,prods());b.enviados=[];
+      try{let url=null;if(b.foto&&/^data:/.test(b.foto)){const bl=await (await fetch(b.foto)).blob();const path='paginas/'+PGM_NEG+'/boletin-'+Date.now()+'.'+(bl.type==='image/webp'?'webp':'jpg');const up=await stR().upload(path,bl,{contentType:bl.type,cacheControl:'31536000'});if(!up.error)url=stR().getPublicUrl(path).data.publicUrl}else url=b.foto||null;
+        const r=await D().from('boletines_marca').insert({negocio_id:PGM_NEG,titulo:b.titulo.trim(),texto:b.texto.trim()||null,imagen_url:url,productos:b.sel}).select('id').single();if(!r.error){b.id=r.data.id;c.data.Bo=[Object.assign({id:b.id,titulo:b.titulo,texto:b.texto,imagen_url:url,productos:b.sel.slice(),enviados:[],creado_en:new Date().toISOString()})].concat(c.data.Bo||[])}}catch(_){}
+      return true}
+    if(op==='bshare'){try{const bl=await (await fetch(b.img)).blob(),fl=new File([bl],'boletin-elixir.jpg',{type:'image/jpeg'});
+        if(navigator.canShare&&navigator.canShare({files:[fl]})){await navigator.share({files:[fl],text:b.txt});return true}}catch(e){if(e&&e.name==='AbortError')return true}
+      try{await navigator.clipboard.writeText(b.txt)}catch(_){}window.open('https://wa.me/?text='+encodeURIComponent(b.txt),'_blank');ok('Texto copiado. Adjunta la imagen descargada.');return true}
+    if(op==='bdesc'){const a=document.createElement('a');a.href=b.img;a.download='boletin-elixir.jpg';document.body.appendChild(a);a.click();a.remove();return true}
+    if(op==='bcopy'){try{await navigator.clipboard.writeText(b.txt);ok('Texto copiado')}catch(_){mal('No se pudo copiar')}return true}
+    if(op==='benv'){window.open('https://wa.me/51'+v+'?text='+encodeURIComponent(b.txt||''),'_blank');b.enviados=b.enviados||[];if(!b.enviados.includes(v))b.enviados.push(v);
+      if(b.id){D().from('boletines_marca').update({enviados:b.enviados}).eq('id',b.id).then(()=>{},()=>{});const o=(c.data.Bo||[]).find(y=>y.id===b.id);if(o)o.enviados=b.enviados.slice()}return true}
+    if(op==='scopy'){try{await navigator.clipboard.writeText((c.data.S||[]).map(s=>'+51'+s.telefono).join('\n'));ok('Números copiados')}catch(_){mal('No se pudo copiar')}return true}
+    if(op==='swa'){const o=(c.data.Bo||[])[0];window.open('https://wa.me/51'+v+(o?'?text='+encodeURIComponent(bolTexto({titulo:o.titulo,texto:o.texto},(o.productos||[]).map(id=>Pr.find(p=>p.id===id)).filter(Boolean))):''),'_blank');return true}
+    if(op==='sdel'){if(!(await conf('¿Quitar este número de los suscriptores?')))return true;const r=await D().from('suscriptores_ofertas').delete().eq('id',v);if(r.error){mal('No se pudo quitar: '+r.error.message);return true}c.data.S=(c.data.S||[]).filter(s=>String(s.id)!==String(v));ok('Número quitado');return true}
+    return false}
+
   SEC['pagina elixir']={g:'Negocios',t:'Página de Élixir',
-    load:async()=>{const [p,b,c]=await Promise.all([D().from('pagina_marca').select('*').eq('negocio_id',PGM_NEG).maybeSingle(),D().from('pagina_marca_banners').select('*').eq('negocio_id',PGM_NEG).order('orden').order('creado_en'),D().from('categorias_negocio').select('id,nombre,orden').eq('negocio_id',PGM_NEG).eq('activo',true).order('orden')]);
-      if(p.error)throw p.error;if(b.error)throw b.error;return {P:p.data||{},B:b.data||[],C:c.data||[]}},
-    v(){const k='pagina elixir',c=datos(k,this.load),f=SF[k];if(!c.data)return {body:cargando(c)};const {P,B,C}=c.data;
+    load:async()=>{const [p,b,c,s,pr,bo,ng]=await Promise.all([D().from('pagina_marca').select('*').eq('negocio_id',PGM_NEG).maybeSingle(),D().from('pagina_marca_banners').select('*').eq('negocio_id',PGM_NEG).order('orden').order('creado_en'),D().from('categorias_negocio').select('id,nombre,orden').eq('negocio_id',PGM_NEG).eq('activo',true).order('orden'),D().from('suscriptores_ofertas').select('*').eq('negocio_id',PGM_NEG).order('creado_en',{ascending:false}),D().from('productos_negocio').select('id,nombre,presentacion,precio,precio_antes,imagen_url').eq('negocio_id',PGM_NEG).eq('disponible',true).order('nombre'),D().from('boletines_marca').select('*').eq('negocio_id',PGM_NEG).order('creado_en',{ascending:false}).limit(8),D().from('negocios').select('imagen_url').eq('id',PGM_NEG).maybeSingle()]);
+      if(p.error)throw p.error;if(b.error)throw b.error;return {P:p.data||{},B:b.data||[],C:c.data||[],S:(s.data)||[],Pr:(pr.data)||[],Bo:(bo.data)||[],logo:ng.data&&ng.data.imagen_url||''}},
+    v(){const k='pagina elixir',c=datos(k,this.load),f=SF[k];if(!c.data)return {body:cargando(c)};const {P,B,C}=c.data;if(f.tab==='bol')return pgmBol(c,f);if(f.tab==='sus')return pgmSus(c,f);
       if(!f.ed){f.ed={etiqueta:P.etiqueta||'',titulo:P.titulo||'',subtitulo:P.subtitulo||''};f.bn={};B.forEach(x=>{f.bn[x.id]={despues_de:x.despues_de,enlace:x.enlace||'',activo:x.activo!==false,ancho:x.ancho||'completo'}});f.nuevos=f.nuevos||[]}
       const pos=[['ofertas','Ofertas']].concat(C.map(x=>[x.id,x.nombre]));
       const sel=(val,dk)=>`<select class="pgm-in" style="height:42px;font-size:14.5px;padding:0 10px" data-in="${dk}">${pos.map(([v,t])=>`<option value="${E(v)}"${String(v)===String(val)?' selected':''}>Después de ${E(t)}</option>`).join('')}</select>`;
       const anch=(a,sa)=>`<div class="pgm-w"><button type="button" class="${a==='mitad'?'on':''}" data-sa="${sa}:mitad">Mitad</button><button type="button" class="${a!=='mitad'?'on':''}" data-sa="${sa}:completo">Completo</button></div>`;
       const pu=f.portPrev||P.portada_url||'/elixir/fondo1.webp';
-      let h=PGM_CSS+FC_CSS+U.note('Lo que cambies aquí se ve en pidemas.pe/elixir al tocar «Guardar cambios».');
+      let h=PGM_CSS+FC_CSS+pgmTabs(f,c)+U.note('Lo que cambies aquí se ve en pidemas.pe/elixir al tocar «Guardar cambios».');
       h+=`<div class="cd"><div class="lbl">Portada</div>${fc(pu,{r:'16/10',al:'Cambiar foto de portada',inp:'<input type="file" accept="image/*" data-in="pgm:portada" style="display:none">'})}
         <span class="pgm-h">Mejor una foto horizontal: el texto va encima en blanco.</span>
         ${(P.portada_url||f.portFile)?`<button type="button" class="b" style="height:44px" data-sa="pquitar">Volver a la foto original</button>`:''}
@@ -3615,6 +3701,7 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
       h+=`<label class="b soft" style="height:50px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer">${IC.plus}Agregar banners<input type="file" accept="image/*" multiple data-in="pgm:nuevo" style="display:none"></label></div>`;
       return {body:h,foot:`<button type="button" class="b o" style="height:54px;font-size:16px" data-sa="guardar">Guardar cambios</button>`}},
     async a(arg){const k='pagina elixir',f=SF[k],c=C2['s:'+k];if(!c||!c.data)return;const p=arg.split(':'),op=p[0],v=p[1]||'';
+      if(op==='tab'){f.tab=v;return}if(await pgmBolA(op,v,c,f))return;
       if(op==='bon'){const e=f.bn[v];if(e)e.activo=!e.activo;return}
       if(op==='bw'){const e=f.bn[v];if(e)e.ancho=p[2];return}
       if(op==='nw'){const e=f.nuevos[+v];if(e)e.ancho=p[2];return}
@@ -3637,6 +3724,8 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
     if(p[1]==='nuevo'){const fls=[...(el.files||[])];el.value='';if(!fls.length)return;const c=C2['s:pagina elixir'],pos0=(c&&c.data&&c.data.C[0]&&c.data.C[0].id)||'ofertas',an=fls.length>1?'mitad':'completo';f.nuevos=f.nuevos||[];let malas=0;
       for(const fl of fls){try{const r=await prepImg(fl,1400);f.nuevos.push({file:r.file,prev:r.prev,despues_de:pos0,enlace:'',ancho:an,activo:true})}catch(_){malas++}}
       if(malas)mal(malas===1?IMG_MAL:'No se pudieron leer '+malas+' fotos.');key='';pintar();return}
+    if(p[1]==='bfoto'){const fl=el.files&&el.files[0];el.value='';if(!fl)return;let r;try{r=await prepImg(fl,1400)}catch(_){mal(IMG_MAL);return}f.bol=f.bol||{titulo:'',texto:'',foto:'',sel:[]};f.bol.foto=r.prev;key='';pintar();return}
+    if(p[1]==='btit'||p[1]==='btxt'){f.bol=f.bol||{titulo:'',texto:'',foto:'',sel:[]};f.bol[p[1]==='btit'?'titulo':'texto']=el.value;return}
     if(!f.ed)return;
     if(p[1]==='etiqueta'||p[1]==='titulo'||p[1]==='subtitulo'){f.ed[p[1]]=el.value;return}
     if(p[1]==='bpos'&&f.bn[p[2]]){f.bn[p[2]].despues_de=el.value;return}
