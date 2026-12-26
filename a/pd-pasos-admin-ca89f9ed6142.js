@@ -503,9 +503,12 @@
         h+=compBox()+efectivoBox(o,mn,'compra');
         if(!(sub0>0)&&e>=2){const LL=L.filter(q=>q.monto!=null&&q.monto!=='');h+=LL.length?U.st('Gastado hasta ahora · '+M(LL.reduce((a,q)=>a+(Number(q.monto)||0),0))+(LL.length<L.length?' ('+LL.length+' de '+L.length+' lugares)':' · falta que registre la compra')):U.note('El motorizado guarda aquí lo que gastó en cada lugar y la foto de la boleta.')}
       }else if(t==='enc'){
-        s.sum='Recogido'+hr(o.en_camino_en);
+        s.sum=(PRa.length?(PRa.length+1)+' puntos de recojo · ':'')+'Recogido'+hr(o.en_camino_en);
         if(!h)h=U.st(E(mn)+(e>2?' recogió los paquetes'+hr(o.en_camino_en):' va a recoger los paquetes'),e>2?'ok':'');
-        h+=U.who(remN,subQ('Quien envía · pedido '+U.ref(id)),'',true)+U.addr(o.direccion_recojo,o.referencia_recojo)+U.contact(U.maps(o.latitud_recojo,o.longitud_recojo,o.direccion_recojo,LK(o.ubicacion_recojo)),remT,'');
+        if(PRa.length){const tot=PRa.length+1;h+=U.note('<b>'+tot+' puntos de recojo</b> · '+PRa.filter(x=>x.recogido_en).length+' de '+PRa.length+' puntos adicionales recogidos');
+          h+=sumBox('Punto 1 de '+tot,U.who(remN,subQ('Quien envía · pedido '+U.ref(id)),'',true)+U.addr(o.direccion_recojo,o.referencia_recojo)+U.contact(U.maps(o.latitud_recojo,o.longitud_recojo,o.direccion_recojo,LK(o.ubicacion_recojo)),remT,''));
+          PRa.forEach(x=>{h+=sumBox('Punto '+x.n+' de '+tot+(x.recogido_en?' · recogido'+E(hr(x.recogido_en)):''),(x.nombre?U.who(x.nombre,'Recojo aquí','',true):'')+U.addr(x.direccion,x.referencia)+U.contact(x.lat&&x.lng||x.ubicacion?U.maps(x.lat,x.lng,x.direccion,LK(x.ubicacion)):'',x.telefono||'','')+(x.que?li('Qué se recoge',E(x.que)):''))})}
+        else h+=U.who(remN,subQ('Quien envía · pedido '+U.ref(id)),'',true)+U.addr(o.direccion_recojo,o.referencia_recojo)+U.contact(U.maps(o.latitud_recojo,o.longitud_recojo,o.direccion_recojo,LK(o.ubicacion_recojo)),remT,'');
         h+=pks.map(p=>sumBox('Paquete '+p.numero+(pks.length>1?' de '+pks.length:''),li('Ruta',E([p.agencia,p.destino].filter(Boolean).join(' → ')||'—'))+li('Pago del envío',pagoTx(p.pago))+
           li('Recibe',E(p.recibe||'—')+([p.dni?'DNI '+E(p.dni):'',p.tel?E(p.tel):''].filter(Boolean).length?sub2([p.dni?'DNI: '+E(p.dni):'',p.tel?'Número: '+E(p.tel):''].filter(Boolean).join('<br>')):'')))).join('');
         h+=compBox()+cobroRec()+(e<=2?efectivoBox(o,mn,'enc'):'');
