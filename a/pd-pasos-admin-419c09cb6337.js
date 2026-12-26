@@ -7,8 +7,11 @@
   const IT_Q=/^(\d+(?:[.,/]\d+)?(?:\s*(?:kg|kilos?|kilogramos?|g|gr|gramos?|l|lt|litros?|ml|unid\.?|unidades?|und\.?|docenas?|paquetes?|bolsas?|cajas?|sobres?|latas?|botellas?|six ?packs?|porciones?|platos?|cuartos?|medios?))?)\s*(?:x|×|-|:)?\s+(.+)$/i;
   function itLineas(t){t=String(t||'').trim();if(!t)return [];let L=t.split(/\r?\n/).map(x=>x.replace(/^[\s•·\-*]+/,'').trim()).filter(Boolean);
     if(L.length===1&&/,/.test(L[0])){const p=L[0].split(/\s*[,;]\s*(?=\d)/).map(x=>x.trim()).filter(Boolean);if(p.length>1)L=p}return L}
-  function itCard(lbl,t){const L=itLineas(t);if(!L.length)return '';
-    return `<div class="sum" style="gap:8px"><div class="lbl">${lbl}</div>`+L.map(x=>{const m=x.match(IT_Q);return `<div style="display:flex;gap:12px;align-items:baseline;font-size:15.5px;line-height:1.45;color:#1F1A17"><b style="flex:0 0 auto;min-width:44px;color:#C4410C;font-weight:800">${m?E(m[1]):'•'}</b><span style="flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere">${E(m?m[2]:x)}</span></div>`}).join('')+`</div>`}
+  function itRows(t){const L=itLineas(t);if(!L.length)return '';let sum=0,np=0;
+    const rows=L.map(x=>{let pr='';const pm=x.match(/^(.*?[A-Za-zÁÉÍÓÚáéíóúÑñ].*?)\s*(?:·|-|=|:)?\s*(?:S\/\.?\s*)?(\d+(?:[.,]\d{1,2})?)\s*$/);if(pm){pr=Number(pm[2].replace(',','.'));x=pm[1].trim();sum+=pr;np++}
+      const m=x.match(IT_Q);return `<div style="display:flex;gap:10px;align-items:baseline;font-size:15.5px;line-height:1.45;color:#1F1A17"><span style="flex:1;min-width:0;overflow-wrap:anywhere;color:#1F1A17">${m?`<b style="font-weight:800">${E(m[1])}</b> `:''}${E(m?m[2]:x)}</span>${pr!==''?`<b style="flex:none;font-weight:800;color:#1F1A17">S/ ${pr.toFixed(2)}</b>`:''}</div>`});
+    return rows.join('')+(np>1?`<div style="display:flex;gap:10px;align-items:baseline;font-size:15.5px;border-top:1px solid #F1E4DA;padding-top:6px;color:#1F1A17"><span style="flex:1">Total</span><b style="font-weight:800">S/ ${sum.toFixed(2)}</b></div>`:'')}
+  function itCard(lbl,t){const r=itRows(t);if(!r)return '';return `<div class="sum" style="gap:8px"><div class="lbl">${lbl}</div>`+r+`</div>`}
   if(window.__pdPasosAdm||!window.PdPasos)return;window.__pdPasosAdm=1;
   const LK=v=>{const t=String(v||'').trim();const m=t.match(/https?:\/\/\S+/);return m?m[0]:''};
   const U=PdPasos.util,E=U.E,M=U.money;
