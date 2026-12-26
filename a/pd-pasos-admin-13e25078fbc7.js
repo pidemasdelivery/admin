@@ -505,7 +505,7 @@
       }else if(t==='enc'){
         s.sum=(PRa.length?(PRa.length+1)+' puntos de recojo · ':'')+'Recogido'+hr(o.en_camino_en);
         if(!h)h=U.st(E(mn)+(e>2?' recogió los paquetes'+hr(o.en_camino_en):' va a recoger los paquetes'),e>2?'ok':'');
-        if(PRa.length){const tot=PRa.length+1;h+=U.note('<b>'+tot+' puntos de recojo</b> · '+PRa.filter(x=>x.recogido_en).length+' de '+PRa.length+' puntos adicionales recogidos');
+        if(PRa.length){const tot=PRa.length+1;h+=U.note('<b>'+tot+' puntos de recojo</b>'+(e>2?' · recogido en todos':' · '+PRa.filter(x=>x.recogido_en).length+' de '+PRa.length+' puntos adicionales recogidos'));
           h+=sumBox('Punto 1 de '+tot,U.who(remN,subQ('Quien envía · pedido '+U.ref(id)),'',true)+U.addr(o.direccion_recojo,o.referencia_recojo)+U.contact(U.maps(o.latitud_recojo,o.longitud_recojo,o.direccion_recojo,LK(o.ubicacion_recojo)),remT,''));
           PRa.forEach(x=>{h+=sumBox('Punto '+x.n+' de '+tot+(x.recogido_en?' · recogido'+E(hr(x.recogido_en)):''),(x.nombre?U.who(x.nombre,'Recojo aquí','',true):'')+U.addr(x.direccion,x.referencia)+U.contact(x.lat&&x.lng||x.ubicacion?U.maps(x.lat,x.lng,x.direccion,LK(x.ubicacion)):'',x.telefono||'','')+(x.que?li('Qué se recoge',E(x.que)):''))})}
         else h+=U.who(remN,subQ('Quien envía · pedido '+U.ref(id)),'',true)+U.addr(o.direccion_recojo,o.referencia_recojo)+U.contact(U.maps(o.latitud_recojo,o.longitud_recojo,o.direccion_recojo,LK(o.ubicacion_recojo)),remT,'');
