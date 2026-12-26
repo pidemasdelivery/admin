@@ -601,7 +601,7 @@
         else h+=U.st(alRec?'Se cobró al recoger: no se cobra al entregar':'Ya está pagado: no se cobra al entregar','ok');
         if(t==='recojo'&&Number(o.cobro_pedido)>0){const cp=Number(o.cobro_pedido),cdl=!alRec&&cob>0&&o.pago_confirmado!==true?Number(cob):0;
           h+=o.cobro_pedido_en?U.st('Cobró el producto (contra entrega) · '+M(cp)+' · '+E(o.cobro_pedido_metodo==='yape'?'Yape':'Efectivo'),'ok'):`<div class="amt"><div class="k">Cobro del pedido</div><div class="n">${M(cp)}</div><div class="pill">Aparte del delivery</div></div>`;
-          h+=sumBox('Montos',li('Producto (contra entrega)',M(cp))+li('Delivery',alRec||o.pago_confirmado===true?'Pagado aparte':M(cob))+li(o.cobro_pedido_en?'Cobrado al entregar':'Cobra al entregar',M(cp+cdl),1));
+          if(cdl>0)h+=`<div class="sum"><div class="li t" style="margin:0"><span>${o.cobro_pedido_en?'Cobrado al entregar':'Cobra al entregar'}</span><b>${M(cp+cdl)}</b></div></div>`;
           {const yp=o.cobro_pedido_prueba;if(yp&&(yp.url||yp.operacion))h+=sumBox('Prueba del Yape del producto',(yp.url?`<a href="${E(yp.url)}" target="_blank" rel="noopener"><img src="${E(yp.url)}" alt="Captura del Yape" style="width:100%;max-height:200px;object-fit:cover;border-radius:12px;display:block"></a>`:'')+(yp.operacion?li('N.° de operación',E(yp.operacion)):''))}}
         h+=yapeAdm();
         s.body=`<div class="sum" style="gap:10px">`+U.who(recN,pDir(o.direccion_entrega,o.referencia_entrega),'',true)+U.contact(U.maps(o.latitud_entrega,o.longitud_entrega,o.direccion_entrega,LK(o.ubicacion_entrega)),recT,'Hola, te escribimos de Pidemás por tu pedido '+U.ref(id)+'.')+`</div><!--/pc-->`+(t==='recojo'&&o.que_se_lleva?itCard('Se lleva',o.que_se_lleva):'')+h;}}
