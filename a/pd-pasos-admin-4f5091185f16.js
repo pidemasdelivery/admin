@@ -450,29 +450,7 @@
     {const s=steps[0];s.sum=NOM+' · '+M(serv0)+(o.creado_en?' · '+U.hora(o.creado_en):'');
       const pagoTx=pagado?'Ya pagado':mom==='al_final'?(t==='enc'?'Al final a Pidemás · al recibir la guía':'Al final a Pidemás'):metodo+(alRec?' al recoger':'')+(t==='recojo'&&(qp==='envia'||qp==='recibe')?' · paga quien '+(qp==='envia'?'envía':'recibe'):'');
       let h=`<div class="amt"><div class="k">${t==='compra'?'Costo del servicio':'Total del servicio'}</div><div class="n">${M(serv0)}</div><div class="pill">${E(pagoTx)}</div></div>`;
-      {/* ¿Quién cobra? Pidemás lo puede cambiar (por ejemplo, si el cliente al final le pagó al motorizado) */
-        const cb=String(o.cobra||'')||(pagado?'pagado':mom==='al_final'||metodo==='Yape'?'pidemas':'moto'),Q=[['moto','Motorizado'],['pidemas','Pidemás'],['pagado','Ya pagado']];
-        h+=`<div class="lbl" style="margin-top:4px">¿Quién cobra?</div><div class="opts" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${Q.map(([k,n])=>`<button type="button" class="opt${cb===k?' on':''}" data-act="cobra" data-c="${k}" aria-pressed="${cb===k}" style="justify-content:center;text-align:center;min-height:44px">${n}</button>`).join('')}</div><div style="font-size:13px;color:#6B5E55;line-height:1.4">${cb==='moto'?'El motorizado cobra en efectivo y entra a su caja.':cb==='pidemas'?'El motorizado no cobra: queda en «Por cobrar (Pidemás)».':'Nadie cobra el servicio.'}${e===4&&cb!=='moto'?' Si lo pasas a Motorizado, el cobro se suma a su caja.':''}</div>`}
-      if(pagaCon>0&&!pagado&&metodo==='Efectivo')h+=t==='compra'&&!(sub0>0)?'<div class="vto info"><span>El motorizado lleva sencillo<small style="display:block;margin-top:2px;font-size:13.5px;font-weight:600;opacity:.85">El cliente paga con un billete de '+M(pagaCon)+'. El vuelto exacto sale al registrar la compra.</small></span></div>':(()=>{const sb=t=>'<small style="display:block;margin-top:2px;font-size:13.5px;font-weight:600;opacity:.85">'+t+'</small>';return pagaCon-tot0>0.004?'<div class="vto"><span>El motorizado lleva '+M(pagaCon-tot0)+' de sencillo para el vuelto'+sb('Cobra '+M(tot0)+' y el cliente paga con un billete de '+M(pagaCon))+'</span></div>':'<div class="vto"><span>No necesita sencillo'+sb('Cobra '+M(tot0)+' y el cliente paga exacto')+'</span></div>'})();
-      /* solo el resumen: los datos de contacto salen en el paso donde se usan */
-      const pideR=t==='recojo'&&/quien recibe/i.test(campo(o,'Pide el servicio')||'');
-      /* resumen completo: quién envía, dónde se recoge (todos los puntos), a dónde va (todos los destinos) y dónde se compra (todos los lugares) */
-      {const PRr=Array.isArray(o.puntos_recojo)?o.puntos_recojo.filter(Boolean):[],dc=v=>String(v||'').replace(/https?:\/\/\S+/g,'').replace(/[\s·,|-]+$/,'').trim();
-        const q2=(n,d)=>E(n||'—')+(dc(d)&&dc(d)!==String(n||'').trim()?`<div style="font-weight:500;font-size:13.5px;color:#6B5E55">${E(dc(d))}</div>`:'');
-        let r='';
-        if(t==='compra'){const lug=dc(o.direccion_recojo||campo(o,'Lugar de compra','¿De dónde desea la compra?'));
-          r+=li(recN&&recN!==remN?'Pide la compra':'Cliente',E(remN));
-          r+=li(PRr.length?'Compra · lugar 1':'Compra en',q2(lug||'—',''));PRr.forEach(x=>{r+=li('Compra · lugar '+E(x.n),q2(x.nombre,''))});
-          r+=li('Entrega en',q2(recN,o.direccion_entrega))}
-        else if(t==='enc'){
-          r+=li('Pide el servicio',pideR?'Quien recibe':'Quien envía')+li('Envía',q2(remN,o.direccion_recojo))+(aNom?li('A nombre de',E(aNom)):'');
-          pks.forEach(p=>{r+=li(pks.length>1?'Paquete '+p.numero:'Destino',E([p.agencia,p.destino].filter(Boolean).join(' → ')||'—')+(p.recibe?`<div style="font-weight:500;font-size:13.5px;color:#6B5E55">Recibe ${E(p.recibe)}</div>`:''))})}
-        else{
-          r+=li('Pide el servicio',pideR?'Quien recibe':'Quien envía');
-          r+=li(PRr.length?'Recoge · punto 1':'Recoge en',q2(remN,o.direccion_recojo))+(aNom?li('A nombre de',E(aNom)):'');
-          PRr.forEach(x=>{r+=li('Recoge · punto '+E(x.n),q2(x.nombre,x.direccion))});
-          r+=li('Entrega a',q2(recN,o.direccion_entrega))}
-        h+=sumBox('Resumen',r+(o.creado_en?li('Pedido a las',E(U.hora(o.creado_en))):''))}
+            if(pagaCon>0&&!pagado&&metodo==='Efectivo')h+=t==='compra'&&!(sub0>0)?'<div class="vto info"><span>El motorizado lleva sencillo<small style="display:block;margin-top:2px;font-size:13.5px;font-weight:600;opacity:.85">El cliente paga con un billete de '+M(pagaCon)+'. El vuelto exacto sale al registrar la compra.</small></span></div>':(()=>{const sb=t=>'<small style="display:block;margin-top:2px;font-size:13.5px;font-weight:600;opacity:.85">'+t+'</small>';return pagaCon-tot0>0.004?'<div class="vto"><span>El motorizado lleva '+M(pagaCon-tot0)+' de sencillo para el vuelto'+sb('Cobra '+M(tot0)+' y el cliente paga con un billete de '+M(pagaCon))+'</span></div>':'<div class="vto"><span>No necesita sencillo'+sb('Cobra '+M(tot0)+' y el cliente paga exacto')+'</span></div>'})();
       s.body=iaBox+h;}
     /* 1 · Asignar */
     {const s=steps[1];s.sum='Asignado a '+mn;
@@ -676,6 +654,11 @@
       return `<div class="sum" style="gap:8px"><div class="lbl">Pide el servicio</div>`+U.who(o.nombre_cliente||o.nombre_remitente||'Cliente',E(rol),'',true)+U.contact(mE,o.telefono_cliente||'','')+
         (t==='compra'&&rc&&rc!==o.nombre_cliente?`<div class="lbl" style="margin-top:4px">Quien recibe la compra</div>`+U.who(rc,'Otra persona · se le entrega a ella','',true)+(o.telefono_receptor?U.contact(null,o.telefono_receptor,''):''):'')+
         `<div class="li"><span>Paga</span><b>${E(paga)}</b></div></div>`})();
+    /* Recoger: solo lo que se cobra, cada cobro por separado (delivery y pedido) */
+    {const am=(k,m,pl)=>`<div class="amt"><div class="k">${k}</div><div class="n">${M(m)}</div><div class="pill">${E(pl)}</div></div>`;let x='';
+      if(!alRec&&serv0>0)x+=am('Cobro del delivery',serv0,pagado||o.pago_confirmado===true?'Ya pagado':mom==='al_final'?'A Pidemás al final':'Al entregar · '+metodo);
+      const cpd=t==='recojo'?Number(o.cobro_pedido)||0:0;if(cpd>0)x+=am('Cobro del pedido',cpd,o.cobro_pedido_en?'Cobrado':'Al entregar · aparte del delivery');
+      if(x&&steps[2])steps[2].body=x+(steps[2].body||'');}
     if(steps[0])steps[0].body=pideBox+(steps[0].body||'');
     /* el motorizado pide que el cliente pague después: autorizar o rechazar */
     const pdPend=String(o.pago_despues_estado||'')==='pendiente'&&e>=0;
