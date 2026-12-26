@@ -3881,6 +3881,8 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
     const cerrar=()=>{if(history.state&&history.state.pdCotizar)history.back();else cerrar0()};
     window.__pdPopPropio=true;try{history.pushState({pdCotizar:1},'')}catch(_){}
     addEventListener('popstate',onPop);r.querySelector('.x').onclick=cerrar;
+    /* «Crear pedido» del cotizador: cierra el cotizador y abre Recojo y entrega con los dos puntos y la tarifa */
+    window.pdCotAPedido=j=>{let pre=null;try{pre=JSON.parse(j)}catch(_){return}cerrar();setTimeout(()=>{if(!document.querySelector('pd-cotizador'))abrirWebSvc('recojo',pre)},400)};
     (document.body||document.documentElement).appendChild(host);
   }
   window.pdAbrirCotizador=abrirCotizador;
