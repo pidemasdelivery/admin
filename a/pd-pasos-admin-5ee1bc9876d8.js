@@ -344,7 +344,7 @@
     try{
       const PM=window.pdMapaPedido;if(!PM||!o.motorizado_id||(e!==2&&e!==3))return;
       const s=steps[e];if(!s||!s.body)return;
-      const i=s.body.indexOf('</div>');
+      const pc=s.body.indexOf('<!--/pc-->'),i=pc>=0?pc+4:s.body.indexOf('</div>');
       s.body=i<0?PM.slot()+s.body:s.body.slice(0,i+6)+PM.slot()+s.body.slice(i+6);
       const P=PM.puntos.pt,PL=PM.puntos.ptDeLink||(()=>null),LD=PM.puntos.linkDe||(()=>'');
       const pto=(c,ls)=>P(c&&c[0],c&&c[1])||ls.map(PL).find(Boolean)||null,lnk=ls=>ls.map(LD).find(Boolean)||'';
@@ -497,7 +497,7 @@
         if(PRa.length){const tot=PRa.length+1;h+=U.note('<b>'+tot+' puntos de recojo</b>'+(e>2?' · recogido en todos':' · '+PRa.filter(x=>x.recogido_en).length+' de '+PRa.length+' puntos adicionales recogidos'));
           h+=sumBox('Punto 1 de '+tot,U.who(remN,pDir(o.direccion_recojo,o.referencia_recojo),'',true)+U.contact(U.maps(o.latitud_recojo,o.longitud_recojo,o.direccion_recojo,LK(o.ubicacion_recojo)),remT,''));
           PRa.forEach(x=>{h+=sumBox('Punto '+x.n+' de '+tot+(x.recogido_en?' · recogido'+E(hr(x.recogido_en)):''),U.who(x.nombre||'Punto '+x.n,pDir(x.direccion,x.referencia),'',true)+U.contact(x.lat&&x.lng||x.ubicacion?U.maps(x.lat,x.lng,x.direccion,LK(x.ubicacion)):'',x.telefono||'','')+(x.que?li('Qué se recoge',E(x.que)):''))})}
-        else h=`<div class="sum" style="gap:10px">`+U.who(remN,pDir(o.direccion_recojo,o.referencia_recojo),'',true)+U.contact(U.maps(o.latitud_recojo,o.longitud_recojo,o.direccion_recojo,LK(o.ubicacion_recojo)),remT,'')+`</div>`+h;
+        else h=`<div class="sum" style="gap:10px">`+U.who(remN,pDir(o.direccion_recojo,o.referencia_recojo),'',true)+U.contact(U.maps(o.latitud_recojo,o.longitud_recojo,o.direccion_recojo,LK(o.ubicacion_recojo)),remT,'')+`</div><!--/pc-->`+h;
         h+=pks.map(p=>sumBox('Paquete '+p.numero+(pks.length>1?' de '+pks.length:''),li('Ruta',E([p.agencia,p.destino].filter(Boolean).join(' → ')||'—'))+li('Pago del envío',pagoTx(p.pago))+
           li('Recibe',E(p.recibe||'—')+([p.dni?'DNI '+E(p.dni):'',p.tel?E(p.tel):''].filter(Boolean).length?sub2([p.dni?'DNI: '+E(p.dni):'',p.tel?'Número: '+E(p.tel):''].filter(Boolean).join('<br>')):'')))).join('');
         h+=compBox()+cobroRec()+(e<=2?efectivoBox(o,mn,'enc'):'');
@@ -513,7 +513,7 @@
             (q.n===1?(o.que_se_lleva?itCard('Se recoge',o.que_se_lleva):''):(q.que?itCard('Se recoge',q.que):''))+
             (q.a_nombre?li('Pedido a nombre de',E(q.a_nombre)):'')+(q.costo_delivery!=null&&q.costo_delivery!==''?li('Delivery de este punto',M(q.costo_delivery)):'')+(alRec&&q.paga?li('Paga el servicio','Aquí · '+M(o.total)):'')+
             `</div>`});
-        }else h=`<div class="sum" style="gap:10px">`+U.who(remN,pDir(o.direccion_recojo,o.referencia_recojo),'',true)+U.contact(U.maps(o.latitud_recojo,o.longitud_recojo,o.direccion_recojo,LK(o.ubicacion_recojo)),remT,'')+`</div>`+(t==='recojo'&&o.que_se_lleva?itCard('Se recoge',o.que_se_lleva):'')+h;
+        }else h=`<div class="sum" style="gap:10px">`+U.who(remN,pDir(o.direccion_recojo,o.referencia_recojo),'',true)+U.contact(U.maps(o.latitud_recojo,o.longitud_recojo,o.direccion_recojo,LK(o.ubicacion_recojo)),remT,'')+`</div><!--/pc-->`+(t==='recojo'&&o.que_se_lleva?itCard('Se recoge',o.que_se_lleva):'')+h;
         if(notas.length)h+=sumBox('Notas del servicio',txt(notas.join(' · ')));
         h+=cobroRec();
       }
@@ -604,7 +604,7 @@
           h+=sumBox('Montos',li('Producto (contra entrega)',M(cp))+li('Delivery',alRec||o.pago_confirmado===true?'Pagado aparte':M(cob))+li(o.cobro_pedido_en?'Cobrado al entregar':'Cobra al entregar',M(cp+cdl),1));
           {const yp=o.cobro_pedido_prueba;if(yp&&(yp.url||yp.operacion))h+=sumBox('Prueba del Yape del producto',(yp.url?`<a href="${E(yp.url)}" target="_blank" rel="noopener"><img src="${E(yp.url)}" alt="Captura del Yape" style="width:100%;max-height:200px;object-fit:cover;border-radius:12px;display:block"></a>`:'')+(yp.operacion?li('N.° de operación',E(yp.operacion)):''))}}
         h+=yapeAdm();
-        s.body=`<div class="sum" style="gap:10px">`+U.who(recN,pDir(o.direccion_entrega,o.referencia_entrega),'',true)+U.contact(U.maps(o.latitud_entrega,o.longitud_entrega,o.direccion_entrega,LK(o.ubicacion_entrega)),recT,'Hola, te escribimos de Pidemás por tu pedido '+U.ref(id)+'.')+`</div>`+(t==='recojo'&&o.que_se_lleva?itCard('Se lleva',o.que_se_lleva):'')+h;}}
+        s.body=`<div class="sum" style="gap:10px">`+U.who(recN,pDir(o.direccion_entrega,o.referencia_entrega),'',true)+U.contact(U.maps(o.latitud_entrega,o.longitud_entrega,o.direccion_entrega,LK(o.ubicacion_entrega)),recT,'Hola, te escribimos de Pidemás por tu pedido '+U.ref(id)+'.')+`</div><!--/pc-->`+(t==='recojo'&&o.que_se_lleva?itCard('Se lleva',o.que_se_lleva):'')+h;}}
     /* recojo y entrega con varias entregas: lista de las adicionales y si ya se dejaron */
     {const L=t==='recojo'&&Array.isArray(o.puntos_entrega)?o.puntos_entrega.filter(Boolean):[];if(L.length&&steps[3]){const falta=L.filter(x=>!x.entregado_en).length;
       steps[3].body=(steps[3].body||'')+`<div class="sum" style="gap:8px"><div class="lbl">Entregas adicionales · ${L.length-falta} de ${L.length} listas</div>`+L.map(x=>`<div class="li"><span>Entrega ${E(x.n)} · ${E(x.nombre||'Quien recibe')}${x.telefono?' · '+E(x.telefono):''}<br><small style="color:#6B5E55">${E(x.direccion||'')}${x.que?' · '+E(x.que):''}</small></span><b style="color:${x.entregado_en?'#0F6B33':'#9A330A'}">${x.entregado_en?'Entregado '+U.hora(x.entregado_en):'Pendiente'}</b></div>`).join('')+`</div>`}}
