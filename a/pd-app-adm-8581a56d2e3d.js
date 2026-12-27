@@ -3712,11 +3712,11 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
       const pos=[['ofertas','Ofertas']].concat(C.map(x=>[x.id,x.nombre]));
       const sel=(val,dk)=>`<select class="pgm-in" style="height:42px;font-size:14.5px;padding:0 10px" data-in="${dk}">${pos.map(([v,t])=>`<option value="${E(v)}"${String(v)===String(val)?' selected':''}>Después de ${E(t)}</option>`).join('')}</select>`;
       const anch=(a,sa)=>`<div class="pgm-w" style="grid-template-columns:1fr 1fr 1fr">${[['mitad','Mitad'],['completo','Con borde'],['pantalla','Todo el ancho']].map(o=>`<button type="button" class="${(a||'completo')===o[0]?'on':''}" data-sa="${sa}:${o[0]}">${o[1]}</button>`).join('')}</div>`;
-      const pu=f.portPrev||P.portada_url||'/elixir/fondo1.webp';
+      const pu=f.portPrev||(P.portada_url==='ninguna'?'':P.portada_url||'/elixir/fondo1.webp');
       let h=PGM_CSS+FC_CSS+pgmTabs(f,c)+U.note('Lo que cambies aquí se ve en pidemas.pe/elixir al tocar «Guardar cambios».');
       const FX=`<style>.fcW{position:relative}.fcDel{position:absolute;top:10px;right:10px;width:42px;height:42px;border-radius:50%;background:#FFFFFF;color:#B42318;border:1px solid #F1E4DA;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;z-index:2}.fcDel svg{width:19px;height:19px}.fcOff{position:absolute;top:10px;left:10px;height:30px;padding:0 10px;border-radius:15px;background:#FFFFFF;color:#6B5E55;font-size:12.5px;font-weight:700;display:flex;align-items:center;z-index:2}.pgm-bt{display:flex;flex-direction:column;gap:8px;border-top:1px solid #F1E4DA;padding-top:12px}.pgm-bt .pdFc{cursor:default;margin:0}</style>`;
-      h+=FX+`<div class="cd"><div class="lbl">Portada</div><div class="fcW">${fc(pu,{r:'16/10',al:'Cambiar foto de portada',inp:'<input type="file" accept="image/*" data-in="pgm:portada" style="display:none">'})}${(P.portada_url||f.portFile)?`<button type="button" class="fcDel" data-sa="pquitar" aria-label="Eliminar foto de portada">${IC.trash}</button>`:''}</div>
-        <span class="pgm-h">${(P.portada_url||f.portFile)?'Toca la cámara para cambiarla o el tacho para eliminarla (vuelve la foto de siempre).':'Toca la cámara para subir tu foto. Mejor horizontal: el texto va encima en blanco.'}</span>
+      h+=FX+`<div class="cd"><div class="lbl">Portada</div><div class="fcW">${fc(pu,{r:'16/10',al:'Cambiar foto de portada',inp:'<input type="file" accept="image/*" data-in="pgm:portada" style="display:none">'})}${pu?`<button type="button" class="fcDel" data-sa="pquitar" aria-label="Eliminar foto de portada">${IC.trash}</button>`:''}</div>
+        <span class="pgm-h">${pu?'Toca la cámara para cambiarla o el tacho para eliminarla.':'Sin foto: la portada sale en color oscuro. Toca la cámara para subir una (mejor horizontal).'}</span>
         <label class="pgm-l">Texto pequeño</label><input class="pgm-in" data-in="pgm:etiqueta" value="${E(f.ed.etiqueta)}" placeholder="Licorería premium" maxlength="40" autocomplete="off">
         <label class="pgm-l">Título</label><input class="pgm-in" data-in="pgm:titulo" value="${E(f.ed.titulo)}" placeholder="Brinda con todo." maxlength="60" autocomplete="off">
         <label class="pgm-l">Texto</label><input class="pgm-in" data-in="pgm:subtitulo" value="${E(f.ed.subtitulo)}" placeholder="Whisky, ron, espumantes y cervezas con delivery en Piura." maxlength="140" autocomplete="off">
@@ -3736,12 +3736,12 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
       if(op==='nw'){const e=f.nuevos[+v];if(e)e.ancho=p[2];return}
       if(op==='bdel'){if(!(await conf('¿Eliminar este banner? Se quita al guardar.')))return;const e=f.bn[v];if(e)e.borrar=true;return}
       if(op==='nquitar'){f.nuevos.splice(+v,1);return}
-      if(op==='pquitar'){f.portFile=null;f.portPrev='';f.portQuitar=true;c.data.P.portada_url=null;return}
+      if(op==='pquitar'){if(!(await conf('¿Eliminar la foto de portada? Se quita al guardar.')))return;f.portFile=null;f.portPrev='';f.portQuitar=true;c.data.P.portada_url='ninguna';return}
       if(op!=='guardar')return;
       const sube=async(fl,pre)=>{const path='paginas/'+PGM_NEG+'/'+pre+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.'+(fl.type==='image/webp'?'webp':'jpg');const up=await stR().upload(path,fl,{contentType:fl.type,cacheControl:'31536000'});if(up.error)throw up.error;return stR().getPublicUrl(path).data.publicUrl};
       try{
         const row={negocio_id:PGM_NEG,etiqueta:f.ed.etiqueta.trim()||null,titulo:f.ed.titulo.trim()||null,subtitulo:f.ed.subtitulo.trim()||null,actualizado_en:new Date().toISOString()};
-        if(f.portFile)row.portada_url=await sube(f.portFile,'portada');else if(f.portQuitar)row.portada_url=null;
+        if(f.portFile)row.portada_url=await sube(f.portFile,'portada');else if(f.portQuitar)row.portada_url='ninguna';
         const fcs=Object.assign({},f.fc||{});for(const id in (f.fcFile||{}))fcs[id]=await sube(f.fcFile[id].file,'categoria');row.fotos_cat=fcs;
         const r=await D().from('pagina_marca').upsert(row);if(r.error)throw r.error;
         for(const x of c.data.B){const e=f.bn[x.id];if(!e)continue;if(e.borrar){const d=await D().from('pagina_marca_banners').delete().eq('id',x.id);if(d.error)throw d.error;continue}
