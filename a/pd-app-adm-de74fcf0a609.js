@@ -440,8 +440,6 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
     /* una sola fila de 3: deliverys de hoy, sueldos y cajas */
     h+=`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${h3d||''}<button type="button" class="mt" data-t="sueldo" style="${MT3}"><span style="${SP3}">Sueldos</span><b style="${B3}">${E(kp[1]||'—')}</b></button><button type="button" class="mt" data-t="caja" style="${MT3}"><span style="${SP3}">Cajas</span><b style="${B3}">${E(kp[2]||'—')}</b></button></div>`;
     h+=`<div class="fld"><label for="aQ" style="position:absolute;width:1px;height:1px;overflow:hidden">Buscar pedido</label><input id="aQ" type="search" placeholder="N.º de pedido, cliente o teléfono" value="${E(q)}" data-in="q"></div>`;
-    {const AT=[['asignación automática','Asignación automática',IC.swap]];
-     h+=`<div class="atj">${AT.map(([k,n,ic])=>{const x=bdOf(k);return `<button type="button" data-it="${E(k)}" data-gk="Pedidos">${ic}${E(n)}${x?`<span class="bd">${x}</span>`:''}</button>`}).join('')}</div>`}
     h+=`<div class="chW"><div class="chips">${CH.map((c,i)=>`<button type="button" data-c="${c[0]}" class="${chip===c[0]?'on':''}">${c[1]}${cnt[i]?' · '+cnt[i]:''}</button>`).join('')}</div></div>`;
     if(chip==='moto'){const MS=MOTOS().map(mo=>({id:String(mo.id),n:mo.nombre_completo||'Motorizado',c:todos.filter(o=>String(o.motorizado_id)===String(mo.id)).length})).filter(x=>x.c).sort((a,b)=>b.c-a.c);
       if(motoSel&&!MS.some(x=>x.id===motoSel))motoSel='';
