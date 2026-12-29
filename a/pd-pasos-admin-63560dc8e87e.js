@@ -718,8 +718,19 @@
       const li=(x,c)=>`<div style="display:flex;gap:10px;align-items:baseline;font-size:15px;line-height:1.45;color:#1F1A17"><span style="flex:none;width:7px;height:7px;border-radius:50%;background:${c};transform:translateY(-2px)"></span><span style="flex:1;min-width:0;overflow-wrap:anywhere">${E(String(x).charAt(0).toUpperCase()+String(x).slice(1))}</span></div>`;
       const par=x=>`<div style="font-size:15px;line-height:1.5;color:#1F1A17;overflow-wrap:anywhere">${E(x)}</div>`;
       return L.map((x,i)=>{let m;
-        if(m=x.match(/^armado por ia\s*:\s*(.*)$/i)){const d=m[1].split(/,\s*(?=entrega|recojo|recoge|para )/i);return `<div style="display:flex;flex-direction:column;gap:6px"><div style="font-size:12.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#6B5E55">Lo que pidió</div>`+d.map(z=>li(z.replace(/\.$/,''),'#6B5E55')).join('')+`</div>`}
-        if(m=x.match(/^atenci[oó]n\s*:\s*(.*)$/i))return sec('Revisar','#9A330A',m[1].split(/\s+·\s+/).map(z=>li(z,'#C4410C')).join(''));
+        if(m=x.match(/^armado por ia\s*:\s*(.*)$/i)){const t=m[1].replace(/\.\s*$/,''),kv=[],pr=[];let cab=t,lista='';
+          const ci=t.indexOf(':');if(ci>0){cab=t.slice(0,ci);lista=t.slice(ci+1)}
+          const em=cab.match(/^(.*?)\s+(?:env[ií]a|manda|pide)\b.*?\bpara\s+(.+)$/i);
+          if(em){kv.push(['Envía',em[1]],['Recibe',em[2]])}else if(lista)kv.push(['Pedido',cab]);
+          (lista||'').split(/,\s*|\s+y\s+(?=\d)/).map(z=>z.trim()).filter(Boolean).forEach(z=>{let q;
+            if(q=z.match(/^(delivery|total|pago|entrega|recojo|recoge|cobro|comprobante)\b\s*(?:por|en|de|:)?\s*(.*)$/i))kv.push([q[1].charAt(0).toUpperCase()+q[1].slice(1).toLowerCase(),q[2]||'—']);else pr.push(z)});
+          const row=(k2,v2)=>`<div style="display:flex;justify-content:space-between;gap:12px;font-size:15px;line-height:1.4;color:#1F1A17"><span style="color:#6B5E55">${E(k2)}</span><b style="text-align:right;font-weight:700;overflow-wrap:anywhere">${E(v2)}</b></div>`;
+          if(!lista&&!em){const d=t.split(/,\s*(?=entrega|recojo|recoge|para )/i);return `<div style="display:flex;flex-direction:column;gap:6px"><div style="font-size:12.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#6B5E55">Lo que pidió</div>`+d.map(z=>li(z,'#6B5E55')).join('')+`</div>`}
+          const pre=kv.filter(r=>/^(Envía|Recibe|Pedido)$/.test(r[0])),pos=kv.filter(r=>!/^(Envía|Recibe|Pedido)$/.test(r[0]));
+          return `<div style="display:flex;flex-direction:column;gap:6px"><div style="font-size:12.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#6B5E55">Lo que pidió</div>`+pre.map(r=>row(r[0],r[1])).join('')+
+            (pr.length?`<div style="display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px dashed #F1DFB0;border-bottom:1px dashed #F1DFB0;margin:2px 0">`+(typeof itRows==='function'?itRows(pr.join('\n')):pr.map(z=>li(z,'#6B5E55')).join(''))+`</div>`:'')+pos.map(r=>row(r[0],r[1])).join('')+`</div>`}
+        if(i&&(m=x.match(/^([A-Za-zÁÉÍÓÚáéíóúÑñ ]{3,22}):\s*(.+)$/))&&!/^(revisar|atenci[oó]n|falta)/i.test(m[1]))return sec(m[1],'#6B5E55',m[2].split(/(?<=\.)\s+|:\s+/).map(z=>z.replace(/\.$/,'').trim()).filter(Boolean).map(z=>li(z,'#6B5E55')).join(''));
+        if(m=x.match(/^(?:atenci[oó]n|revisar)\s*:\s*(.*)$/i))return sec('Revisar','#9A330A',m[1].split(/\s+·\s+/).map(z=>li(z,'#C4410C')).join(''));
         if(m=x.match(/^falta\s*:\s*(.*)$/i))return sec('Falta confirmar','#B42318',m[1].split(/\s+·\s+/).map(z=>li(z.charAt(0).toUpperCase()+z.slice(1),'#B42318')).join(''));
         return i?sec('Nota','#6B5E55',par(x)):par(x)}).join('')};
     if(o.ia_revision&&e!==4){const k0=Math.max(0,steps.findIndex(x=>x.state==='active'));
