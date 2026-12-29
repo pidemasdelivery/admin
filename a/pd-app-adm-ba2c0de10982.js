@@ -1170,7 +1170,7 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
     const P=['Datos del cliente','Dirección','Ubicación en el mapa'],pa=f.paso=Math.min(f.paso||0,2);
     let h=f.id?'':`<div class="seg" style="grid-template-columns:1fr 1fr"><button type="button" class="" data-a="cl:lista">Tus clientes</button><button type="button" class="on" data-a="cl:nuevo">Nuevo cliente</button></div>`;
     h+=psoUI(P,pa);
-    if(pa===0)h+=`<div class="cd"><span style="font-size:14px;color:#6B5E55">Nombre y número con los que lo encontrarás al crear un pedido.</span>${fl('cfN','Nombre y apellido','nombre','Ej. Ana Ruiz',' maxlength="80" autocomplete="off"')}${fl('cfT','Número de celular','tel','9 dígitos',' type="tel" inputmode="numeric" maxlength="15"')}${fl('cfD','DNI (opcional)','dni','8 dígitos',' inputmode="numeric" maxlength="12"')}</div>`;
+    if(pa===0)h+=`<div class="cd"><span style="font-size:14px;color:#6B5E55">Nombre y número con los que lo encontrarás al crear un pedido.</span>${fl('cfN','Nombre y apellido','nombre','Ej. Ana Ruiz',' maxlength="80" autocomplete="off"')}${fl('cfT','Celular o usuario de WhatsApp','tel','9 dígitos o @usuario',' inputmode="text" autocapitalize="none" spellcheck="false" maxlength="36"')}${fl('cfD','DNI (opcional)','dni','8 dígitos',' inputmode="numeric" maxlength="12"')}</div>`;
     else if(pa===1)h+=`<div class="cd"><span style="font-size:14px;color:#6B5E55">Dónde se le entrega normalmente.</span>${fl('cfA','Dirección','dir','Calle, número, urbanización',' maxlength="160"')}${fl('cfR','Referencia (opcional)','ref','Ej. frente al parque, portón negro',' maxlength="200"')}</div>`;
     else{const okU=f.lat!=null&&f.lng!=null;
       h+=`<div class="cd"><span style="font-size:14px;color:#6B5E55">Marca dónde vive para que el motorizado llegue directo. Si no la sabes, puedes guardar sin ubicación.</span><div class="pdmcSlot" data-k="cli" data-lat="${E((f.lat)??'')}" data-lng="${E((f.lng)??'')}" data-tit="${E('Ubicación de '+(f.nombre||'el cliente'))}" data-lin="${E((f.dirMapa)||'')}"></div>${okU?`<button type="button" class="lnk0" data-a="cl:sinmapa">Quitar ubicación</button>`:''}</div>`}
@@ -1179,8 +1179,9 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
     return {head:top3('Clientes',f.id?'Editar cliente':'Nuevo cliente'),body:h,foot};
   }
   async function cliGuardar(){
-    const f=CL.f;f.msg='';const tel=f.tel.trim(),nombre=f.nombre.trim()||(tel?'Cliente '+tel:''),dir=f.dir.trim(),ubi=String(f.ubi||'').trim(),rf=String(f.ref||'').trim();
+    const f=CL.f;f.msg='';const tel=/^\s*@/.test(f.tel)?f.tel.trim().toLowerCase():f.tel.trim(),nombre=f.nombre.trim()||(tel?'Cliente '+tel:''),dir=f.dir.trim(),ubi=String(f.ubi||'').trim(),rf=String(f.ref||'').trim();
     if(!nombre&&!tel){f.paso=0;f.msg='Escribe al menos el nombre o el número del cliente.';return}
+    if(/^@/.test(tel)&&!(/^@[a-z0-9._]{3,35}$/.test(tel)&&/[a-z]/.test(tel))){f.paso=0;f.msg='El usuario de WhatsApp va con @ y tiene de 3 a 35 letras, números, punto o guion bajo.';return}
     const base={nombre_completo:nombre,telefono:tel,direccion:dir||null,referencia:rf||ubi||null,activo:true};
     const co=typeof extraerCoordsCliente==='function'?extraerCoordsCliente(ubi):null;if(f.lat!=null&&f.lng!=null){base.latitud=f.lat;base.longitud=f.lng}else if(co){base.latitud=co.lat;base.longitud=co.lng}else{base.latitud=null;base.longitud=null}
     const probe=await D().from('clientes').select('documento').limit(1);if(!probe.error)base.documento=f.dni.trim()||null;
