@@ -754,7 +754,10 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
     {const X=slx();if(X&&!X.data&&!X.err)return {head,body:'<div class="load">Cargando…</div>'}}
     if(!SL.pest)SL.pest=r&&r.ok?'resumen':'ajustes';
     const T=[['resumen','Resumen'],['asis','Asistencia'],['pagos','Pagos'],['ajustes','Ajustes']];
-    let h=`<div class="seg" role="tablist" style="grid-template-columns:repeat(4,minmax(0,1fr))">${T.map(t=>`<button type="button" role="tab" aria-selected="${SL.pest===t[0]}" class="${SL.pest===t[0]?'on':''}" data-sx="pest:${t[0]}">${t[1]}</button>`).join('')}</div>`+avisos();
+    /* diseño 2 (igual que la caja): dos tarjetas arriba y las pestañas */
+    const st2=(k2,v2,col,sub2)=>`<div class="cd" style="gap:2px;padding:14px"><span style="font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:${col||'#9A330A'}">${k2}</span><b style="font-size:24px;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:${col||'#1F1A17'}">${v2}</b>${sub2?`<span style="font-size:12.5px;color:#6B5E55">${sub2}</span>`:''}</div>`;
+    let tp='';if(r&&r.ok&&r.current){const P=r.current,b=r2s(P.balance);const qL=String(P.label||'').replace(/ de \d{4}$/,'').replace(/quincena de /,'quincena · ');tp=`<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">`+(b<-0.004?st2('Adelantado',M(-b),'#B42318',E(qL)):b<0.005?st2('Falta pagarle','Al día','#15803D',E(qL)):st2('Falta pagarle',M(b),null,E(qL)))+st2('Ganado',M(P.earned),'#6B5E55','Pagado '+M(P.paid)+(Number(P.desc)>0.004?' · desc. '+M(P.desc):''))+`</div>`}
+    let h=tp+`<div class="seg" role="tablist" style="grid-template-columns:repeat(4,minmax(0,1fr))">${T.map(t=>`<button type="button" role="tab" aria-selected="${SL.pest===t[0]}" class="${SL.pest===t[0]?'on':''}" data-sx="pest:${t[0]}">${t[1]}</button>`).join('')}</div>`+avisos();
     let foot='';
     if(SL.pest==='ajustes')h+=slAjustes(r);
     else if(!r||!r.ok)h+=`<div class="amt"><div class="k">Sueldo</div><div class="n" style="font-size:30px">Sin configurar</div><div class="pill">Falta: ${E(((r&&r.cfg&&r.cfg.missing)||['ingreso, horario y días']).join(', '))}</div></div><button type="button" class="b o" data-sx="pest:ajustes">Completar la configuración</button>`;
@@ -768,7 +771,7 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
     const S2=window.PdSueldo,P=r.current,x=slx().data;
     const gas=r.hourly?r2s(P.gasTotal):r2s(P.gasDays*S2.GAS),dias=P.worked+P.adj+P.rest;
     const pctP=P.earned>0.004?Math.max(0,Math.min(100,Math.round((Number(P.paid)+Number(P.desc||0))/P.earned*100))):0;
-    let h=`<div class="hero2${P.balance<0.005?' cero':''}"><div class="k">${P.balance<-0.004?'Adelantado':'Falta pagarle'} · ${E(P.label)}</div><div class="n">${M(P.balance<-0.004?-P.balance:Math.max(0,P.balance))}</div><div class="s">Ganado ${M(P.earned)} · pagado ${M(P.paid)}${Number(P.desc)>0.004?' · descuentos '+M(P.desc):''}</div><div class="prog" aria-label="Pagado ${pctP}%"><i style="width:${pctP}%"></i></div></div>`;
+    let h='';
     if(r.previousDue>0.004)h+=`<div class="err">Quincenas anteriores sin pagar: ${M(r.previousDue)}</div>`;
     const g=new Map();(P.descRows||[]).forEach(y=>{const d=String(y.descripcion||'Descuento').replace(/^Descuento\s+/i,'').replace(/\s*·.*$/,'');const k=/AFP|ONP/i.test(d)?'AFP/ONP':/^cuota/i.test(d)?'cuota de préstamo':/^tardanza/i.test(d)?'tardanzas':/faltante/i.test(d)?'faltante de caja':d;g.set(k,(g.get(k)||0)+(Number(y.monto)||0))});
     const porPagar=Math.max(0,r2s(P.balance));
@@ -780,7 +783,7 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
       const fD=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('es-PE',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'')}catch(_){return d}};
       const L=[...(P.shifts||[])].sort((a,b)=>String(a.date).localeCompare(String(b.date))).map(x=>{const v=r2s((Number(x.sueldo)||0)+(Number(x.gas)||0)),pg=Math.min(v,Math.max(0,rest));rest=r2s(rest-pg);return {x,v,falta:r2s(v-pg)}});
       const pend=L.filter(z=>z.falta>0.004);
-      if(pend.length)h=h.replace('</div><div class="prog"',`</div><div class="s" style="margin-top:4px;font-weight:700;color:#9A330A">${pend.length===1?'Falta pagar la jornada del ':'Faltan pagar '+pend.length+' jornadas: '}${E(pend.map(z=>fD(z.x.date)).join(', '))}</div><div class="prog"`);
+      if(pend.length)h+=`<div class="cd" style="font-size:14px;font-weight:700;color:#9A330A">${pend.length===1?'Falta pagar la jornada del ':'Faltan pagar '+pend.length+' jornadas: '}${E(pend.map(z=>fD(z.x.date)).join(', '))}</div>`;
       const pill=(t,ok)=>`<span style="font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap;background:${ok?'#E9F6EE':'#FFF4EC'};color:${ok?'#0F5E2E':'#9A330A'}">${t}</span>`;
       h+=`<div class="cd"><div class="lbl">Detalle por jornada</div>${L.length?L.map(({x,v,falta},ix)=>{const bn=Number(x.row&&x.row.bono_pedidos_monto)||0,bq=Number(x.row&&x.row.bono_pedidos_cantidad)||0,base=r2s((Number(x.sueldo)||0)-bn);
         return `<div style="padding:10px 0${ix?';border-top:1px solid #F5EEE8':''}"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b style="font-size:15.5px">${E(fD(x.date))} · ${E(String(x.horas))} h</b>${falta>0.004?pill(falta<v-0.004?'Falta '+M(falta):'Por pagar',false):pill('Pagado',true)}</div>
