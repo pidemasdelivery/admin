@@ -52,7 +52,7 @@ button[aria-label^="Volver"]:not(#_a):not(#_b) svg,a[aria-label^="Volver"]:not(#
   const HUBS={
     'inicio':{t:'Pedidos',ic:'nvPed'},
     'h:moto':{t:'Motorizados',ic:'nvMoto',k:'Motorizados',sec:[
-      ['Motorizados',[['motorizados / gps','Motorizados y GPS','pin'],['perfil del motorizado','Editar perfil','list'],['crear motorizado','Crear motorizado','plus'],['suspender / reactivar cuentas','Suspender o reactivar','shield'],['alertas a motorizados','Alertas a motorizados','alert'],['postulantes motorizados','Postulantes a motorizado','user']]],
+      ['Motorizados',[['motorizados / gps','Estado de motorizados','pin'],['perfil del motorizado','Editar perfil','list'],['crear motorizado','Crear motorizado','plus'],['suspender / reactivar cuentas','Suspender o reactivar','shield'],['alertas a motorizados','Alertas a motorizados','alert'],['postulantes motorizados','Postulantes a motorizado','user']]],
       ['Caja y sueldos',[['t:caja','Caja','cash'],['t:sueldo','Sueldos','wallet']]],
       ['Documentos',[['contratos','Contratos','list']]]]},
     'h:neg':{t:'Negocios',ic:'nvNeg',k:'Negocios',sec:[
@@ -3425,7 +3425,7 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
   let gMapa=null,gMk=new Map(),gEl=null;
   const agoT=t=>{const m=Math.max(0,Math.round((Date.now()-t)/60000));if(m<1)return 'ahora';if(m<60)return 'hace '+m+' min';const h=Math.floor(m/60);return h<24?'hace '+h+' h':'hace '+Math.floor(h/24)+' d'};
   const tsOf=r=>{for(const k of ['ultima_ubicacion','actualizado_en','updated_at','creado_en','created_at','fecha','timestamp']){const v=r&&r[k];if(v){const t=new Date(v).getTime();if(Number.isFinite(t))return t}}return null};
-  SEC['motorizados / gps']={g:'Motorizados',t:'Motorizados y GPS',rf:1,
+  SEC['motorizados / gps']={g:'Motorizados',t:'Estado de motorizados',rf:1,
     load:async()=>{const {data:motos,error}=await D().from('motorizados').select('*').order('nombre_completo');if(error)throw error;const act=(motos||[]).filter(m=>String(m.activo??'')!=='false'),ids=act.map(m=>String(m.id)),hist=new Map();
       if(ids.length){let r=await D().from('ubicaciones_motorizados').select('*').in('motorizado_id',ids).order('creado_en',{ascending:false}).limit(600);if(r.error)r=await D().from('ubicaciones_motorizados').select('*').in('motorizado_id',ids).limit(600);
         (r.data||[]).forEach(row=>{const id=String(row.motorizado_id||'');const pt=typeof adminGpsPoint==='function'?adminGpsPoint(row):null,t=tsOf(row);if(!pt||!t)return;const p=hist.get(id);if(!p||t>p.t)hist.set(id,{pt,t})})}
@@ -3433,13 +3433,12 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
       return act.map(m=>{const id=String(m.id);let pt=typeof adminGpsPoint==='function'?adminGpsPoint(m):null,t=tsOf(m);const h=hist.get(id);if(h&&(!pt||!t||h.t>t)){pt=h.pt;t=h.t}const age=t?(Date.now()-t)/60000:null,on=!!pt&&age!=null&&age<=5,st=!!pt&&!on&&age!=null&&age<=1440;return {m,id,pt,t,on,stale:st,n:bm.get(id)||0}})},
     v(){const k='motorizados / gps',c=datos(k,this.load),f=SF[k];f.f=f.f||'todos';if(!c.data)return {body:cargando(c)};const S2=c.data,on=S2.filter(s=>s.on).length;
       let h='';
-      h+=`<div id="gMap" style="height:300px;border-radius:18px;overflow:hidden;border:1px solid #F1E4DA;background:#F6EFE9"></div>`;
       h+=`<div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['todos','Todos'],['on','En línea'],['off','Sin señal']].map(x=>`<button type="button" class="${f.f===x[0]?'on':''}" data-sa="f:${x[0]}">${x[1]}</button>`).join('')}</div>`;
       const L2=S2.filter(s=>f.f==='todos'||(f.f==='on')===s.on).sort((a,b)=>(b.on-a.on)||(b.n-a.n)||((b.t||0)-(a.t||0)));
       h+=L2.length?`<div class="cd">${L2.map(s=>{const tl=dig(s.m.telefono);const st=s.m.en_descanso?'En descanso':s.on?'En línea · '+agoT(s.t):s.t?'Sin señal · última '+agoT(s.t):'Nunca compartió su ubicación';
-        return `<div class="mv"><span class="ic" style="background:${s.on?'#E9F6EE':'#F6EFE9'};color:${s.on?'#15803D':'#6B5E55'};font-weight:800;font-size:14px">${iniN(s.m.nombre_completo)}</span><span class="tx"><b>${E(s.m.nombre_completo||'Motorizado')}</b><span>${E(st)}${s.n?' · '+s.n+' en curso':''}</span></span>${tl?`<a class="ib" style="width:38px;height:38px;flex:0 0 38px" href="tel:${E(tl)}" aria-label="Llamar">${U.I.phone}</a>`:''}${s.pt&&(s.on||s.stale)?`<button type="button" class="ib" style="width:38px;height:38px;flex:0 0 38px" data-sa="ver:${E(s.id)}" aria-label="Ver en el mapa">${IC.pin}</button>`:!s.on&&s.m.usuario_id?`<button type="button" class="b" style="height:38px;padding:0 10px" data-sa="avisar:${E(s.id)}">Avisar</button>`:''}</div>`}).join('')}</div>`:vacio('No hay motorizados en este filtro.');
+        return `<div class="mv"><span class="ic" style="background:${s.on?'#E9F6EE':'#F6EFE9'};color:${s.on?'#15803D':'#6B5E55'};font-weight:800;font-size:14px">${iniN(s.m.nombre_completo)}</span><span class="tx"><b>${E(s.m.nombre_completo||'Motorizado')}</b><span>${E(st)}${s.n?' · '+s.n+' en curso':''}</span></span>${tl?`<a class="ib" style="width:38px;height:38px;flex:0 0 38px" href="tel:${E(tl)}" aria-label="Llamar">${U.I.phone}</a>`:''}${!s.on&&s.m.usuario_id?`<button type="button" class="b" style="height:38px;padding:0 10px" data-sa="avisar:${E(s.id)}">Avisar</button>`:''}</div>`}).join('')}</div>`:vacio('No hay motorizados en este filtro.');
       if(S2.some(s=>!s.on&&s.m.usuario_id))h+=`<button type="button" class="b" data-sa="todos">${IC.bell}Avisar a todos los que no tienen GPS</button>`;
-      setTimeout(()=>this.mapa(S2),30);return {body:h}},
+      return {body:h}},
     mapa(S2){const el=root&&root.getElementById('gMap');const LF=window.L;if(!el||!LF)return;
       if(!root.getElementById('lfcss')){const l=document.createElement('link');l.id='lfcss';l.rel='stylesheet';l.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';root.appendChild(l);const s=document.createElement('style');s.textContent='.gpin{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#C4410C;color:#fff;font:800 13px PdInter,Inter,sans-serif;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}.gpin.on{background:#15803D}.gpin.st{background:#A8988C}';root.appendChild(s)}
       if(gEl!==el){try{gMapa&&gMapa.remove()}catch(_){}gMapa=LF.map(el,{zoomControl:true}).setView([-5.1945,-80.6328],13);LF.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(gMapa);gMk=new Map();gEl=el}
