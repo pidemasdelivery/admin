@@ -62,7 +62,6 @@ button[aria-label^="Volver"]:not(#_a):not(#_b) svg,a[aria-label^="Volver"]:not(#
       ['Pedidos',[['pedido desde whatsapp','Pedido desde WhatsApp (IA)','send'],['yapes recibidos','Yapes recibidos','cash'],['asignación automática','Asignación automática','swap']]],
       ['Servicios',[['recojo y entrega','Recojo y entrega','swap'],['empresas','Entregas empresariales','box'],['clientes frecuentes','Clientes frecuentes','star'],['compra','Compra','cash'],['encomienda','Encomienda','box'],['cotizar delivery','Cotizar delivery','tag'],['cotizaciones','Cotizaciones','list'],['tarifas','Tarifas','tag'],['agencias','Agencias','pin'],['lugares de compra','Lugares de compra','store']]],
       ['Clientes',[['t:clientes','Clientes','group'],['en línea','En línea y hoy','group'],['registros','Registros de cuentas','user'],['libro de reclamaciones','Libro de reclamaciones','list'],['lista negra','Lista negra','x']]],
-      ['Contabilidad',[['crear contadora','Crear contadora','plus'],['contabilidad','Contabilidad y contadora','list'],['facturas','Facturas para la contadora','list']]],
       ['Configuración',[['horario','Horario de Pidemás','clock'],['whatsapp con ia','WhatsApp con IA','send'],['qr yape','QR Yape','phone'],['pasarela culqi','Pasarela Culqi (Yape en línea)','cash'],['códigos de descuento','Códigos de descuento','tag']]],
       ['Mi cuenta',[['a:perfil','Mi perfil','user']]]]}
   };
@@ -3073,54 +3072,6 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
         if(q.data.usuario_id){try{await D().from('perfiles').update({nombre_completo:nombre}).eq('id',q.data.usuario_id)}catch(_){}}
         f.e=null;ok('Perfil guardado.');recargar(k);try{recargar('motorizados / gps')}catch(_){}}catch(er){mal('No se pudo guardar: '+String(er&&er.message||er))}}
   };
-  /* --- Facturas para la contadora (se guardan en conta_documentos tipo 'factura', archivo en el bucket conta) --- */
-  const FX_OK=/^(application\/pdf|image\/(jpeg|png|webp)|text\/xml|application\/xml|application\/zip|application\/x-zip-compressed)$/;
-  const fxTipo=fl=>{const ex=String((String(fl.name||'').match(/\.([a-z0-9]+)$/i)||[])[1]||'').toLowerCase();return {pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',xml:'text/xml',zip:'application/zip'}[ex]||fl.type||''};
-  const fxMes=m=>{if(!m)return '';const [y,n]=m.split('-').map(Number);const t=new Date(y,n-1,1).toLocaleDateString('es-PE',{month:'long',year:'numeric'});return t.charAt(0).toUpperCase()+t.slice(1)};
-  SEC['facturas']={g:'Contabilidad',t:'Facturas para la contadora',rf:1,
-    load:async()=>{const r=await D().from('conta_documentos').select('*').eq('tipo','factura').order('creado_en',{ascending:false}).limit(500);if(r.error)throw r.error;return r.data||[]},
-    v(){const k='facturas',c=datos(k,this.load),f=SF[k];if(!c.data)return {body:cargando(c)};
-      const hoyM=dmHoy().slice(0,7);f.cl=f.cl||'compra';f.mes=f.mes||hoyM;f.ver=f.ver||hoyM;
-      let h=U.note('Sube aquí las facturas de la empresa (de compra o de venta). La contadora las ve y las descarga en su panel, en Más › Facturas, y le llega un aviso.');
-      h+=`<div class="cd"><div class="lbl">Subir factura</div>
-        <div class="seg" style="grid-template-columns:1fr 1fr">${[['compra','De compra (gasto)'],['venta','De venta (emitida)']].map(([v,t])=>`<button type="button" class="${f.cl===v?'on':''}" data-sa="cl:${v}">${t}</button>`).join('')}</div>
-        <div class="fld"><label for="fxMes">Mes de la factura</label><input id="fxMes" type="month" value="${E(f.mes)}" data-in="fx:mes"></div>
-        <div class="fld"><label for="fxNum">Número de factura</label><input id="fxNum" value="${E(f.num||'')}" placeholder="Ej. F001-00012345" data-in="fx:num" autocomplete="off"></div>
-        <div class="fld"><label for="fxEmp">${f.cl==='compra'?'Proveedor (nombre o RUC)':'Cliente (nombre o RUC)'}</label><input id="fxEmp" value="${E(f.emp||'')}" placeholder="${f.cl==='compra'?'Ej. Grifo Piura S.A.C.':'Ej. Restaurante El Chalán'}" data-in="fx:emp" autocomplete="off"></div>
-        <div class="fld"><label for="fxMon">Monto total (S/)</label><input id="fxMon" inputmode="decimal" value="${E(f.mon||'')}" placeholder="0.00" data-in="fx:mon" autocomplete="off"></div>
-        <div class="fld"><label for="fxNot">Nota para la contadora (opcional)</label><input id="fxNot" value="${E(f.not||'')}" placeholder="Ej. Compra de casacas para motorizados" data-in="fx:not" autocomplete="off"></div>
-        <label class="b soft" style="cursor:pointer">${IC.plus}${f.file?'Cambiar archivo':'Elegir archivo (PDF, foto, XML o ZIP)'}<input type="file" accept=".pdf,.xml,.zip,.jpg,.jpeg,.png,.webp,application/pdf,text/xml,application/xml,application/zip" data-in="fx:file" style="display:none"></label>
-        ${f.file?`<span style="font-size:14px;color:#15803D;font-weight:700;overflow-wrap:anywhere">✓ ${E(f.file.name)} · ${(f.file.size/1048576).toFixed(1)} MB</span>`:''}
-        <button type="button" class="b o" data-sa="subir"${f.file?'':' disabled'}>Subir factura</button></div>`;
-      const meses=[...new Set(c.data.map(x=>x.periodo).filter(Boolean))].sort().reverse();if(!meses.includes(f.ver))meses.unshift(f.ver);
-      const L=c.data.filter(x=>x.periodo===f.ver),tot=L.reduce((a,x)=>a+(Number(x.monto)||0),0);
-      h+=`<div class="lbl" style="margin:6px 4px 0">Facturas subidas</div><div class="cd"><div class="fld"><label for="fxVer">Mes</label><select id="fxVer" data-in="fx:ver">${meses.map(m=>`<option value="${m}"${m===f.ver?' selected':''}>${E(fxMes(m))}</option>`).join('')}</select></div>
-        <span style="font-size:14px;color:#6B5E55">${L.length} ${L.length===1?'factura':'facturas'}${tot?' · '+E(U.money(tot)):''}</span>
-        ${L.map(x=>`<div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #F1E4DA">
-          <span style="flex:0 0 40px;width:40px;height:40px;border-radius:12px;background:${/venta/i.test(x.titulo)?'#E6F4EA':'#FDEBDF'};color:${/venta/i.test(x.titulo)?'#15803D':'#C4410C'};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px">${/pdf/.test(x.archivo_tipo||'')?'PDF':/xml/.test(x.archivo_tipo||'')?'XML':/zip/.test(x.archivo_tipo||'')?'ZIP':'IMG'}</span>
-          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><b style="font-size:15px;overflow-wrap:anywhere">${E(x.titulo)}${x.monto!=null?' · '+E(U.money(x.monto)):''}</b>
-            <span style="font-size:13px;color:#6B5E55;overflow-wrap:anywhere">Subida ${E(fecha(x.creado_en))}${x.notas?' · '+E(x.notas):''}</span></div>
-          <div style="display:flex;flex-direction:column;gap:6px"><button type="button" class="b" style="height:36px;padding:0 12px;font-size:13px" data-sa="ver:${x.id}">Ver</button><button type="button" class="b" style="height:36px;padding:0 12px;font-size:13px;color:#B42318" data-sa="del:${x.id}">Borrar</button></div></div>`).join('')||'<span style="font-size:14px;color:#6B5E55">No hay facturas de este mes.</span>'}</div>`;
-      return {body:h}},
-    async a(x){const k='facturas',f=SF[k],p=x.split(':'),c=C2['s:'+k],L=c&&c.data||[];
-      if(p[0]==='cl'){f.cl=p[1];return}
-      if(p[0]==='subir'){const fl=f.file;if(!fl){mal('Elige el archivo de la factura.');return}
-        const mes=/^\d{4}-\d{2}$/.test(f.mes||'')?f.mes:dmHoy().slice(0,7);
-        const mon=String(f.mon||'').replace(',','.').replace(/[^\d.]/g,'');const monto=mon?Number(mon):null;
-        if(mon&&!(monto>=0)){mal('Revisa el monto.');return}
-        const ct=fxTipo(fl),ex=(String(fl.name).match(/\.([a-z0-9]+)$/i)||[,'bin'])[1].toLowerCase();
-        const path='facturas/'+mes+'/'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6)+'.'+ex;
-        const up=await D().storage.from('conta').upload(path,fl,{contentType:ct||'application/octet-stream',upsert:false});if(up.error)throw up.error;
-        const num=String(f.num||'').trim(),emp=String(f.emp||'').trim();
-        const titulo='Factura de '+f.cl+(num?' '+num:'')+(emp?' · '+emp:'');
-        const ins=await D().from('conta_documentos').insert({tipo:'factura',titulo,periodo:mes,monto,estado:'informativo',archivo:path,archivo_tipo:ct,archivo_nombre:fl.name,notas:String(f.not||'').trim()||null,autor_rol:'administrador'});
-        if(ins.error){try{await D().storage.from('conta').remove([path])}catch(_){}throw ins.error}
-        f.file=null;f.num='';f.emp='';f.mon='';f.not='';f.ver=mes;ok('Factura subida. La contadora ya la puede descargar.');recargar(k);return}
-      if(p[0]==='ver'){const d=L.find(z=>z.id===p[1]);if(!d)return;const r=await D().storage.from('conta').createSignedUrl(d.archivo,3600,/^image\//.test(d.archivo_tipo||'')?undefined:{download:d.archivo_nombre||true});const u=r.data&&r.data.signedUrl;if(!u){mal('No se pudo abrir el archivo.');return}
-        if(/^image\//.test(d.archivo_tipo||''))window.pdVerDoc({titulo:d.titulo,html:`<img src="${E(u)}" alt="Factura" style="width:100%;height:auto;display:block">`});else window.open(u,'_blank','noopener');return}
-      if(p[0]==='del'){const d=L.find(z=>z.id===p[1]);if(!d)return;if(!(await pregunta('¿Borrar esta factura?\n'+d.titulo+'. La contadora ya no la verá.')))return;
-        const r=await D().from('conta_documentos').delete().eq('id',d.id);if(r.error)throw r.error;try{await D().storage.from('conta').remove([d.archivo])}catch(_){}recargar(k);return}
-    }};
   /* --- Ganancia por motorizado (solo admin): lo que generó cada día en deliverys vs. lo que cuesta (sueldo del día + gasolina + gastos de caja) --- */
   const gnDia=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'America/Lima'});
   const gnSum=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.toLocaleDateString('en-CA')};
@@ -3297,63 +3248,7 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
   const dlN=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
   const dlParte=t=>{const s=String(t||'').trim(),m=s.match(/^(.*?)\s*\(([^)]*)\)\s*$/);return m?{b:m[1].trim(),s:m[2].trim()}:{b:s,s:''}};
   const dlTipo=o=>o.tipo_servicio==='recojo_entrega'?'Recojo y entrega':o.tipo_servicio==='compra'?'Compra':o.tipo_servicio==='encomienda'?'Encomienda':o.negocio_id?'Tienda':(o.tipo_servicio?String(o.tipo_servicio).replace(/_/g,' '):'Otro');
-  SEC['crear contadora']={g:'Contabilidad',t:'Crear contadora',
-    v(){const k='crear contadora',f=SF[k];f.p=f.p||'nuevo';f.paso=f.paso||0;
-      let h=`<div class="seg" style="grid-template-columns:1fr 1fr">${[['nuevo','Nueva contadora'],['cuentas','Cuentas de acceso']].map(x=>`<button type="button" class="${f.p===x[0]?'on':''}" data-sa="p:${x[0]}">${x[1]}</button>`).join('')}</div>`;
-      if(f.p==='cuentas'){if(f.cuentas===undefined)accCargar('contadora',f);
-        h+=`<div class="row" style="justify-content:space-between;align-items:center;margin:4px 4px 0"><div class="lbl" style="margin:0">Cuentas registradas</div><button type="button" class="b" style="height:36px;padding:0 12px" data-sa="rf">Actualizar</button></div>`+accLista('contadora',f);
-        if(Array.isArray(f.cuentas)&&f.cuentas.length)h+=`<div class="cd"><div class="lbl">Suspender o reactivar</div>${f.cuentas.map(x=>`<div class="row" style="align-items:center"><span style="flex:1 1 0%;min-width:0"><b style="display:block">${E(x.nombre_completo||'Contadora')}</b><span style="font-size:13px;color:#6B5E55">${x.activo===false?'Suspendida: no puede entrar':'Activa: puede entrar a Contabilidad'}</span></span><button type="button" class="b" style="height:40px;padding:0 12px${x.activo===false?'':';color:#B42318'}" data-sa="susp:${E(x.user_id)}:${x.activo===false?1:0}">${x.activo===false?'Reactivar':'Suspender'}</button></div>`).join('')}</div>`;
-        return {body:h}}
-      if(f.paso===2)return {body:h+`<div class="cd" style="align-items:center;text-align:center;gap:10px;padding:22px 16px"><span style="width:56px;height:56px;border-radius:50%;background:#E7F6EC;color:#0F5E2E;display:flex;align-items:center;justify-content:center">${IC.check}</span><b style="font-size:19px">Contadora y cuenta listas</b><span style="font-size:15px;color:#6B5E55">${E(f.nombre||'')} ya puede entrar a <b>pidemas.pe/contadora</b> con su correo y contraseña.</span></div>`,foot:`<button type="button" class="b o" style="height:54px;font-size:16px" data-sa="otro">Registrar otra contadora</button>`};
-      if(f.paso===1)return {body:h+psoUI(['Datos de la contadora','Acceso a Contabilidad'],1)+`<div class="cd"><span style="font-size:14px;color:#6B5E55">Con este correo y contraseña ${E(String(f.nombre||'la contadora').split(' ')[0])} entra a pidemas.pe/contadora. Entrégale la contraseña por un medio privado.</span>${accCampos('cc',f)}</div>`,
-        foot:`<div class="row"><button type="button" class="b" style="flex:1;height:54px" data-sa="atras">Atrás</button><button type="button" class="b o" style="flex:1.6;height:54px;font-size:16px" data-sa="acc">Crear acceso</button></div>`};
-      h+=psoUI(['Datos de la contadora','Acceso a Contabilidad'],0)+`<div class="cd"><span style="font-size:14px;color:#6B5E55">Con estos datos la verás en Contabilidad y le podrás enviar su acceso por WhatsApp.</span>
-        <div class="fld"><label>Nombre y apellidos</label><input data-in="cc:nombre" value="${E(f.nombre||'')}" placeholder="Nombre completo de la contadora"></div>
-        <div class="fld"><label>Teléfono / WhatsApp</label><input type="tel" inputmode="tel" maxlength="15" data-in="cc:tel" value="${E(f.tel||'')}" placeholder="Número de contacto"></div></div>`;
-      return {body:h,foot:`<button type="button" class="b o" style="height:54px;font-size:16px" data-sa="guardar">Continuar</button>`}},
-    async a(x){const k='crear contadora',f=SF[k],op=x.split(':')[0],arg=x.split(':').slice(1).join(':');
-      if(op==='p'){f.p=arg;if(arg==='cuentas')f.cuentas=undefined;return}
-      if(op==='rf'){f.cuentas=undefined;return}
-      if(op==='susp'){const [uid,on]=arg.split(':');if(on!=='1'&&!(await pregunta('¿Suspender esta cuenta?\nYa no podrá entrar a Contabilidad.')))return;
-        const r=await D().rpc('admin_contadora_activa',{p_id:uid,p_activo:on==='1'});if(r.error){mal('No se pudo cambiar: '+r.error.message);return}ok(on==='1'?'Cuenta reactivada.':'Cuenta suspendida.');f.cuentas=undefined;return}
-      if(await accAccion('contadora',f,op,arg))return;
-      if(op==='guardar'){const nombre=String(f.nombre||'').trim().replace(/\s+/g,' '),tel=String(f.tel||'').trim();
-        if(nombre.split(' ').length<2){mal('Escribe el nombre y los apellidos de la contadora.');return}if(!tel){mal('Escribe el teléfono o WhatsApp de la contadora.');return}
-        f.nombre=nombre;f.paso=1;return}
-      if(op==='atras'){f.paso=0;return}
-      if(op==='acc'){const em=String(f.em||'').trim().toLowerCase(),pw=String(f.pw||'');
-        if(/[^\x21-\x7e]/.test(em)){mal('El correo no puede llevar ñ, tildes ni espacios.');return}if(!emailOk(em)){mal('Escribe un correo válido.');return}if(pw.length<12){mal('La contraseña debe tener al menos 12 caracteres.');return}
-        try{await accInvocar('crear-acceso-contadora',{nombre:f.nombre,telefono:f.tel||'',email:em,password:pw})}catch(e){mal('No se pudo crear la cuenta: '+(e.message||e));return}
-        try{window.pdMensajeAcceso&&window.pdMensajeAcceso({tipo:'contadora',nombre:f.nombre,telefono:f.tel||'',email:em,password:pw})}catch(_){}
-        f.em='';f.pw='';f.ver=false;f.paso=2;return}
-      if(op==='otro'){SF[k]={p:'nuevo',paso:0};return}
-    }};
-  window.pdAbrirConta=function(){if(document.getElementById('pdConta'))return;
-    const d=document.createElement('div');d.id='pdConta';d.style.cssText='position:fixed;inset:0;z-index:2147483600;background:#FFF9F5;display:flex;flex-direction:column';
-    d.innerHTML='<div style="flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;background:#FFF9F5;border-bottom:1px solid #F1E4DA;font-family:Inter,system-ui,sans-serif"><button type="button" aria-label="Volver" style="width:44px;height:44px;border-radius:14px;border:1.5px solid #F1E4DA;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#1F1A17" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:block!important;width:22px!important;height:22px!important;visibility:visible!important;opacity:1!important"><path d="M15 18l-6-6 6-6" style="stroke:#1F1A17!important;fill:none!important"/></svg></button><b style="font-size:18px;color:#1F1A17">Volver al admin</b></div><iframe src="/contadora/?desde=admin" title="Contabilidad" style="flex:1;width:100%;border:0;background:#FFF9F5"></iframe>';
-    const cerrar=()=>{d.remove();removeEventListener('keydown',esc,true)};const esc=e=>{if(e.key==='Escape'){e.stopPropagation();cerrar()}};
-    d.querySelector('button').onclick=cerrar;addEventListener('keydown',esc,true);document.body.appendChild(d)};
-  SEC['contabilidad']={g:'Contabilidad',t:'Contabilidad y contadora',rf:1,
-    load:async()=>{const [c,d,h]=await Promise.all([D().rpc('admin_contadoras'),D().from('conta_documentos').select('id,estado,monto,vence').eq('estado','pendiente'),D().from('conta_honorarios').select('id,estado,monto').eq('estado','pendiente')]);
-      if(c.error)throw c.error;return {c:c.data||[],d:d.data||[],h:h.data||[]}},
-    v(){const k='contabilidad',c=datos(k,this.load),f=SF[k];if(!c.data)return {body:cargando(c)};
-      const {c:C,d:Dd,h:Hh}=c.data,tot=a=>a.reduce((s,x)=>s+Number(x.monto||0),0);
-      let h=U.note('La contadora entra a <b>pidemas.pe/contadora</b> con su propio correo. Ahí sube las boletas de los motorizados, ve los sueldos pagados y los contratos, registra tributos y deudas por pagar, y sus recibos por honorarios. Tú también puedes entrar con tu cuenta de admin.');
-      h+=`<button type="button" class="b o" style="height:54px;font-size:16px;width:100%" data-sa="abrir">Abrir Contabilidad</button>`;
-      h+=`<div class="cd"><div class="lbl">Pendiente</div>
-        <span style="font-size:15px">Tributos y deudas por pagar: <b>${Dd.length}</b>${Dd.length?' · S/ '+tot(Dd).toFixed(2):''}</span>
-        <span style="font-size:15px">Honorarios por pagar a la contadora: <b>${Hh.length}</b>${Hh.length?' · S/ '+tot(Hh).toFixed(2):''}</span></div>`;
-      h+=`<div class="cd"><div class="lbl">Cuentas de contadora</div>${C.length?C.map(x=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #F1E4DA"><div style="flex:1;min-width:0"><b style="display:block">${E(x.nombre_completo||'Contadora')}</b><span style="font-size:13px;color:#6B5E55;overflow-wrap:anywhere">${E(x.email||'')}</span><br>${x.activo?'<span style="font-size:12px;font-weight:800;color:#15803D">Activa</span>':'<span style="font-size:12px;font-weight:800;color:#B42318">Suspendida</span>'}</div><button type="button" class="b" style="height:38px;padding:0 12px;font-size:14px${x.activo?';color:#B42318':''}" data-sa="act:${x.id}:${x.activo?0:1}">${x.activo?'Suspender':'Reactivar'}</button></div>`).join(''):'<span style="font-size:14px;color:#6B5E55">Aún no hay ninguna cuenta.</span>'}</div>`;
-      h+=`<span style="display:block;margin:0 6px 10px;font-size:13px;color:#6B5E55">Para crear o editar la cuenta de la contadora usa <b>Más › Crear contadora</b>.</span>`;
-      return {body:h}},
-    async a(x){const k='contabilidad',f=SF[k],p=x.split(':');
-      if(p[0]==='abrir'){window.pdAbrirConta&&window.pdAbrirConta();return}
-      if(p[0]==='act'){const on=p[2]==='1';if(!on&&!(await pregunta('¿Suspender esta cuenta?\nYa no podrá entrar a Contabilidad.')))return;const r=await D().rpc('admin_contadora_activa',{p_id:p[1],p_activo:on});if(r.error)throw r.error;ok(on?'Cuenta reactivada.':'Cuenta suspendida.');recargar(k);return}
-      if(p[0]==='crear'){const nom=String(f.nom||'').trim(),em=String(f.em||'').trim().toLowerCase(),pw=String(f.pw||'');
-        if(nom.length<3){mal('Escribe el nombre de la contadora.');return}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)||/[^\x21-\x7e]/.test(em)){mal('Escribe un correo válido (sin tildes ni espacios).');return}if(pw.length<12){mal('La contraseña debe tener al menos 12 caracteres.');return}
-        await accInvocar('crear-acceso-contadora',{nombre:nom,telefono:f.cel||'',email:em,password:pw});
-        Object.assign(f,{nom:'',cel:'',em:'',pw:''});ok('Cuenta creada. Ya puede entrar a pidemas.pe/contadora con ese correo y contraseña.');recargar(k);return}
-    }};
+  
   /* --- Libro de reclamaciones (virtual, tienda) --- */
   const lrDias=t=>{let d=new Date(t),n=0;const hoy=new Date();while(d<hoy){d=new Date(d.getTime()+864e5);const w=d.getDay();if(w&&w<6)n++}return n};
   SEC['libro de reclamaciones']={g:'Clientes',t:'Libro de reclamaciones',rf:1,
