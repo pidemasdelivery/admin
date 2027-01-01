@@ -4889,10 +4889,10 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
         if(e.id&&!e.sueldo&&e.k!=='ocu'){const key=e.cat+'|'+e.id;if(visto.has(key))continue;visto.add(key)}out.push(e)}
       return out.slice(0,120)},
     v(){const k='__avisos',c=datos(k,this.load),f=SF[k];f.c=f.c||'todos';if(!c.data)return {body:cargando(c)};
-      const ev=this.evs(),vis=f.vis||0;const n=x=>x==='todos'?ev.length:ev.filter(e=>e.cat===x).length;
+      const ev=this.evs(),vis=f.vis||0;const n=x=>x==='todos'?(()=>{const v2=new Set();return ev.filter(e=>{if(!e.id||e.sueldo||e.k==='ocu')return true;if(v2.has(e.id))return false;v2.add(e.id);return true}).length})():ev.filter(e=>e.cat===x).length;
       const CH=[['todos','Todos'],['pedidos','Tienda'],['motorizado','Motorizado'],['negocio','Negocio']];if(f.c==='servicios')f.c='pedidos';
       let h=`<div class="chips">${CH.map(x=>`<button type="button" data-sa="c:${x[0]}" class="${f.c===x[0]?'on':''}">${x[1]}${n(x[0])?' · '+n(x[0]):''}</button>`).join('')}</div>`;
-      const Lv=f.c==='todos'?ev:ev.filter(e=>e.cat===f.c);
+      const Lv=f.c==='todos'?(()=>{const v2=new Set();return ev.filter(e=>{if(!e.id||e.sueldo||e.k==='ocu')return true;if(v2.has(e.id))return false;v2.add(e.id);return true})})():ev.filter(e=>e.cat===f.c);
       /* mismos íconos del menú inferior: Pedidos, Motorizados y Negocios (caja y sueldos son de Motorizados) */
       const lar=t=>String(t||'').length>110||String(t||'').split('\n').length>3;
       const icono=e=>e.cat==='negocio'?IC.nvNeg:e.cat==='pedidos'?IC.nvPed:IC.nvMoto;
