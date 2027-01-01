@@ -5351,7 +5351,7 @@ nav.ab .nw .c svg{transform:rotate(45deg)}
     if(k===key)return;key=k;
     const lst=root.querySelector('.list');if(lst&&root.__pag)scrollMem[root.__pag]=lst.scrollTop;const chx=[...root.querySelectorAll('.chips')].map(c=>c.scrollLeft);/* las pestañas no vuelven al inicio al marcar */
     root.innerHTML=`<style>${ESTILO}${window.__BKU||''}</style><div class="app">${pv?'':v.head+`<div class="list">${v.body}</div>`+(v.foot?`<div class="foot">${v.foot}</div>`:'')}${nav()}</div>`;
-    const nl=root.querySelector('.list'),pk=pag+'|'+String(v.head||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').slice(0,200);if(nl){if(root.__pag===pag&&root.__pk===pk)fijarScroll(nl,scrollMem[pag]||0);else{nl.querySelectorAll(':scope > .pd-esp').forEach(x=>x.remove());nl.scrollTop=0;scrollMem[pag]=0}}root.__pk=pk;if(root.__pag===pag)root.querySelectorAll('.chips').forEach((c,i)=>{if(chx[i])c.scrollLeft=chx[i]});root.__pag=pag;
+    const nl=root.querySelector('.list'),pk=pag+'|'+String(v.head||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').slice(0,200);if(nl){if(root.__pag===pag&&root.__pk===pk)fijarScroll(nl,scrollMem[pag]||0);else if(!sub&&/^h:/.test(String(pag))&&scrollMem[pag]>0){/* al volver de una opción, el menú queda donde estaba */const w=scrollMem[pag];fijarScroll(nl,w);requestAnimationFrame(()=>{try{if(Math.abs(nl.scrollTop-w)>2)fijarScroll(nl,w)}catch(_){}})}else{nl.querySelectorAll(':scope > .pd-esp').forEach(x=>x.remove());nl.scrollTop=0;scrollMem[pag]=0}}root.__pk=pk;if(root.__pag===pag)root.querySelectorAll('.chips').forEach((c,i)=>{if(chx[i])c.scrollLeft=chx[i]});root.__pag=pag;
     if(sub==='pedidoform'&&PE.f&&PE.f.sv)try{pegarEn(root)}catch(_){}
     if(!pv&&H.style.overflow!=='hidden')H.style.overflow='hidden';
   }
