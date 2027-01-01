@@ -129,7 +129,10 @@ clearMsg($("ordersMsg"));
 try{
 const pNeg=Promise.resolve(db.from("negocios").select("*"));
 const pMot=Promise.resolve(db.from("motorizados").select("id,nombre_completo,telefono,usuario_id,disponible,activo,ultima_ubicacion,en_descanso,en_descanso_desde").order("nombre_completo"));
-let ordersRes=await db.from("pedidos").select("*").order("creado_en",{ascending:false});
+/* solo lo reciente (15 días) y lo que sigue en curso: los más viejos quedan en su historial y en cada reporte */
+const __desde=new Date(Date.now()-15*864e5).toISOString();
+const __rec=()=>db.from("pedidos").select("*").or("creado_en.gte."+__desde+",estado.not.in.(entregado,cancelado,rechazado,anulado)").order("creado_en",{ascending:false});
+let ordersRes=await __rec();
 if(ordersRes.error){
 console.warn("Pedidos: fallo ordenado por creado_en, reintentando sin ordenar:",ordersRes.error);
 ordersRes=await db.from("pedidos").select("*");
@@ -141,7 +144,7 @@ try{
 const ses=await db.auth.getSession();
 if(!ses?.data?.session){console.warn("Pedidos vacíos y sin sesión activa.");}
 const rf=await db.auth.refreshSession();
-if(!rf?.error){const again=await db.from("pedidos").select("*").order("creado_en",{ascending:false});if(!again.error&&Array.isArray(again.data))ordersRes=again;}
+if(!rf?.error){const again=await __rec();if(!again.error&&Array.isArray(again.data))ordersRes=again;}
 else console.warn("No se pudo renovar la sesión:",rf.error);
 }catch(e){console.warn("Reintento de pedidos:",e)}
 }
