@@ -616,10 +616,11 @@ if(window.pidemasAdminOrdersChannel){
 db.removeChannel(window.pidemasAdminOrdersChannel);
 }
 window.pidemasAdminOrdersChannel=db.channel("admin-pedidos-pagos")
-.on("postgres_changes",{event:"*",schema:"public",table:"pedidos"},async()=>{
+.on("postgres_changes",{event:"*",schema:"public",table:"pedidos"},()=>{
 const active=document.activeElement;
 if(active && active.classList && active.classList.contains("motoSelect")) return;
-if(typeof loadOrders==="function") await loadOrders();
+/* varios cambios seguidos = una sola recarga */
+clearTimeout(window.__pdRtT);window.__pdRtT=setTimeout(()=>{if(typeof loadOrders==="function") loadOrders();},1200);
 })
 .subscribe((status,err)=>console.log("Pidemás Admin Realtime pedidos:",status,err||""));
 }catch(e){
@@ -644,7 +645,7 @@ if(document.querySelector("#orderList .adminOrderCard.is-expanded")) return;
 const active=document.activeElement;
 if(active && active.classList && active.classList.contains("motoSelect")) return;
 loadOrders();
-},3000);
+},60000);
 window.addEventListener("focus",()=>{if(typeof loadOrders==="function"&&!document.querySelector(".adminOrderInlineTracking")&&!document.querySelector("#orderList .adminOrderCard.is-expanded"))loadOrders();});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&typeof loadOrders==="function"&&!document.querySelector(".adminOrderInlineTracking")&&!document.querySelector("#orderList .adminOrderCard.is-expanded"))loadOrders();});
 })();
