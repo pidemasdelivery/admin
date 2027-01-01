@@ -4121,19 +4121,18 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
         ok(ped?(r.data==='ya_cobrado'?'Asignado. Ese pedido ya estaba cobrado.':'Pedido '+ref(ped)+' cobrado'):'Listo');recargar(k);try{window.loadOrders&&window.loadOrders().catch(()=>{})}catch(_){}return}
     }};
   SEC['cotizaciones']={g:'Servicios',t:'Cotizaciones',rf:1,
-    load:async()=>{const r=await D().from('cotizaciones_delivery').select('id,creado_en,origen,estado,recojo_lat,recojo_lng,recojo_txt,entrega_lat,entrega_lng,entrega_txt,km,tarifa,pedido_id').not('entrega_lat','is',null).gte('creado_en',new Date(Date.now()-30*864e5).toISOString()).order('creado_en',{ascending:false}).limit(150);if(r.error)throw r.error;return r.data||[]},
+    load:async()=>{const r=await D().from('cotizaciones_delivery').select('id,creado_en,origen,estado,recojo_lat,recojo_lng,recojo_txt,entrega_lat,entrega_lng,entrega_txt,km,tarifa,pedido_id').eq('origen','admin').not('entrega_lat','is',null).gte('creado_en',new Date(Date.now()-30*864e5).toISOString()).order('creado_en',{ascending:false}).limit(150);if(r.error)throw r.error;return r.data||[]},
     v(){const k='cotizaciones',c=datos(k,this.load),f=SF[k];f.f=f.f||'mias';
       const mia=x=>String(x.origen||'')==='admin';
       let h='';if(!c.data)return {body:h+cargando(c)};
       const L=c.data,nM=L.filter(mia).length,nW=L.length-nM;
-      h+=`<div class="chips"><button type="button" class="${f.f==='mias'?'on':''}" data-sa="f:mias">Mías · ${nM}</button><button type="button" class="${f.f==='web'?'on':''}" data-sa="f:web">De la web · ${nW}</button></div>`;
-      const LL=L.filter(x=>f.f==='mias'?mia(x):!mia(x));
+      const LL=L.filter(mia);
       const org=x=>{const o=String(x.origen||'');return o==='admin'?'':o.startsWith('negocio:')?'Negocio '+o.slice(8):o==='enlace'?'Enlace compartido':'pidemas.pe'};
       const cor=t=>E(String(t||'Punto marcado en el mapa').split(',').slice(0,2).join(','));
       h+=LL.length?LL.map(x=>`<div class="cd" style="gap:8px"><div class="row" style="justify-content:space-between;align-items:flex-start"><span style="font-size:13px;color:#6B5E55">${E(fch(x.creado_en))}${org(x)?' · '+E(org(x)):''}${x.km!=null?' · '+Number(x.km).toFixed(1)+' km':''}</span><b style="font-size:18px">${x.tarifa!=null?M(Number(x.tarifa)):''}</b></div>
         <div style="display:flex;flex-direction:column;gap:4px;font-size:14.5px;line-height:1.35"><div><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#C4410C;margin-right:8px"></span>${cor(x.recojo_txt)}</div><div><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#1F1A17;margin-right:8px"></span>${cor(x.entrega_txt)}</div></div>
-        ${x.pedido_id?`<button type="button" class="b" style="height:44px;color:#15803D;border-color:#BFE3CB" data-sa="ver:${E(x.pedido_id)}">Pedido creado · ${E(ref(x.pedido_id))}</button>`:`<button type="button" class="b o" style="height:48px" data-sa="crear:${E(x.id)}">Crear pedido con esta ruta</button>`}</div>`).join('')
-        :vacio(f.f==='mias'?'Aún no hay cotizaciones tuyas. Las que hagas en «Cotizar delivery» aparecerán aquí.':'No hay cotizaciones de la web en los últimos 30 días.');
+        <div style="display:flex;justify-content:flex-end">${x.pedido_id?`<button type="button" class="b" style="height:36px;width:auto;padding:0 12px;font-size:13.5px;color:#15803D;border-color:#BFE3CB" data-sa="ver:${E(x.pedido_id)}">Pedido ${E(ref(x.pedido_id))}</button>`:`<button type="button" class="b" style="height:36px;width:auto;padding:0 12px;font-size:13.5px;color:#C4410C;border-color:#F1C9B4" data-sa="crear:${E(x.id)}">Crear pedido</button>`}</div></div>`).join('')
+        :vacio('Aún no hay cotizaciones. Las que hagas en «Cotizar delivery» aparecerán aquí.');
       return {body:h}},
     async a(arg){const k='cotizaciones',f=SF[k],c=datos(k,this.load);const i=arg.indexOf(':'),op=arg.slice(0,i),v=arg.slice(i+1);
       if(op==='f'){f.f=v;return}
