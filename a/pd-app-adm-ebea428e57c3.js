@@ -4883,10 +4883,14 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
         if(est(o)==='rechazado')add(T(o.rechazado_en||o.actualizado_en||o.creado_en),n+' rechazó el pedido',(o.motivo_cancelacion?'Motivo: '+o.motivo_cancelacion+' · ':'')+sub,'x');
         add(T(o.negocio_pagado_en),'Le pagaste a '+n,'Valor de los productos · '+sub,'cash');
         add(T(o.negocio_cobrado_en),n+' pagó el delivery',M(o.costo_delivery)+' · '+sub,'cash')});
-      return ev.sort((a,b)=>b.t-a.t).slice(0,120)},
+      /* resumen: solo 3 grupos (Tienda incluye servicios) y una sola fila por pedido, con lo último que pasó */
+      ev.sort((a,b)=>b.t-a.t);const visto=new Set(),out=[];
+      for(const e of ev){if(e.cat==='servicios'||e.cat==='pedidos')e.cat='pedidos';
+        if(e.id&&!e.sueldo&&e.k!=='ocu'){const key=e.cat+'|'+e.id;if(visto.has(key))continue;visto.add(key)}out.push(e)}
+      return out.slice(0,120)},
     v(){const k='__avisos',c=datos(k,this.load),f=SF[k];f.c=f.c||'todos';if(!c.data)return {body:cargando(c)};
       const ev=this.evs(),vis=f.vis||0;const n=x=>x==='todos'?ev.length:ev.filter(e=>e.cat===x).length;
-      const CH=[['todos','Todos'],['pedidos','Tienda'],['servicios','Servicios'],['motorizado','Motorizado'],['negocio','Negocio']];
+      const CH=[['todos','Todos'],['pedidos','Tienda'],['motorizado','Motorizado'],['negocio','Negocio']];if(f.c==='servicios')f.c='pedidos';
       let h=`<div class="chips">${CH.map(x=>`<button type="button" data-sa="c:${x[0]}" class="${f.c===x[0]?'on':''}">${x[1]}${n(x[0])?' · '+n(x[0]):''}</button>`).join('')}</div>`;
       const Lv=f.c==='todos'?ev:ev.filter(e=>e.cat===f.c);
       /* mismos íconos del menú inferior: Pedidos, Motorizados y Negocios (caja y sueldos son de Motorizados) */
