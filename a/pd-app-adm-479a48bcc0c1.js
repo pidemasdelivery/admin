@@ -3729,6 +3729,12 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
         <div class="lbl" style="margin:0">Centro de la zona</div><div class="pdmcSlot" data-k="zona:${i}" data-lat="${E((ok&&ok.lat)??'')}" data-lng="${E((ok&&ok.lng)??'')}" data-tit="${E('Centro de '+(z.nombre||'la zona'))}" data-lin="${E(('')||'')}"></div>
         <button type="button" class="b" style="height:44px;color:#B42318;border-color:#F4C7C3" data-sa="zdel:${i}">Eliminar zona</button></div>`}).join('');
       h+=`<button type="button" class="b" style="height:50px" data-sa="zadd">${IC.plus}Agregar zona</button>`;
+      h+=`<div class="lbl" style="margin:6px 4px 0">Zonas de difícil acceso</div><span style="font-size:14px;color:#6B5E55;margin:0 4px">Lugares con lluvia, barro o calles bloqueadas. Si el recojo o la entrega cae dentro, se suma el monto adicional al delivery y a la cotización. Apágala cuando se normalice.</span>`;
+      h+=(C.zonas_recargo||[]).map((z,i)=>{const ok=window.pdTarifa.coords((f.zrc||[])[i]);return `<div class="cd" style="${z.activo===false?'opacity:.7':''}"><div class="row"><input style="flex:1;height:50px;border-radius:14px;border:1.5px solid #F1E4DA;padding:0 14px;font:inherit;font-size:16px;font-weight:700" placeholder="Ej. Castilla – Almirante Grau" data-in="tf:zr.${i}.nombre" value="${E(z.nombre||'')}">${tSw(z.activo!==false,'zract:'+i,'Zona activa')}</div>
+        <div class="g2">${fi('Monto adicional (S/)','zr.'+i+'.monto',z.monto)}${fi('Radio (km)','zr.'+i+'.radio_km',z.radio_km)}</div>
+        <div class="lbl" style="margin:0">Centro de la zona</div><div class="pdmcSlot" data-k="zonar:${i}" data-lat="${E((ok&&ok.lat)??'')}" data-lng="${E((ok&&ok.lng)??'')}" data-tit="${E('Centro de '+(z.nombre||'la zona'))}" data-lin=""></div>
+        <button type="button" class="b" style="height:44px;color:#B42318;border-color:#F4C7C3" data-sa="zrdel:${i}">Eliminar zona</button></div>`}).join('');
+      h+=`<button type="button" class="b" style="height:50px" data-sa="zradd">${IC.plus}Agregar zona de difícil acceso</button>`;
       const rg=(key,t,sub,campos)=>{const o=R[key]||{};return `<div class="swr" style="display:flex;align-items:center;gap:12px"><span style="flex:1 1 0%"><b style="display:block;font-size:16px">${t}</b><span style="font-size:13px;color:#6B5E55">${sub}</span></span>${tSw(o.activo,'rg:'+key,t)}</div>${o.activo?campos:''}`};
       h+=`<div class="cd"><div class="lbl">Recargos</div><span style="font-size:14px;color:#6B5E55">Se suman a la tarifa (por km o por zona).</span>
         ${rg('nocturno','Recargo nocturno','En el horario indicado (hora de Lima).',`<div class="g2"><div class="fld"><label>Desde</label><input type="time" data-in="tf:r.nocturno.desde" value="${E((R.nocturno||{}).desde||'21:00')}"></div><div class="fld"><label>Hasta</label><input type="time" data-in="tf:r.nocturno.hasta" value="${E((R.nocturno||{}).hasta||'06:00')}"></div></div>${fi('Monto (S/)','r.nocturno.monto',(R.nocturno||{}).monto??2)}`)}
@@ -3779,9 +3785,9 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
       if(op==='zdel'){if(!(await conf('¿Eliminar esta zona?')))return;C.zonas.splice(+arg,1);f.zc.splice(+arg,1);return}
       if(op==='zact'){const z=C.zonas[+arg];z.activo=z.activo===false;return}
       if(op==='zradd'){C.zonas_recargo=C.zonas_recargo||[];C.zonas_recargo.push({nombre:'',monto:1,radio_km:1.5,lat:null,lng:null,activo:true});f.zrc=f.zrc||[];f.zrc.push('');return}
-      if(op==='zrdel'){if(!(await conf('¿Eliminar esta zona con recargo?')))return;C.zonas_recargo.splice(+arg,1);f.zrc.splice(+arg,1);return}
+      if(op==='zrdel'){if(!(await conf('¿Eliminar esta zona de difícil acceso?')))return;C.zonas_recargo.splice(+arg,1);f.zrc.splice(+arg,1);return}
       if(op==='zract'){const z=C.zonas_recargo[+arg];z.activo=z.activo===false;return}
-      if(op==='zrmap'){const el2=window.pdMapa&&pdMapa.elegir;if(!el2)return;const r=await el2({titulo:'Centro de la zona con recargo',centro:window.pdTarifa.coords(f.zrc[+arg])});if(r)f.zrc[+arg]=Number(r.lat).toFixed(6)+', '+Number(r.lng).toFixed(6);return}
+      if(op==='zrmap'){const el2=window.pdMapa&&pdMapa.elegir;if(!el2)return;const r=await el2({titulo:'Centro de la zona de difícil acceso',centro:window.pdTarifa.coords(f.zrc[+arg])});if(r)f.zrc[+arg]=Number(r.lat).toFixed(6)+', '+Number(r.lng).toFixed(6);return}
       if(op==='zmap'){const el2=window.pdMapa&&pdMapa.elegir;if(!el2)return;const r=await el2({titulo:'Centro de la zona',centro:window.pdTarifa.coords(f.zc[+arg])});if(r)f.zc[+arg]=Number(r.lat).toFixed(6)+', '+Number(r.lng).toFixed(6);return}
       if(op==='rg'){C.recargos[arg]=C.recargos[arg]||{};C.recargos[arg].activo=!C.recargos[arg].activo;return}
       if(op==='tlimp'){f.A=null;f.B=null;f.tRes=null;f.tRuta=null;f.tGeo=null;f.tErr='';this.pintar();return}
@@ -3793,7 +3799,7 @@ html.pdaApp #pdMenu,html.pdaApp #pdMenuShade{visibility:hidden!important;pointer
         const malas=C.zonas.filter(z=>z.activo!==false&&(!String(z.nombre||'').trim()||!(Number(z.radio_km)>0)||z.lat==null));
         const malasR=(C.zonas_recargo||[]).filter(z=>z.activo!==false&&(!String(z.nombre||'').trim()||!(Number(z.radio_km)>0)||!(Number(z.monto)>0)||z.lat==null));
         if(malas.length){f.msg='Completa nombre, radio y centro de cada zona activa (o desactívala).';return}
-        if(malasR.length){f.msg='Completa nombre, recargo, radio y centro de cada zona con recargo activa (o desactívala).';return}
+        if(malasR.length){f.msg='Completa nombre, monto, radio y centro de cada zona de difícil acceso activa (o apágala).';return}
         if(!(C.base>=0)||!(C.por_km>=0)){f.msg='Revisa la tarifa base y el precio por km.';return}
         try{const n=await window.pdTarifa.guardar(C);C.actualizado=n.actualizado;C2['s:'+k].data=n;await tarWebSync(C);ok('Tarifas guardadas. La tienda ya cobra con estos valores.')}
         catch(e){f.msg='No se pudo guardar: '+(e.message||e)}}}};
@@ -5736,6 +5742,7 @@ const MAPA_SET={
   agn:r=>{const f=SF['agencias'];if(f&&f.nuevo)f.nuevo.ubi={lat:r.lat,lng:r.lng,direccion:[r.linea,r.sub].filter(Boolean).join(', '),linea:r.linea,sub:r.sub}},
   cn:r=>{const f=SF['crear negocio'];if(!f)return;f.lat=Number(r.lat).toFixed(6);f.lng=Number(r.lng).toFixed(6);f.maps='https://maps.google.com/?q='+f.lat+','+f.lng},
   zona:(r,i)=>{const f=SF['tarifas'];if(f&&f.zc)f.zc[+i]=Number(r.lat).toFixed(6)+', '+Number(r.lng).toFixed(6)},
+  zonar:(r,i)=>{const f=SF['tarifas'];if(f){f.zrc=f.zrc||[];f.zrc[+i]=Number(r.lat).toFixed(6)+', '+Number(r.lng).toFixed(6)}},
   rfc:r=>{const f=SF['tarifas'],C=f&&f.C;if(!C)return;C.recargos=C.recargos||{};C.recargos.fuera_centro=C.recargos.fuera_centro||{};C.recargos.fuera_centro.lat=+Number(r.lat).toFixed(6);C.recargos.fuera_centro.lng=+Number(r.lng).toFixed(6)},
   in:()=>{}
 };

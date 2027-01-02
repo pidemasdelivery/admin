@@ -524,7 +524,7 @@ if(km>inc){const extra=(km-inc)*pk;total+=extra;det.push({concepto:(km-inc).toFi
     {const zr=(Array.isArray(c.zonas_recargo)?c.zonas_recargo:[]).filter(z=>z&&z.activo!==false&&Number.isFinite(Number(z.lat))&&Number.isFinite(Number(z.lng))&&Number(z.radio_km)>0&&Number(z.monto)>0);
       const pts=[dest,coords(o.origen)].filter(Boolean);let mejor=null;
       pts.forEach(p=>zr.forEach(z=>{if(recta({lat:Number(z.lat),lng:Number(z.lng)},p)<=Number(z.radio_km)&&(!mejor||Number(z.monto)>Number(mejor.monto)))mejor=z}));
-      if(mejor){total+=Number(mejor.monto);det.push({concepto:'Recargo zona '+(mejor.nombre||''),monto:n2(Number(mejor.monto))})}}
+      if(mejor){total+=Number(mejor.monto);det.push({concepto:'Zona de difícil acceso'+(mejor.nombre?': '+mejor.nombre:''),monto:n2(Number(mejor.monto))})}}
     const R=c.recargos||{};
     /* Fuera del centro: si el RECOJO queda a más de X km de la Plaza de Armas, se suma un monto (una sola vez) */
     {const fc=R.fuera_centro;if(fc&&fc.activo&&Number(fc.monto)>0&&Number(fc.radio_km)>0&&Number.isFinite(Number(fc.lat))&&Number.isFinite(Number(fc.lng))){
